@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v78';
+  window.SF_VERSION = 'v79';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -694,6 +694,45 @@
   body.sf-desk #mLista .btn-trash:hover { color:rgb(244 63 94); }
 }
 
+
+  /* Movimientos: nada de ceros/formato viejo mientras carga */
+  body.sf-desk #pantMov:has(#mLista .sf-load) #dkMovK, body.sf-desk #pantMov:has(#mLista .sf-load) #mTotal { visibility:hidden; }
+  body.sf-desk #mLista .card[data-tk]:not([data-dk]) { visibility:hidden; }
+  body.sf-desk #pantMov #mTipos:not(:has(+ *)) { }
+
+/* ===== Inicio (escritorio) v4: como la maqueta ===== */
+@media (min-width: 1024px) {
+  body.sf-desk #tab-home { align-items:stretch; }
+  body.sf-desk #tab-home > section:nth-of-type(2) { display:none; }
+  body.sf-desk #tab-home > section:nth-of-type(1) { grid-column:1 / span 4; align-self:stretch; display:flex; flex-direction:column; justify-content:center; gap:.75rem; background:linear-gradient(135deg, rgb(var(--acc) / .22), rgb(var(--s-800))); }
+  body.sf-desk #tab-home > section:nth-of-type(1) > .grid { display:none; }
+  body.sf-desk #tab-home > section:nth-of-type(1) #saldo { font-size:2.4rem; }
+  body.sf-desk #tab-home > #dkKp { grid-column:5 / span 8; grid-auto-flow:row; grid-template-columns:repeat(3,minmax(0,1fr)); align-self:stretch; }
+  body.sf-desk #tab-home > #dkKp .dk-kpi { display:flex; flex-direction:column; }
+  body.sf-desk #dkKp .dk-kpi-v { color:rgb(var(--txt)) !important; font-size:1.9rem; }
+  body.sf-desk #dkKp .dk-kpi small { margin-top:.6rem; }
+  body.sf-desk #tab-home > #dkEvo, body.sf-desk #tab-home > #dkCat, body.sf-desk #tab-home > #dkUlt { align-self:stretch; }
+  body.sf-desk #dkCat > * { display:flex; flex-direction:column; }
+  body.sf-desk #dkCat > * > :first-child { flex:none !important; }
+  body.sf-desk #dkCat > * > :not(:first-child) { flex:1; justify-content:center; margin:0 !important; }
+  body.sf-desk #dkVenc { padding:1.25rem; }
+  .dk-ult-r .dk-chip2 { display:inline-flex; align-items:center; padding:.2rem .65rem; border-radius:9999px; background:rgb(var(--s-900)); border:1px solid rgb(var(--line)); font-size:.76rem; font-weight:600; color:rgb(var(--txt)); }
+  body.sf-desk #dkEvo > * { display:flex; flex-direction:column; }
+  body.sf-desk #dkEvo svg.w-full.h-40 { margin-top:auto; margin-bottom:auto; max-height:300px; }
+  body.sf-desk #dkLado { align-self:stretch; }
+  body.sf-desk #dkLado > #dkVenc { flex:1; }
+  /* tabla de últimos movimientos */
+  body.sf-desk .dk-ult-r { grid-template-columns:70px minmax(0,2fr) minmax(0,1.3fr) minmax(0,1.2fr) 140px; padding:.85rem .5rem; }
+  body.sf-desk .dk-ult-th { border-top:0; font-size:.7rem; letter-spacing:.07em; text-transform:uppercase; color:rgb(var(--s-400)); padding-top:.2rem; padding-bottom:.6rem; }
+  body.sf-desk .dk-ult-th .r { text-align:right; }
+  body.sf-desk .dk-ult-r > span:nth-child(3) { min-width:0; }
+  /* metas */
+  .dk-meta { margin-bottom:.8rem; }
+  .dk-meta > div { display:flex; justify-content:space-between; font-size:.9rem; color:rgb(var(--txt)); margin-bottom:.35rem; }
+  .dk-meta em { font-style:normal; color:rgb(var(--s-400)); }
+  .dk-meta i { display:block; height:6px; border-radius:9999px; background:rgb(var(--s-700)); overflow:hidden; }
+  .dk-meta u { display:block; height:100%; border-radius:9999px; background:rgb(var(--acc)); text-decoration:none; }
+}
 /*DESK-CSS-END*/
 </style>
 
@@ -7924,7 +7963,7 @@
       ult = k; if (k === 'home') ultCarga = 0;
       document.querySelectorAll('#dkSide .dk-it').forEach(b => b.classList.toggle('on', b.dataset.k === k));
       const tt = TITULOS[k] || ['', ''];
-      const T = $('dkT'), S = $('dkS'); if (T) T.textContent = tt[0]; if (S) S.textContent = tt[1];
+      const T = $('dkT'), S = $('dkS'); if (T) T.textContent = tt[0]; if (S) S.textContent = k === 'home' ? (() => { const d = new Date().toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' }); return d.charAt(0).toUpperCase() + d.slice(1) + ' · tus finanzas de un vistazo'; })() : tt[1];
       const main = document.querySelector('main'); if (main) main.setAttribute('data-vista', k);
       document.body.setAttribute('data-vista', k);
     }
@@ -7991,9 +8030,27 @@
     if (d.dataset.h !== h) { d.dataset.h = h; d.innerHTML = h; d.querySelectorAll('button,[data-mon]').forEach(b => { if (b.closest('.dk-esp')) b.style.pointerEvents = 'none'; }); }
     return d;
   }
+  function kpisInicio(home, antes) {
+    const pct = (id, suf) => { const t = txt(id); return t && t !== '— %' ? t + suf : suf.trim(); };
+    fila('dkKp', home, antes,
+      kpi('inv', 'Ingresos del mes', txt('ingMes') || '$ 0', pct('ingresosPct', ' vs. mes anterior'), 'pos') +
+      kpi('stats', 'Gastos del mes', txt('gasMes') || '$ 0', pct('gastosPct', ' vs. mes anterior'), 'neg') +
+      kpi('pct', 'Ganancia inversiones', txt('gPesos') || '$ 0', txt('gPct') ? txt('gPct') + ' acumulado' : '', 'pos'));
+  }
+  function metasHtml() {
+    const m = window.__dkMetas || []; if (!m.length) return '';
+    return '<p class="text-xs uppercase tracking-wider text-slate-400 mt-4 mb-2">Metas</p>' + m.slice(0, 4).map(x => {
+      const p = x.objetivo > 0 ? Math.min(100, x.ahorrado / x.objetivo * 100) : 0, esc = window.sfEsc || (z => String(z));
+      return '<div class="dk-meta"><div><span>' + esc(x.nombre) + '</span><em>' + Math.round(p) + ' %</em></div><i><u style="width:' + p.toFixed(0) + '%"></u></i></div>';
+    }).join('');
+  }
+  function cargarMetas() {
+    try { window.google.script.run.withSuccessHandler(r => { window.__dkMetas = Array.isArray(r) ? r : []; const v = $('dkVenc'); if (v) v.dataset.h = ''; }).withFailureHandler(() => {}).getMetas(); } catch (e) { }
+  }
   function espejosInicio() {
     const home = $('tab-home'); if (!home || home.classList.contains('hidden')) return;
     const ult = $('dkUlt'); if (!ult) return;
+    kpisInicio(home, $('dkEvo') || ult);
     espejar('dkEvo', $('secEvolucion'), home, ult);
     const cg = $('gCatList') && $('gCatList').closest('.card, section');
     espejar('dkCat', cg, home, ult);
@@ -8001,7 +8058,7 @@
     if (!lado) { lado = document.createElement('div'); lado.id = 'dkLado'; home.appendChild(lado); const f = $('flujoCard'); if (f) lado.appendChild(f); }
     let v = $('dkVenc');
     if (!v) { v = document.createElement('section'); v.id = 'dkVenc'; v.className = 'card'; lado.insertBefore(v, lado.firstChild); }
-    const pl = $('pLista'); const h = '<p class="text-xs uppercase tracking-wider text-slate-400 mb-2">Próximos vencimientos</p>' + renombrar(pl ? pl.innerHTML : '');
+    const pl = $('pLista'); const h = '<p class="text-xs uppercase tracking-wider text-slate-400 mb-2">Próximos vencimientos</p>' + renombrar(pl ? pl.innerHTML : '') + metasHtml();
     if (v.dataset.h !== h) { v.dataset.h = h; v.innerHTML = h; }
   }
 
@@ -8065,15 +8122,17 @@
     let c = $('dkUlt');
     if (!c) { c = document.createElement('section'); c.id = 'dkUlt'; c.className = 'card'; home.appendChild(c); }
     if (!window.sfMovTodos || c.dataset.cargando) return;
-    c.dataset.cargando = '1';
+    c.dataset.cargando = '1'; cargarMetas();
     window.sfMovTodos(l => {
       delete c.dataset.cargando;
       const ult5 = l.filter(i => i.kind !== 'inv').slice(0, 6), esc = window.sfEsc || (s => String(s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m])));
       const money = n => (n < 0 ? '-$ ' : '$ ') + Math.abs(Math.round(n)).toLocaleString('es-AR');
+      const MS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
       c.innerHTML = '<div class="dk-ult-h"><p class="text-xs uppercase tracking-wider text-slate-400">Últimos movimientos</p><button type="button" id="dkVerTodos">Ver todos →</button></div>' +
-        (ult5.length ? '<div class="dk-ult-l">' + ult5.map(i => {
-          const f = i.f instanceof Date ? i.f : new Date(i.fecha), d = String(f.getDate()).padStart(2, '0') + '/' + String(f.getMonth() + 1).padStart(2, '0');
-          return '<div class="dk-ult-r"><span class="dk-d">' + d + '</span><b>' + esc(i.titulo) + '</b><span class="dk-c">' + esc(i.cat || '') + '</span><span class="dk-m ' + i.color + '">' + i.signo + (i.usd ? 'US$ ' + i.usd.toLocaleString('es-AR', { minimumFractionDigits: 2 }) : money(i.monto)) + '</span></div>';
+        (ult5.length ? '<div class="dk-ult-t"><div class="dk-ult-r dk-ult-th"><span>Fecha</span><span>Concepto</span><span>Categoría</span><span>Medio</span><span class="r">Monto</span></div>' + ult5.map(i => {
+          const f = i.f instanceof Date ? i.f : new Date(i.f || i.fecha), d = isNaN(f) ? '' : String(f.getDate()).padStart(2, '0') + ' ' + MS[f.getMonth()];
+          const partes = String(i.sub || '').split(' · '), medio = partes[0] === i.cat ? partes.slice(1).join(' · ') : (i.kind === 'gan' ? '' : String(i.sub || ''));
+          return '<div class="dk-ult-r"><span class="dk-d">' + d + '</span><b>' + esc(i.titulo) + '</b><span>' + (i.cat ? '<span class="dk-chip2">' + esc(i.cat) + '</span>' : '') + '</span><span class="dk-c">' + esc(medio) + '</span><span class="dk-m ' + i.color + '">' + i.signo + (i.usd ? 'US$ ' : '$ ') + Math.abs(Math.round(i.monto)).toLocaleString('es-AR') + '</span></div>';
         }).join('') + '</div>' : '<p class="py-6 text-center text-sm text-slate-400">Todavía no hay movimientos.</p>');
       const v = $('dkVerTodos'); if (v) v.onclick = () => ir('movimientos', 'drawer');
     }, () => { delete c.dataset.cargando; });
@@ -8088,6 +8147,9 @@
   MQ.addEventListener ? MQ.addEventListener('change', activar) : MQ.addListener(activar);
   window.addEventListener('DOMContentLoaded', activar);
   activar();
+  // aplica el formato de escritorio en el mismo instante en que la app pinta (sin parpadeos)
+  const OBS = new MutationObserver(() => { if (OBS.run) return; OBS.run = true; try { paneles(); } finally { OBS.takeRecords(); OBS.run = false; } });
+  ['pantMov', 'tab-home', 'tab-stats', 'tab-invest'].forEach(id => { const n = document.getElementById(id); if (n) OBS.observe(n, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] }); });
   setInterval(() => {
     sincronizar(); paneles();
     if (document.body.classList.contains('sf-desk') && !document.body.classList.contains('sf-fuera') && Date.now() - ultCarga > 60000 && visible($('tab-home')) && !$('tab-home').classList.contains('hidden')) { ultCarga = Date.now(); pintarUltimos(); }
