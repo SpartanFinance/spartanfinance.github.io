@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v75';
+  window.SF_VERSION = 'v77';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -542,8 +542,8 @@
   /* Pantallas que se abren encima: ocupan el área de contenido */
   body.sf-desk :is(#pantMov,#pantMercado,#pantComp,#pantRegla,#pantRes,#pantFijos,#pantMetas,#pantPrest,#pantSim,#pantUsu,#pantUsuDet,#pantUsuSes,#pantUsuCmp,#pantConf,#pantTarj,#modalHist,#modalRes,#modalInvDet,#modalCuotaDet) {
     left:var(--dk-w) !important; top:var(--dk-h) !important; }
-  body.sf-desk :is(#pantMov,#pantMercado,#pantComp,#pantRegla,#pantRes,#pantFijos,#pantMetas,#pantPrest,#pantSim,#pantUsu,#pantUsuDet,#pantUsuSes,#pantUsuCmp,#pantConf,#modalHist) > div:first-child:not(.flex-1) { display:none !important; }
-  body.sf-desk :is(#pantMov,#pantMercado,#pantComp,#pantRegla,#pantRes,#pantFijos,#pantMetas,#pantPrest,#pantSim,#pantUsu,#pantUsuDet,#pantUsuSes,#pantUsuCmp,#pantConf,#modalHist) .max-w-\[440px\] { max-width:1560px !important; padding-left:32px; padding-right:32px; }
+  body.sf-desk :is(#pantMov,#pantMercado,#pantComp,#pantRegla,#pantRes,#pantFijos,#pantMetas,#pantPrest,#pantSim,#pantUsu,#pantUsuDet,#pantUsuSes,#pantUsuCmp,#pantConf,#modalHist,#modalRes) > div:first-child:not(.flex-1) { display:none !important; }
+  body.sf-desk :is(#pantMov,#pantMercado,#pantComp,#pantRegla,#pantRes,#pantFijos,#pantMetas,#pantPrest,#pantSim,#pantUsu,#pantUsuDet,#pantUsuSes,#pantUsuCmp,#pantConf,#modalHist,#modalRes) .max-w-\[440px\] { max-width:1560px !important; padding-left:32px; padding-right:32px; }
 
   /* Contenido de cada pantalla: cuadrícula de tarjetas */
   body.sf-desk :is(#pantMov,#pantMercado,#pantComp,#pantRegla,#pantRes,#pantFijos,#pantMetas,#pantPrest,#pantSim,#pantUsu,#pantUsuDet,#pantUsuSes,#pantUsuCmp,#pantConf) .flex-1.overflow-y-auto > div, body.sf-desk #histBody { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:18px; align-items:start; padding-top:8px; }
@@ -601,6 +601,72 @@
 }
 @media (min-width: 1024px) {
 }
+/* ===== Ajustes de escritorio v2 (solo pantallas anchas; el celular no cambia) ===== */
+@media (min-width: 1024px) {
+  /* Resúmenes y Regla 50/30/20: sin huecos; el mes abierto ocupa todo el ancho */
+  body.sf-desk :is(#pantRes,#pantRegla) .flex-1.overflow-y-auto > div { align-items:start; }
+  body.sf-desk :is(#pantRes,#pantRegla) .flex-1.overflow-y-auto > div > .card.card:has(> button + div) { grid-column:1 / -1 !important; }
+  body.sf-desk :is(#pantRes,#pantRegla) .flex-1.overflow-y-auto > div > .card > button + div { max-width:880px; margin-left:auto; margin-right:auto; }
+  body.sf-desk #pantRes .flex-1.overflow-y-auto > div > .card > button + div { columns:2; column-gap:2.5rem; }
+  body.sf-desk #pantRes .flex-1.overflow-y-auto > div > .card > button + div > * { break-inside:avoid; }
+  /* Comparativas: el gráfico no se estira a todo el ancho */
+  body.sf-desk #pantComp svg.w-full[viewBox="0 0 360 230"] { max-width:760px; margin-left:auto; margin-right:auto; display:block; }
+  /* Gráficos de línea de Estadísticas e Inversiones: llenan la tarjeta */
+  body.sf-desk :is(#tab-stats,#tab-invest) svg.w-full.h-40 { height:auto; aspect-ratio:2 / 1; max-height:300px; }
+  /* Detalle de una tarjeta: dos columnas */
+  body.sf-desk #pantTarj { left:var(--dk-w); top:var(--dk-h); }
+  body.sf-desk #pantTarj > div { max-width:1100px; display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:1rem 1.75rem; align-items:start; padding:28px 32px 48px; }
+  body.sf-desk #pantTarj > div > * { grid-column:2; margin:0 !important; }
+  body.sf-desk #pantTarj > div > div:first-child { display:none; }
+  body.sf-desk #pantTarj > div > #tDetTarjeta { grid-column:1; grid-row:1 / span 6; position:sticky; top:0; }
+  /* Resúmenes anteriores de cuotas */
+  body.sf-desk #modalRes #resBody > div { max-width:1100px !important; padding:28px 32px 48px; }
+  body.sf-desk #modalRes #resBody .grid { grid-template-columns:repeat(6,minmax(0,1fr)); }
+  /* Barra superior: se achica ordenadamente en ventanas medianas */
+  @media (max-width: 1500px) { .dk-buscar { width:clamp(120px,11vw,190px); } }
+  @media (max-width: 1320px) { .dk-usd span { display:none; } #dkCsv span { display:none; } #dkCsv { padding:0 .7rem; } }
+  @media (max-width: 1180px) { .dk-buscar { display:none; } #dkNuevo span { display:none; } #dkNuevo { padding:0 .8rem; } }
+}
+
+@media (min-width: 1024px) {
+  /* Indicador "Cargando": centrado en toda la pantalla de contenido */
+  body.sf-desk .sf-load { grid-column:1 / -1 !important; width:100%; min-height:calc(100vh - 240px); margin:0 auto; justify-self:center; align-self:center; }
+  body.sf-desk #mercadoCarr .sf-load, body.sf-desk #tab-cuotas .sf-load { min-height:160px; }
+}
+
+/* ===== Escritorio v3: estructura como los mockups aprobados ===== */
+@media (min-width: 1024px) {
+  .dk-krow { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:16px; grid-column:1 / -1; }
+  .dk-kpi { padding:14px 18px !important; min-width:0; }
+  .dk-kpi-h { display:flex; align-items:center; gap:.5rem; font-size:.72rem; letter-spacing:.07em; text-transform:uppercase; color:rgb(var(--s-400)); }
+  .dk-kpi-h svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+  .dk-kpi-h span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .dk-kpi-h i { font-style:normal; opacity:.6; }
+  .dk-kpi-v { display:block; margin-top:.55rem; font-size:1.7rem; line-height:1.15; font-weight:800; letter-spacing:-.01em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .dk-kpi small { display:block; margin-top:.3rem; font-size:.78rem; color:rgb(var(--s-400)); min-height:1em; }
+  .dk-kpi small.text-emerald-400 { color:rgb(52 211 153); }
+  /* Inicio */
+  body.sf-desk #tab-home > section:nth-of-type(1) { grid-column:1 / span 4; }
+  body.sf-desk #tab-home > section:nth-of-type(2) { grid-column:5 / span 8; grid-template-columns:repeat(4,minmax(0,1fr)); }
+  body.sf-desk #tab-home > #dkEvo { grid-column:1 / span 8; }
+  body.sf-desk #tab-home > #dkCat { grid-column:9 / span 4; }
+  body.sf-desk #tab-home > #dkUlt { grid-column:1 / span 8; }
+  body.sf-desk #tab-home > #dkLado { grid-column:9 / span 4; display:flex; flex-direction:column; gap:20px; }
+  body.sf-desk #tab-home #dkLado > #flujoCard { grid-column:auto; }
+  .dk-esp > * { margin:0 !important; height:100%; }
+  body.sf-desk #dkEvo svg.w-full.h-40 { height:auto; aspect-ratio:2.4 / 1; max-height:280px; }
+  /* Estadísticas */
+  body.sf-desk #tab-stats > #dkStatsK { grid-column:auto; }
+  body.sf-desk #tab-stats > [id^="panel"] > :has(#iVistaTotal), body.sf-desk #tab-stats > [id^="panel"] > :has(#gVistaTotal) { display:none; }
+  /* Inversiones */
+  body.sf-desk #tab-invest > section.card:has(#invTotal), body.sf-desk #tab-invest > section.grid:has(#invGanPesos) { display:none; }
+  body.sf-desk #tab-invest > #secAhorros { grid-column:span 4; }
+  body.sf-desk #tab-invest > #secEvolucion { grid-column:1 / -1; order:5; }
+  /* Movimientos */
+  body.sf-desk #pantMov #mTotal { display:none; }
+  body.sf-desk #pantMov #dkMovK { grid-column:1 / -1; }
+}
+
 /*DESK-CSS-END*/
 </style>
 
@@ -7840,6 +7906,80 @@
   }
 
   // ---- Inicio: últimos movimientos ----
+
+  // ---- Tarjetas KPI y paneles espejo (copian lo que la app ya calculó; no tocan los datos) ----
+  const txt = id => { const e = $(id); return e ? (e.innerText || '').replace(/\s+/g, ' ').trim() : ''; };
+  const numPesos = t => { const m = String(t || '').replace(/[^\d,.\-]/g, ''); if (!m) return 0; const v = parseFloat(m.replace(/\./g, '').replace(',', '.')); return isNaN(v) ? 0 : v; };
+  const pesos = n => (n < 0 ? '-$ ' : '$ ') + Math.abs(Math.round(n)).toLocaleString('es-AR');
+  function kpi(ico, titulo, valor, sub, cls, ir) {
+    const c2 = cls === 'pos' ? 'text-emerald-400' : cls === 'neg' ? 'text-rose-400' : '';
+    return '<div class="card dk-kpi"' + (ir ? ' data-ir="' + ir + '"' : '') + '><div class="dk-kpi-h">' + svg(ico) + '<span>' + titulo + '</span>' + (ir ? '<i>↗</i>' : '') + '</div><b class="dk-kpi-v ' + c2 + '">' + valor + '</b><small class="' + (cls === 'pos' ? 'text-emerald-400' : '') + '">' + (sub || '') + '</small></div>';
+  }
+  function fila(id, padre, antes, html) {
+    let r = $(id);
+    if (!r) { r = document.createElement('div'); r.id = id; r.className = 'dk-krow'; if (antes && antes.parentNode === padre) padre.insertBefore(r, antes); else padre.appendChild(r); }
+    if (r.dataset.h !== html) { r.dataset.h = html; r.innerHTML = html; }
+    return r;
+  }
+  function kpisStats() {
+    const t = $('tab-stats'); if (!t || !$('panelIngresos')) return;
+    const ing = numPesos(txt('iVistaTotal')), gas = numPesos(txt('gVistaTotal')), aho = ing - gas;
+    const tasa = ing > 0 ? Math.round(aho / ing * 100) : 0;
+    const f = $('gCatList') && $('gCatList').innerText.trim().split('\n').map(s => s.trim()).filter(Boolean);
+    const nom = f && f[0] ? f[0] : '—', pc = f && f.find(x => /%/.test(x));
+    fila('dkStatsK', t, $('panelIngresos'),
+      kpi('inv', 'Ingresos', txt('iVistaTotal') || '$ 0', txt('iUsd'), 'pos') +
+      kpi('stats', 'Gastos', txt('gVistaTotal') || '$ 0', txt('gUsd'), 'neg') +
+      kpi('card', 'Ahorro del período', pesos(aho), ing > 0 ? 'Tasa de ahorro ' + tasa + ' %' : '', aho >= 0 ? 'pos' : 'neg') +
+      kpi('stats', 'Mayor categoría', nom, pc ? pc + ' de tus gastos' : '', ''));
+  }
+  function kpisInv() {
+    const t = $('tab-invest'); if (!t || !$('invTotal')) return;
+    const prim = t.querySelector('section.card:has(#invTotal)');
+    fila('dkInvK', t, prim || null,
+      kpi('inv', 'Total en inversiones', txt('invTotal') || '$ 0', txt('invUsd'), '') +
+      kpi('card', 'Ganado en pesos', txt('invGanPesos') || '$ 0', '', 'pos') +
+      kpi('stats', 'Ganado en %', txt('invGanPct') || '0 %', 'Rendimiento', 'pos'));
+  }
+  function kpisMov() {
+    const m = $('mTotal'); if (!m || !visible($('pantMov'))) return;
+    const t = (m.innerText || '').replace(/\s+/g, ' ');
+    const g = (re) => { const r = t.match(re); return r ? r[1] : '$ 0'; };
+    const cant = (t.match(/(\d[\d.]*)\s+movimiento/) || [])[1] || '';
+    const ing = g(/Ingresos\s*(\$\s*[\d.,]+)/), gas = g(/Gastos\s*(\$\s*[\d.,]+)/), inv = g(/Inversiones\s*(\$\s*[\d.,]+)/);
+    const bal = numPesos(ing) - numPesos(gas);
+    fila('dkMovK', m.parentNode, m,
+      kpi('inv', 'Ingresos', ing, 'Del período', 'pos') + kpi('stats', 'Gastos', gas, cant ? cant + ' movimientos' : '', 'neg') +
+      kpi('card', 'Inversiones', inv, '', '') + kpi('pct', 'Balance', pesos(bal), 'Ingresos − gastos', bal >= 0 ? 'pos' : 'neg'));
+  }
+  // ---- Espejos para Inicio ----
+  const renombrar = h => h.replace(/\bid="([^"]+)"/g, 'id="dk_$1"').replace(/url\(#([^)]+)\)/g, 'url(#dk_$1)').replace(/href="#([^"]+)"/g, 'href="#dk_$1"').replace(/\bfor="([^"]+)"/g, '');
+  function espejar(dstId, src, home, ref) {
+    if (!src) return null;
+    let d = $(dstId);
+    if (!d) { d = document.createElement('div'); d.id = dstId; d.className = 'dk-esp'; ref ? home.insertBefore(d, ref) : home.appendChild(d); }
+    const h = renombrar(src.outerHTML);
+    if (d.dataset.h !== h) { d.dataset.h = h; d.innerHTML = h; d.querySelectorAll('button,[data-mon]').forEach(b => { if (b.closest('.dk-esp')) b.style.pointerEvents = 'none'; }); }
+    return d;
+  }
+  function espejosInicio() {
+    const home = $('tab-home'); if (!home || home.classList.contains('hidden')) return;
+    const ult = $('dkUlt'); if (!ult) return;
+    espejar('dkEvo', $('secEvolucion'), home, ult);
+    const cg = $('gCatList') && $('gCatList').closest('.card, section');
+    espejar('dkCat', cg, home, ult);
+    let lado = $('dkLado');
+    if (!lado) { lado = document.createElement('div'); lado.id = 'dkLado'; home.appendChild(lado); const f = $('flujoCard'); if (f) lado.appendChild(f); }
+    let v = $('dkVenc');
+    if (!v) { v = document.createElement('section'); v.id = 'dkVenc'; v.className = 'card'; lado.insertBefore(v, lado.firstChild); }
+    const pl = $('pLista'); const h = '<p class="text-xs uppercase tracking-wider text-slate-400 mb-2">Próximos vencimientos</p>' + renombrar(pl ? pl.innerHTML : '');
+    if (v.dataset.h !== h) { v.dataset.h = h; v.innerHTML = h; }
+  }
+  function paneles() {
+    if (!document.body.classList.contains('sf-desk') || document.body.classList.contains('sf-fuera')) return;
+    try { kpisStats(); kpisInv(); kpisMov(); espejosInicio(); } catch (e) { /* no frena la app */ }
+  }
+
   function pintarUltimos() {
     const home = $('tab-home'); if (!home) return;
     let c = $('dkUlt');
@@ -7869,7 +8009,7 @@
   window.addEventListener('DOMContentLoaded', activar);
   activar();
   setInterval(() => {
-    sincronizar();
+    sincronizar(); paneles();
     if (document.body.classList.contains('sf-desk') && !document.body.classList.contains('sf-fuera') && Date.now() - ultCarga > 60000 && visible($('tab-home')) && !$('tab-home').classList.contains('hidden')) { ultCarga = Date.now(); pintarUltimos(); }
   }, 400);
   document.addEventListener('click', () => setTimeout(sincronizar, 60), true);
