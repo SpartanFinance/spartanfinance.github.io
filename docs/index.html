@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v77';
+  window.SF_VERSION = 'v78';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -575,19 +575,7 @@
   body.sf-desk #pantConf .flex-1.overflow-y-auto > div > div:last-child:nth-child(odd) { grid-column:1 / -1; }
   /* Movimientos */
   body.sf-desk #pantMov .flex-1.overflow-y-auto > div { grid-template-columns:repeat(12,minmax(0,1fr)); }
-  body.sf-desk #pantMov .flex-1.overflow-y-auto > div > .card:first-child { grid-column:span 3; }
-  body.sf-desk #pantMov .flex-1.overflow-y-auto > div > div:nth-child(2) { grid-column:span 4; }
-  body.sf-desk #pantMov #mTipos { grid-column:span 5; }
   body.sf-desk #pantMov #mTotal { grid-column:1 / -1; }
-  body.sf-desk #pantMov #mLista { display:flex; flex-direction:column; gap:8px; }
-  body.sf-desk #mLista > .card[data-tk] { display:grid; grid-template-columns:48px minmax(0,2.2fr) minmax(0,1.5fr) 140px 190px 44px; align-items:center; gap:14px; padding:.75rem 1rem; }
-  body.sf-desk #mLista > .card[data-tk] > div.flex-1, body.sf-desk #mLista > .card[data-tk] > div.flex-1.overflow-y-auto > div { display:contents; }
-  body.sf-desk #mLista > .card[data-tk] > div.flex-1.overflow-y-auto > div > span { grid-row:1; }
-  body.sf-desk #mLista > .card[data-tk] > div.flex-1.overflow-y-auto > div:nth-child(1) > span:nth-child(1) { grid-column:2; font-size:.95rem; }
-  body.sf-desk #mLista > .card[data-tk] > div.flex-1.overflow-y-auto > div:nth-child(1) > span:nth-child(2) { grid-column:5; text-align:right; font-size:1rem; }
-  body.sf-desk #mLista > .card[data-tk] > div.flex-1.overflow-y-auto > div:nth-child(2) > span:nth-child(1) { grid-column:3; font-size:.82rem; }
-  body.sf-desk #mLista > .card[data-tk] > div.flex-1.overflow-y-auto > div:nth-child(2) > span:nth-child(2) { grid-column:4; font-size:.82rem; }
-  body.sf-desk #mLista > .card[data-tk] > .btn-trash { grid-column:6; grid-row:1; }
   /* Notificaciones: panel desplegable arriba a la derecha */
   body.sf-desk #modalAvisos { background:transparent !important; backdrop-filter:none !important; }
   body.sf-desk #modalAvisos > div { position:fixed; top:calc(var(--dk-h) - 6px); right:32px; width:460px; max-width:calc(100vw - 80px); max-height:calc(100vh - var(--dk-h) - 24px); margin:0; box-shadow:0 24px 60px rgb(0 0 0 / .45); }
@@ -665,6 +653,45 @@
   /* Movimientos */
   body.sf-desk #pantMov #mTotal { display:none; }
   body.sf-desk #pantMov #dkMovK { grid-column:1 / -1; }
+}
+
+/* ===== Movimientos (escritorio): barra de filtros y tabla como el mockup ===== */
+@media (min-width: 1024px) {
+  body.sf-desk #pantMov #dkMovBar { grid-column:1 / -1; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  body.sf-desk #pantMov .flex-1.overflow-y-auto > div > div:nth-child(n):not(#dkMovBar):not(#dkMovK):not(#mLista):not(#mTotal) { }
+  body.sf-desk #pantMov #mBuscar, body.sf-desk #pantMov .flex-1.overflow-y-auto > div > div:has(> .relative > #mBuscar) { display:none; }
+  body.sf-desk #pantMov #mSug { display:none; }
+  #dkMovBar #mTipos { display:inline-flex; gap:2px; padding:3px; border-radius:9999px; background:rgb(var(--s-800)); border:1px solid rgb(var(--line)); width:auto; flex:none; }
+  #dkMovBar #mTipos button { flex:none; padding:.4rem .9rem; font-size:.78rem; background:transparent; color:rgb(var(--s-300)); border-radius:9999px; }
+  #dkMovBar #mTipos button.bg-emerald-400 { background:rgb(var(--acc)); color:rgb(var(--onacc)); }
+  #dkMovBar > .card { display:inline-flex; align-items:center; padding:3px !important; border-radius:9999px; width:auto; flex:none; gap:0; }
+  #dkMovBar > .card #mFecha { padding:.35rem 1.1rem; font-size:.85rem; min-width:4.2rem; }
+  #dkMovBar > .card .btn-atras { width:30px; height:30px; }
+  .dk-pill { display:inline-flex; align-items:center; gap:.5rem; height:40px; padding:0 1rem; border-radius:.8rem; background:rgb(var(--s-800)); border:1px solid rgb(var(--line)); color:rgb(var(--txt)); font-size:.82rem; font-weight:600; white-space:nowrap; }
+  .dk-pill svg { flex:none; width:16px; height:16px; }
+  .dk-btn2 svg { fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  #dkMovBar .dk-sp2 { flex:1; min-width:8px; }
+  .dk-dd { position:relative; }
+  .dk-dd #mCats { display:none; position:absolute; z-index:60; top:calc(100% + 6px); left:0; width:min(520px,70vw); padding:12px; border-radius:1rem; background:rgb(var(--s-800)); border:1px solid rgb(var(--line)); box-shadow:0 18px 40px rgb(0 0 0 / .4); max-height:50vh; overflow:auto; }
+  .dk-dd.open #mCats { display:flex; }
+  body.sf-desk #pantMov #mLista { display:block; padding:6px 18px 10px; border-radius:1rem; background:rgb(var(--s-800)); border:1px solid rgb(var(--line)); }
+  .dk-th, body.sf-desk #mLista > .card[data-dk] { display:grid; grid-template-columns:78px minmax(0,2fr) minmax(0,1.6fr) minmax(0,1.4fr) minmax(0,1.6fr) 44px; align-items:center; gap:14px; }
+  .dk-th { padding:.9rem .4rem .7rem; font-size:.68rem; letter-spacing:.08em; text-transform:uppercase; color:rgb(var(--s-400)); }
+  .dk-th .r { text-align:right; }
+  body.sf-desk #mLista > .card[data-dk] { margin:0 !important; padding:.55rem .4rem !important; border:0; border-top:1px solid rgb(var(--line) / .7); border-radius:0; background:transparent; box-shadow:none; }
+  body.sf-desk #mLista > .card[data-dk] > :nth-child(1), body.sf-desk #mLista > .card[data-dk] > :nth-child(2) { display:none; }
+  body.sf-desk #mLista > .card[data-dk] > .btn-trash { grid-column:6; }
+  body.sf-desk #mLista > .card[data-dk]:hover { background:rgb(var(--s-700) / .25); }
+  #mLista .dk-c { min-width:0; font-size:.88rem; }
+  #mLista .dk-c.f, #mLista .dk-c.m { color:rgb(var(--s-400)); }
+  #mLista .dk-c.t b { color:rgb(var(--txt)); font-weight:700; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #mLista .dk-c.a { text-align:right; }
+  #mLista .dk-c.a b { font-weight:700; white-space:nowrap; }
+  #mLista .dk-c.a small { display:block; font-size:.7rem; color:rgb(var(--s-400)); }
+  #mLista .dk-chip2 { display:inline-flex; align-items:center; gap:.35rem; padding:.2rem .6rem; border-radius:9999px; background:rgb(var(--s-900)); border:1px solid rgb(var(--line)); font-size:.74rem; font-weight:600; color:rgb(var(--txt)); max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #mLista .dk-chip2 em { font-style:normal; }
+  body.sf-desk #mLista .btn-trash { color:rgb(var(--s-400)); }
+  body.sf-desk #mLista .btn-trash:hover { color:rgb(244 63 94); }
 }
 
 /*DESK-CSS-END*/
@@ -4655,6 +4682,7 @@
                    (!q || buscaTexto(i).includes(normTxt(q))))
       .sort((a, b) => b.f - a.f);
 
+    window.__sfMovTodos = todos;
     window.__sfMovLista = lista; window.__sfMovPeriodo = st.mes === null ? String(st.anio) : MESES_N[st.mes] + ' ' + st.anio;
     // En inversiones se suma solo el dinero realmente nuevo (lo reinvertido de otra que terminó no se cuenta dos veces)
     const valorDe = i => (i.kind === 'inv' ? (i.abierta ? i.monto : 0) : i.monto);
@@ -7759,6 +7787,7 @@
   const MQ = window.matchMedia('(min-width: 1024px)');
   const $ = id => document.getElementById(id);
   const ICO = {
+    scan: '<path d="M4 8V6a2 2 0 012-2h2M16 4h2a2 2 0 012 2v2M20 16v2a2 2 0 01-2 2h-2M8 20H6a2 2 0 01-2-2v-2M7 12h10"/>', mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>',
     home: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>', stats: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', inv: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
     card: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>', list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
     globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/>', file: '<path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
@@ -7975,9 +8004,60 @@
     const pl = $('pLista'); const h = '<p class="text-xs uppercase tracking-wider text-slate-400 mb-2">Próximos vencimientos</p>' + renombrar(pl ? pl.innerHTML : '');
     if (v.dataset.h !== h) { v.dataset.h = h; v.innerHTML = h; }
   }
+
+  // ---- Movimientos: barra superior y filas en formato tabla ----
+  const MES3 = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  const CHEV = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+  function irAlta(id) { ir('nuevo', 'tab'); let n = 0; const t = setInterval(() => { const b = $(id); if (b || ++n > 12) { clearInterval(t); if (b) b.click(); } }, 150); }
+  function barraMov() {
+    const p = $('pantMov'); if (!p || !visible(p)) return;
+    const cuerpo = p.querySelector('.flex-1.overflow-y-auto > div'); if (!cuerpo || !$('mTipos') || !$('mCats')) return;
+    let bar = $('dkMovBar');
+    if (!bar) {
+      bar = document.createElement('div'); bar.id = 'dkMovBar';
+      const anio = cuerpo.firstElementChild;
+      cuerpo.insertBefore(bar, anio);
+      bar.appendChild($('mTipos')); bar.appendChild(anio);
+      const dd = document.createElement('div'); dd.className = 'dk-dd'; dd.id = 'dkDdCat';
+      dd.innerHTML = '<button type="button" class="dk-pill" id="dkCatBtn"><span>Categoría</span>' + CHEV + '</button>';
+      dd.appendChild($('mCats')); bar.appendChild(dd);
+      const sp = document.createElement('div'); sp.className = 'dk-sp2'; bar.appendChild(sp);
+      const sc = document.createElement('button'); sc.type = 'button'; sc.className = 'dk-pill dk-btn2'; sc.innerHTML = svg('scan') + '<span>Escanear ticket</span>'; sc.onclick = () => irAlta('atScan');
+      const di = document.createElement('button'); di.type = 'button'; di.className = 'dk-pill dk-btn2'; di.innerHTML = svg('mic') + '<span>Dictar</span>'; di.onclick = () => irAlta('atVoz');
+      bar.appendChild(sc); bar.appendChild(di);
+      $('dkCatBtn').onclick = e => { e.stopPropagation(); dd.classList.toggle('open'); };
+      $('mCats').addEventListener('click', () => setTimeout(() => dd.classList.remove('open'), 50));
+      document.addEventListener('click', e => { if (!e.target.closest('#dkDdCat')) dd.classList.remove('open'); });
+    }
+    // sin emojis en los filtros de tipo; el botón de categoría muestra la elegida
+    $('mTipos').querySelectorAll('button').forEach(b => { const t = b.textContent; const n = t.replace(/^[^\p{L}\p{N}]+/u, ''); if (n !== t) b.textContent = n; });
+    const sel = $('mCats').querySelector('button.bg-emerald-400');
+    const lab = $('dkCatBtn').querySelector('span'), nom = sel ? sel.textContent.replace(/^[^\p{L}\p{N}]+/u, '') : 'Categoría';
+    if (lab.textContent !== nom) lab.textContent = nom;
+  }
+  function filasMov() {
+    const l = $('mLista'), todos = window.__sfMovTodos; if (!l || !todos || !visible($('pantMov'))) return;
+    if (!l.querySelector('.dk-th') && l.querySelector('.card[data-tk]')) {
+      const th = document.createElement('div'); th.className = 'dk-th'; th.innerHTML = '<span>Fecha</span><span>Concepto</span><span>Categoría</span><span>Medio</span><span class="r">Monto</span><span></span>'; l.insertBefore(th, l.firstChild);
+    }
+    const esc = window.sfEsc || (s => String(s));
+    l.querySelectorAll('.card[data-tk]:not([data-dk])').forEach(r => {
+      const i = todos[+r.dataset.tk]; if (!i) return; r.dataset.dk = '1';
+      const f = i.f instanceof Date ? i.f : new Date(i.f || i.fecha), fecha = isNaN(f) ? '' : String(f.getDate()).padStart(2, '0') + ' ' + MES3[f.getMonth()];
+      const ico = (r.firstElementChild && r.firstElementChild.textContent || '').trim();
+      const partes = String(i.sub || '').split(' · ');
+      const medio = i.kind === 'inv' ? ((i.raw && i.raw.banco) || '') : (partes[0] === i.cat ? partes.slice(1).join(' · ') : (i.kind === 'gan' ? '' : String(i.sub || '')));
+      const monto = r.querySelector('.font-bold.whitespace-nowrap'); const ext = r.querySelectorAll('.whitespace-nowrap')[1];
+      const mh = (monto ? '<b class="' + monto.className.replace(/\bfont-bold\b|\bwhitespace-nowrap\b/g, '') + '">' + monto.innerHTML + '</b>' : '') + (i.usd && ext ? '<small>' + ext.innerHTML.replace(/ · $/, '') + '</small>' : '');
+      const cell = (c, h) => { const s = document.createElement('div'); s.className = 'dk-c ' + c; s.innerHTML = h; return s; };
+      const tr = r.querySelector('.btn-trash');
+      [cell('f', fecha), cell('t', '<b>' + esc(i.titulo) + '</b>'), cell('k', i.cat ? '<span class="dk-chip2">' + (ico ? '<em>' + ico + '</em>' : '') + esc(i.cat) + '</span>' : ''), cell('m', esc(medio)), cell('a', mh)].forEach(c => r.insertBefore(c, tr));
+    });
+  }
+
   function paneles() {
     if (!document.body.classList.contains('sf-desk') || document.body.classList.contains('sf-fuera')) return;
-    try { kpisStats(); kpisInv(); kpisMov(); espejosInicio(); } catch (e) { /* no frena la app */ }
+    try { kpisStats(); kpisInv(); kpisMov(); barraMov(); filasMov(); espejosInicio(); } catch (e) { /* no frena la app */ }
   }
 
   function pintarUltimos() {
