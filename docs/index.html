@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v95';
+  window.SF_VERSION = 'v96';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -984,6 +984,27 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
   #dkMovBar #mTipos button { padding:0 .62rem; }
   #dkMovBar .dk-sp2 { min-width:0; flex:0 1 0; }
   #dkMovBar > .dk-bus { margin-right:auto; }
+}
+/* ===== Resúmenes: lista + análisis ===== */
+@media (min-width: 1024px) {
+  body.sf-desk #pantRes .flex-1.overflow-y-auto > div { grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:20px; align-items:start; }
+  body.sf-desk #pantRes .flex-1.overflow-y-auto > div > #dkResL { grid-column:1 !important; display:flex; flex-direction:column; gap:12px; }
+  body.sf-desk #pantRes .flex-1.overflow-y-auto > div > #dkResR { grid-column:2 !important; position:sticky; top:8px; padding:26px 30px 30px; }
+  #dkResL > .card { padding:16px 20px !important; transition:border-color .2s, background .2s; }
+  #dkResL > .card:hover { border-color:rgb(var(--s-500)); }
+  #dkResL > .card > button + div { display:none; }
+  #dkResL > .card.dk-sel { border-color:rgb(var(--acc)); background:rgb(var(--acc) / .07); }
+  #dkResL > .card button p.text-base { font-size:1.02rem; }
+  #dkResL > .card button p .text-slate-500 { display:none; }
+  .dk-res-h { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:18px; }
+  .dk-res-h > span:first-child { font-size:.74rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:rgb(var(--s-300)); }
+  .dk-res-body { display:flex; flex-direction:column; gap:18px; }
+  .dk-res-body > .grid { gap:12px !important; }
+  .dk-res-body > .grid > div { border:0 !important; background:rgb(var(--s-900) / .5); border-radius:14px; padding:14px 18px; text-align:left; }
+  .dk-res-body > .grid > div > p:first-child { font-size:.68rem !important; letter-spacing:.1em; text-transform:uppercase; }
+  .dk-res-body > .grid > div > p:last-child { font-size:1.55rem !important; font-weight:800; margin-top:.35rem; }
+  .dk-res-body > div > p:first-child { font-size:.72rem !important; letter-spacing:.1em; }
+  .dk-res-body > div > p:last-child { font-size:.95rem !important; line-height:1.65 !important; margin-top:.4rem; color:rgb(var(--txt)); }
 }
 /*DESK-CSS-END*/
 </style>
@@ -6869,6 +6890,7 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
     if (!meses.length) { c.innerHTML = '<p class="text-sm text-slate-400 text-center py-10">Todavía no hay movimientos para armar un resumen.</p>'; return; }
     c.innerHTML = '<p class="text-xs text-slate-400 text-center">Análisis de lo que pasó cada mes con tu plata. Tocá un mes para leerlo completo.</p>' + meses.map(tarjetaMes).join('');
   }
+  window.sfResAbrirTodos = function () { try { listaMeses().forEach(k => resAbierto.add(k)); pintarResumenes(); } catch (_) {} };
   function abrirResumenes(abrirClave) {
     const p = pantalla('pantRes', 'Resúmenes', false), c = cuerpoDe(p);
     if (!p._ok) {
@@ -8657,9 +8679,32 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
     b.onclick = () => { const m = p.querySelector('[data-p="mas"]'); if (m) m.click(); };
     cuerpo.insertBefore(b, cuerpo.firstChild);
   }
+  // Resúmenes: lista de meses a la izquierda y el análisis del mes elegido a la derecha
+  function resDesk() {
+    const p = $('pantRes'); if (!p || !visible(p)) { window.__dkResSel = null; return; }
+    if (!p.dataset.dkObs) { p.dataset.dkObs = '1'; OBS.observe(p, { childList: true, subtree: true }); }
+    const c = p.querySelector('.flex-1.overflow-y-auto > div'); if (!c) return;
+    const hijas = () => [...c.querySelectorAll(':scope > .card[id^="res_"]')];
+    let cards = hijas(); if (!cards.length) return;
+    const abierta = cards.find(x => x.querySelector('button + div'));
+    if (!window.__dkResSel) window.__dkResSel = (abierta || cards[0]).id;
+    if (cards.some(x => !x.querySelector('button + div')) && window.sfResAbrirTodos) { window.sfResAbrirTodos(); cards = hijas(); }
+    const L = document.createElement('div'); L.id = 'dkResL'; const R = document.createElement('div'); R.id = 'dkResR'; R.className = 'card';
+    cards.forEach(x => L.appendChild(x)); c.innerHTML = ''; c.appendChild(L); c.appendChild(R);
+    const pintar = () => {
+      const sel = L.querySelector('#' + window.__dkResSel) || L.firstElementChild; if (!sel) return;
+      L.querySelectorAll(':scope > .card').forEach(x => x.classList.toggle('dk-sel', x === sel));
+      const det = sel.querySelector('button + div'), tit = sel.querySelector('button p.font-bold'), ins = sel.querySelector('button span.rounded-full');
+      const nom = tit ? tit.childNodes[0].textContent.trim() : '';
+      R.innerHTML = '<div class="dk-res-h"><span>' + nom + '</span>' + (ins ? ins.outerHTML : '') + '</div><div class="dk-res-body">' + (det ? det.innerHTML : '') + '</div>';
+      R.scrollTop = 0;
+    };
+    L.addEventListener('click', e => { const b = e.target.closest('[data-res]'); if (!b) return; e.stopPropagation(); window.__dkResSel = 'res_' + b.dataset.res; pintar(); }, true);
+    pintar();
+  }
   function paneles() {
     if (!document.body.classList.contains('sf-desk') || document.body.classList.contains('sf-fuera')) return;
-    try { kpisStats(); paneStats(); invStats(); tarjetasDesk(); kpisInv(); kpisMov(); barraMov(); filasMov(); mercadoDesk(); espejosInicio(); } catch (e) { /* no frena la app */ }
+    try { kpisStats(); paneStats(); invStats(); tarjetasDesk(); kpisInv(); kpisMov(); barraMov(); filasMov(); mercadoDesk(); resDesk(); espejosInicio(); } catch (e) { /* no frena la app */ }
   }
 
   function pintarUltimos() {
