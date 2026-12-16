@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v103';
+  window.SF_VERSION = 'v104';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -1257,6 +1257,31 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
   body.sf-desk #pantUsuDet .flex-1.overflow-y-auto > div > .grid.grid-cols-2 { grid-column:1 / -1; grid-template-columns:repeat(4,minmax(0,1fr)); }
   body.sf-desk #pantUsuDet .flex-1.overflow-y-auto > div > .card:not(:first-child) svg { max-height:300px; }
   body.sf-desk #pantUsuDet .flex-1.overflow-y-auto > div > #uPagos + .grid.grid-cols-2 { grid-column:7 / span 6; grid-template-columns:repeat(2,minmax(0,1fr)); align-self:stretch; }
+  /* ---- Configuración ---- */
+  body.sf-desk #pantConf .flex-1.overflow-y-auto > div > .dk-cf-c { grid-column:span 6; padding:22px 26px !important; display:flex; flex-direction:column; gap:6px; }
+  body.sf-desk #pantConf .flex-1.overflow-y-auto > div > .dk-cf-c > div:first-child { padding:0 !important; margin:0 !important; }
+  body.sf-desk #pantConf .flex-1.overflow-y-auto > div > .dk-cf-c .cf-lbl { font-size:.72rem; letter-spacing:.07em; text-transform:uppercase; color:rgb(var(--s-400)); font-weight:600; }
+  body.sf-desk #pantConf .flex-1.overflow-y-auto > div > .dk-cf-c #cfTemaVal, body.sf-desk #pantConf .flex-1.overflow-y-auto > div > .dk-cf-c #cfAcentoVal, body.sf-desk #pantConf .flex-1.overflow-y-auto > div > .dk-cf-c #cfFuenteVal, body.sf-desk #pantConf .flex-1.overflow-y-auto > div > .dk-cf-c #cfCuentaVal { display:none; }
+  .dk-cf-sub { font-size:.85rem; color:rgb(var(--s-400)); margin-top:-2px; }
+  .dk-cf-c > section, .dk-cf-c > div:not(:first-child) { padding:0 !important; margin-top:14px; background:none; border:0; box-shadow:none; }
+  .dk-cf-c #cfTemas { display:inline-flex; gap:4px; padding:4px; border-radius:14px; background:rgb(var(--s-900)); border:1px solid rgb(var(--line)); }
+  .dk-cf-c #cfTemas .tema-op { flex-direction:row; padding:8px 20px; border-radius:10px; font-size:.85rem; font-weight:600; background:transparent; border:0; box-shadow:none; color:rgb(var(--s-300)); }
+  .dk-cf-c #cfTemas .tema-op span { display:none; }
+  .dk-cf-c #cfTemas .tema-op.sel { background:#3b82f6; color:#fff; }
+  .dk-cf-c > section > p { display:none; }
+  .dk-cf-c #cfAcentos { justify-content:flex-start; gap:16px; }
+  .dk-cf-c .dot-acento { width:2.4rem; height:2.4rem; }
+  .dk-cf-c #cfFuentes { max-width:520px; }
+  .dk-cf-c .fuente-op { padding:.8rem .25rem; }
+  .dk-cf-c > section { display:flex; align-items:center; gap:12px; }
+  .dk-cf-me { display:flex; align-items:center; gap:14px; margin-right:auto; min-width:0; }
+  .dk-cf-me .dk-av2 { width:52px; height:52px; font-size:1.2rem; }
+  .dk-cf-me b { display:block; font-size:1.1rem; } .dk-cf-me small { color:rgb(var(--s-400)); font-size:.88rem; }
+  .dk-cf-c > section > button { width:auto !important; padding:0 1.1rem !important; height:40px; border-radius:.8rem !important; font-size:.85rem !important; font-weight:700 !important; display:inline-flex; align-items:center; gap:.4rem; background:rgb(var(--s-900)) !important; color:rgb(var(--txt)) !important; border:1px solid rgb(var(--line)) !important; }
+  .dk-cf-c > section > button[data-cf="salir"] { background:rgb(251 113 133 / .10) !important; color:#fb7185 !important; border-color:rgb(251 113 133 / .35) !important; }
+  .dk-cf-c > section > button .dk-i { width:16px; height:16px; }
+  body.sf-desk #pantConf .flex-1.overflow-y-auto > div { align-items:stretch; }
+  .dk-cf-me .dk-av2 { text-transform:uppercase; }
 /*DESK-CSS-END*/
 </style>
 
@@ -9311,9 +9336,26 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
       sc.insertBefore(b, sc.firstChild);
     });
   }
+
+  // Configuración: tarjetas en dos columnas (se reutilizan los mismos controles de la app)
+  function confDesk() {
+    const p = $('pantConf'); if (!p || !visible(p)) return;
+    const cu = p.querySelector('.flex-1.overflow-y-auto > div'); if (!cu || cu.dataset.dkCf) return;
+    cu.dataset.dkCf = '1';
+    const T = [['Apariencia', 'Elegí cómo se ve la app'], ['Color del tema', 'Color de acentos y botones'], ['Tipografía', 'Elegí la letra de la app'], ['Cuenta', '']];
+    [...cu.children].forEach((w, i) => {
+      w.classList.add('card', 'dk-cf-c'); const l = w.querySelector('.cf-lbl'); if (l && T[i]) { l.textContent = T[i][0]; if (T[i][1]) { const s = document.createElement('small'); s.textContent = T[i][1]; l.parentNode.parentNode.insertBefore(s, l.parentNode.nextSibling); s.className = 'dk-cf-sub'; } }
+      w.querySelectorAll('.card').forEach(x => x.classList.remove('card'));
+    });
+    const cta = cu.children[3], sec = cta && cta.querySelector('section'); if (!sec) return;
+    const ab = document.createElement('div'); ab.className = 'dk-cf-me'; ab.innerHTML = '<i class="dk-av dk-av2" id="dkCfAv"></i><div><b id="dkCfUn"></b><small id="dkCfRol"></small></div>'; sec.insertBefore(ab, sec.firstChild);
+    const sync = () => { const u = $('dkUser'); if (u && $('dkCfUn')) { $('dkCfUn').textContent = u.textContent; $('dkCfAv').textContent = $('dkAv').textContent; $('dkCfRol').textContent = $('dkRol').textContent.replace(/[^\p{L}\s]/gu, '').trim(); } };
+    sync(); setTimeout(sync, 600);
+    const bs = sec.querySelectorAll('button'); if (bs[0]) bs[0].textContent = 'Cambiar clave'; if (bs[1]) bs[1].innerHTML = svg('out') + ' Cerrar sesión';
+  }
   function paneles() {
     if (!document.body.classList.contains('sf-desk') || document.body.classList.contains('sf-fuera')) return;
-    try { kpisStats(); paneStats(); invStats(); tarjetasDesk(); kpisInv(); kpisMov(); barraMov(); filasMov(); mercadoDesk(); resDesk(); compDesk(); histDesk(); prestDesk(); metasDesk(); reglaDesk(); fijosDesk(); usuDesk(); volverDesk(); espejosInicio(); } catch (e) { /* no frena la app */ }
+    try { kpisStats(); paneStats(); invStats(); tarjetasDesk(); kpisInv(); kpisMov(); barraMov(); filasMov(); mercadoDesk(); resDesk(); compDesk(); histDesk(); prestDesk(); metasDesk(); reglaDesk(); fijosDesk(); usuDesk(); volverDesk(); confDesk(); espejosInicio(); } catch (e) { /* no frena la app */ }
   }
 
   function pintarUltimos() {
