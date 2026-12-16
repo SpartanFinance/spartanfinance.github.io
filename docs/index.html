@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v79';
+  window.SF_VERSION = 'v80';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -718,7 +718,7 @@
   body.sf-desk #dkVenc { padding:1.25rem; }
   .dk-ult-r .dk-chip2 { display:inline-flex; align-items:center; padding:.2rem .65rem; border-radius:9999px; background:rgb(var(--s-900)); border:1px solid rgb(var(--line)); font-size:.76rem; font-weight:600; color:rgb(var(--txt)); }
   body.sf-desk #dkEvo > * { display:flex; flex-direction:column; }
-  body.sf-desk #dkEvo svg.w-full.h-40 { margin-top:auto; margin-bottom:auto; max-height:300px; }
+  body.sf-desk #dkEvo svg.w-full.h-40 { margin-top:auto; margin-bottom:auto; aspect-ratio:760 / 300 !important; max-height:none !important; height:auto; }
   body.sf-desk #dkLado { align-self:stretch; }
   body.sf-desk #dkLado > #dkVenc { flex:1; }
   /* tabla de últimos movimientos */
@@ -732,6 +732,19 @@
   .dk-meta em { font-style:normal; color:rgb(var(--s-400)); }
   .dk-meta i { display:block; height:6px; border-radius:9999px; background:rgb(var(--s-700)); overflow:hidden; }
   .dk-meta u { display:block; height:100%; border-radius:9999px; background:rgb(var(--acc)); text-decoration:none; }
+}
+
+@media (min-width: 1024px) {
+  body.sf-desk #tab-home > #flujoCard, body.sf-desk #dkLado > #flujoCard { display:none !important; }
+  body.sf-desk #dkUlt { padding:1.25rem 1.4rem; }
+  .dk-kpi2 { display:flex !important; flex-direction:column; padding:18px 20px !important; }
+  .dk-kpi2 .dk-kpi-h svg { color:var(--ic); }
+  .dk-kpi2 .dk-kpi-h i { opacity:.7; }
+  .dk-kpi2 .dk-kpi-v { flex:1; display:flex; align-items:center; margin:0; font-size:2rem; }
+  .dk-kpi2 .dk-kpi-f { display:flex; justify-content:space-between; align-items:baseline; gap:.5rem; }
+  .dk-kpi2 .dk-kpi-f small { margin:0; font-size:.74rem; white-space:nowrap; }
+  .dk-kpi2 .dk-kpi-h { font-size:.68rem; letter-spacing:.04em; }
+  .dk-kpi2 .dk-kpi-f small.u { text-align:right; color:rgb(var(--s-300)); font-weight:600; }
 }
 /*DESK-CSS-END*/
 </style>
@@ -8031,11 +8044,42 @@
     return d;
   }
   function kpisInicio(home, antes) {
-    const pct = (id, suf) => { const t = txt(id); return t && t !== '— %' ? t + suf : suf.trim(); };
+    const pct = id => { const t = txt(id); return t && !/^[—-]\s*%?$/.test(t) ? t : ''; };
+    const r = window.sfUsdRate && window.sfUsdRate();
+    const usd = v => !v ? '' : /\*/.test(v) ? '≈ USD ******' : (r ? '≈ USD ' + Math.round(numPesos(v) / r).toLocaleString('es-AR') : '');
+    const tarj = (ico, col, tit, v, sub, subCls) => '<div class="card dk-kpi dk-kpi2"><div class="dk-kpi-h" style="--ic:' + col + '">' + svg(ico) + '<span>' + tit + '</span><i>↗</i></div>' +
+      '<b class="dk-kpi-v">' + v + '</b><div class="dk-kpi-f"><small class="' + subCls + '">' + sub + '</small><small class="u">' + usd(v) + '</small></div></div>';
+    const ing = txt('ingMes') || '$ 0', gas = txt('gasMes') || '$ 0', gan = txt('gPesos') || '$ 0';
+    const pi = pct('ingresosPct'), pg = pct('gastosPct'), pn = pct('gPct');
     fila('dkKp', home, antes,
-      kpi('inv', 'Ingresos del mes', txt('ingMes') || '$ 0', pct('ingresosPct', ' vs. mes anterior'), 'pos') +
-      kpi('stats', 'Gastos del mes', txt('gasMes') || '$ 0', pct('gastosPct', ' vs. mes anterior'), 'neg') +
-      kpi('pct', 'Ganancia inversiones', txt('gPesos') || '$ 0', txt('gPct') ? txt('gPct') + ' acumulado' : '', 'pos'));
+      tarj('inv', '#34d399', 'Ingresos del mes', ing, pi ? pi + ' vs. mes ant.' : 'vs. mes ant.', 'text-emerald-400') +
+      tarj('stats', '#fb7185', 'Gastos del mes', gas, pg ? pg + ' vs. mes ant.' : 'vs. mes ant.', '') +
+      tarj('pct', '#fbbf24', 'Ganancia inversiones', gan, pn ? pn + ' acumulado' : 'acumulado', 'text-emerald-400'));
+  }
+  // gráfico de evolución suave (curva + degradé) en lugar de línea y puntos
+  function suavizarEvo(d) {
+    const sv = d && d.querySelector('svg#dk_ahChart'); if (!sv) return;
+    const pl = sv.querySelector('polyline'), pg = sv.querySelector('polygon'); if (!pl || !pg || sv.dataset.sua) return;
+    const KX = 760 / 320, KY = 300 / 160, nums = (e, a, k) => { const v = e.getAttribute(a); if (v !== null) e.setAttribute(a, (parseFloat(v) * k).toFixed(1)); };
+    sv.querySelectorAll('line').forEach(e => { nums(e, 'x1', KX); nums(e, 'x2', KX); nums(e, 'y1', KY); nums(e, 'y2', KY); });
+    sv.querySelectorAll('text').forEach(e => { nums(e, 'x', KX); nums(e, 'y', KY); e.setAttribute('font-size', '12'); });
+    sv.setAttribute('viewBox', '0 0 760 300'); sv.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+    const sc = q => q.split(',').map(Number), P = pl.getAttribute('points').trim().split(/\s+/).map(q => { const v = sc(q); return [+(v[0] * KX).toFixed(1), +(v[1] * KY).toFixed(1)]; }); if (P.length < 2) return;
+    let dd = 'M' + P[0][0] + ',' + P[0][1];
+    for (let i = 0; i < P.length - 1; i++) {
+      const p0 = P[i - 1] || P[i], p1 = P[i], p2 = P[i + 1], p3 = P[i + 2] || p2, t = 0.18;
+      dd += ' C' + (p1[0] + (p2[0] - p0[0]) * t).toFixed(1) + ',' + (p1[1] + (p2[1] - p0[1]) * t).toFixed(1) + ' ' + (p2[0] - (p3[0] - p1[0]) * t).toFixed(1) + ',' + (p2[1] - (p3[1] - p1[1]) * t).toFixed(1) + ' ' + p2[0] + ',' + p2[1];
+    }
+    const base = (parseFloat(pg.getAttribute('points').trim().split(/\s+/)[0].split(',')[1]) * KY).toFixed(1), last = P[P.length - 1], first = P[0];
+    const ns = 'http://www.w3.org/2000/svg', mk = (n, at) => { const e = document.createElementNS(ns, n); for (const k in at) e.setAttribute(k, at[k]); return e; };
+    const defs = mk('defs', {}); defs.innerHTML = '<linearGradient id="dk_evoG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--c-acc)" stop-opacity=".38"/><stop offset="1" stop-color="var(--c-acc)" stop-opacity="0"/></linearGradient>';
+    sv.insertBefore(defs, sv.firstChild);
+    const area = mk('path', { d: dd + ' L' + last[0] + ',' + base + ' L' + first[0] + ',' + base + ' Z', fill: 'url(#dk_evoG)' });
+    const line = mk('path', { d: dd, fill: 'none', 'stroke-width': '2.6', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }); line.style.stroke = 'var(--c-acc)';
+    pg.replaceWith(area); pl.replaceWith(line);
+    sv.querySelectorAll('circle').forEach(c => c.remove());
+    const m = mk('circle', { cx: last[0], cy: last[1], r: '4.2', 'stroke-width': '2' }); m.style.fill = 'rgb(var(--s-900))'; m.style.stroke = 'var(--c-acc)'; sv.appendChild(m);
+    sv.dataset.sua = '1';
   }
   function metasHtml() {
     const m = window.__dkMetas || []; if (!m.length) return '';
@@ -8051,7 +8095,7 @@
     const home = $('tab-home'); if (!home || home.classList.contains('hidden')) return;
     const ult = $('dkUlt'); if (!ult) return;
     kpisInicio(home, $('dkEvo') || ult);
-    espejar('dkEvo', $('secEvolucion'), home, ult);
+    suavizarEvo(espejar('dkEvo', $('secEvolucion'), home, ult));
     const cg = $('gCatList') && $('gCatList').closest('.card, section');
     espejar('dkCat', cg, home, ult);
     let lado = $('dkLado');
