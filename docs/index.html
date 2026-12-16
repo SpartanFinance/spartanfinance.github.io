@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v110';
+  window.SF_VERSION = 'v111';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -1189,10 +1189,12 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
   .dk-reg-d .dk-reg-dbody { flex:1; }
   /* ---- Gastos fijos ---- */
   #dkFijW { display:flex; flex-direction:column; gap:18px; }
-  .dk-fij-nav { display:inline-flex; align-items:center; gap:8px; align-self:flex-start; }
-  .dk-fij-nav button { height:36px; min-width:36px; border-radius:9999px; border:1px solid rgb(var(--line)); background:rgb(var(--s-900)); color:rgb(var(--txt)); font-weight:700; cursor:pointer; }
-  .dk-fij-nav button:hover { background:rgb(var(--s-700)); }
-  .dk-fij-nav #dkFijM { padding:0 1.1rem; font-size:.88rem; }
+  .dk-fij-nav { display:inline-flex; align-items:center; justify-content:space-between; align-self:flex-start; width:260px; height:46px; box-sizing:border-box; padding:4px; border-radius:14px; background:rgb(var(--s-900)); border:1px solid rgb(var(--line)); }
+  .dk-fij-nav button { height:36px; border:0; background:transparent; color:rgb(var(--txt)); font-weight:700; cursor:pointer; transition:background .15s,color .15s; }
+  .dk-fij-nav #dkFijP, .dk-fij-nav #dkFijN { width:36px; min-width:36px; border-radius:10px; display:grid; place-items:center; color:rgb(var(--s-300)); }
+  .dk-fij-nav #dkFijP:hover, .dk-fij-nav #dkFijN:hover { background:rgb(var(--s-700)); color:rgb(var(--txt)); }
+  .dk-fij-nav #dkFijM { flex:1; min-width:0; padding:0; font-size:1rem; }
+  .dk-pre-bar { justify-content:center; align-items:center; gap:14px; }
   #dkFijK { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
   #dkFijK .dk-kpi2 { padding:20px 24px !important; }
   #dkFijK .dk-kpi2 .dk-kpi-v { margin-top:14px; }
@@ -9331,17 +9333,11 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
     const nTxt = n => n + (n === 1 ? ' préstamo activo' : ' préstamos activos');
     const k = (ico, col, tit, v, sub, cls) => '<div class="card dk-kpi dk-kpi2"><div class="dk-kpi-h" style="--ic:' + col + '">' + svg(ico) + '<span>' + tit + '</span></div><b class="dk-kpi-v">' + v + '</b><div class="dk-kpi-f"><small class="' + cls + '">' + sub + '</small></div></div>';
     window.__dkPreT = window.__dkPreT || 'deben';
-    c.innerHTML = '<div id="dkPreW"><div class="dk-pre-top"><button type="button" id="dkPreNew" class="dk-btn-acc">' + svg('plus') + '<span>Nuevo préstamo</span></button></div>' +
+    c.innerHTML = '<div id="dkPreW">' +
       '<div id="dkPreK">' + k('dl', '#34d399', 'Me deben', pesos(tD), nTxt(act(deben)), 'text-emerald-400') + k('up', '#fb7185', 'Debo', pesos(tO), nTxt(act(debo)), '') +
       k('wallet', '#60a5fa', 'Balance', (bal > 0 ? '+ ' : bal < 0 ? '− ' : '') + pesos(Math.abs(bal)), bal > 0 ? 'A tu favor' : bal < 0 ? 'En contra' : 'Parejo', bal > 0 ? 'text-emerald-400' : bal < 0 ? 'text-rose-400' : '') + '</div>' +
-      '<div class="dk-pre-bar"><div id="dkPreSeg" class="dk-tabs"></div></div><div id="dkPreG" class="dk-pre-grid"></div>' +
-      '<section class="card" id="dkPreS"><p class="text-xs uppercase tracking-wider text-slate-400">Simulador de préstamo</p>' +
-      '<div class="dk-sim-f"><label><span>Monto ($)</span><input id="dkSMonto" class="sf-inp" inputmode="decimal" autocomplete="off" placeholder="300.000"></label>' +
-      '<label><span>Cuotas (meses)</span><input id="dkSCuotas" class="sf-inp" inputmode="numeric" autocomplete="off" placeholder="12"></label>' +
-      '<label><span>TNA (%)</span><input id="dkSTna" class="sf-inp" inputmode="decimal" autocomplete="off" placeholder="Ej: 8,5"></label>' +
-      '<label><span>UVA · inflación mensual (%)</span><input id="dkSInf" class="sf-inp" inputmode="decimal" autocomplete="off" placeholder="Opcional"></label>' +
-      '<button type="button" id="dkSCalc" class="dk-btn-acc">' + svg('calc') + '<span>Calcular</span></button></div>' +
-      '<div id="dkSRes" class="dk-sim-r"><span>Sistema francés. Si completás la inflación mensual, se suma el ajuste por UVA.</span></div></section></div>';
+      '<div class="dk-pre-bar"><button type="button" id="dkPreNew" class="dk-btn-acc">' + svg('plus') + '<span>Nuevo préstamo</span></button><div id="dkPreSeg" class="dk-tabs"></div></div><div id="dkPreG" class="dk-pre-grid"></div>' +
+      '</div>';
     const G = $('dkPreG'), S = $('dkPreSeg');
     const pinta = () => {
       const t = window.__dkPreT, base = t === 'deben' ? deben : debo;
@@ -9357,22 +9353,11 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
           '<div class="dk-bar"><i style="width:' + pc.toFixed(1) + '%"></i></div><div class="dk-pre-m"><span>' + pc.toFixed(0) + ' %</span><span>' + (x.cuota ? (x.uva ? 'Cuota inicial ' : 'Cuota ') + pesos(x.cuota) : (rest(x) > 0 ? 'Resta ' + pesos(rest(x)) : '')) + '</span></div>' +
           '<div class="dk-pre-f">' + (saldado ? '<span class="dk-pre-fin">Préstamo saldado</span>' : '<button type="button" class="dk-pre-pay" data-a="pago" data-i="' + o.i + '">' + svg('plus') + 'Registrar pago</button>') +
           '<span class="dk-pre-meta">' + meta + '</span><button type="button" class="btn-trash dk-pre-del" data-a="del" data-i="' + o.i + '" aria-label="Eliminar">' + svg('trash') + '</button></div></div>';
-      }).join('') : '<div class="card dk-pre-vacio">' + (L.length ? 'No hay préstamos en esta vista.' : 'No hay préstamos cargados. Tocá “Nuevo préstamo” para simular y cargar uno.') + '</div>';
+      }).join('') : '<div class="card dk-pre-vacio">' + (L.length ? 'No hay préstamos en esta vista.' : 'No hay préstamos cargados. Tocá “Nuevo préstamo” para simularlo y cargarlo.') + '</div>';
     };
     pinta();
     S.onclick = e => { const b = e.target.closest('[data-t]'); if (b) { window.__dkPreT = b.dataset.t; pinta(); } };
     $('dkPreNew').onclick = () => { const m = p.querySelector('[data-p="mas"]'); if (m) m.click(); };
-    const num = id => window.sfParseNum($(id).value, true), R = $('dkSRes'), fm = n => '$ ' + Math.round(n).toLocaleString('es-AR');
-    const calc = () => {
-      const C = num('dkSMonto'), n = Math.round(num('dkSCuotas')), tna = num('dkSTna'), inf = num('dkSInf');
-      if (!(C > 0) || !(n >= 1 && n <= 600) || tna < 0) { R.innerHTML = '<span class="text-rose-400">Completá monto, cuotas y TNA para calcular.</span>'; return; }
-      const u = window.sfUvaInfo && window.sfUvaInfo(), uv = inf > 0 ? { u0: u ? u.valor : 1000, infl: inf } : null, cr = window.sfCrono(C, tna, n, 'Francés', uv), f0 = cr.filas[0];
-      R.innerHTML = '<span>Primera cuota <b>' + fm(f0.cuota) + '</b></span><span>Total a pagar <b>' + fm(cr.total) + '</b></span><span>Intereses <b>' + fm(uv ? cr.intPuro : cr.interes) + '</b></span>' + (uv ? '<span>Ajuste UVA <b>' + fm(cr.ajuste) + '</b></span>' : '') +
-        '<button type="button" id="dkSCarga" class="dk-pre-link">Cargar este préstamo →</button>';
-      $('dkSCarga').onclick = () => window.sfSimAbrir({ capital: Math.round(C).toLocaleString('es-AR'), tna: String(tna).replace('.', ','), plazo: String(n), unidad: 'meses', uva: !!uv, infl: uv ? String(inf).replace('.', ',') : '', uva0: '' });
-    };
-    $('dkSCalc').onclick = calc;
-    ['dkSMonto', 'dkSCuotas', 'dkSTna', 'dkSInf'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') calc(); }));
   }
 
   // Metas: totales, tarjetas por meta y tabla de ritmo
@@ -9480,7 +9465,7 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
     const total = items.reduce((s, x) => s + x.monto, 0), pag = items.filter(x => estado(x) === 'Pagado'), pen = items.filter(x => estado(x) !== 'Pagado');
     const sp = a => a.reduce((s, x) => s + x.monto, 0), usd = window.sfUsdTxt ? window.sfUsdTxt(total) : '';
     const k = (ico, col, tit, v, sub, cls) => '<div class="card dk-kpi dk-kpi2"><div class="dk-kpi-h" style="--ic:' + col + '">' + svg(ico) + '<span>' + tit + '</span></div><b class="dk-kpi-v">' + v + '</b><div class="dk-kpi-f"><small class="' + cls + '">' + sub + '</small></div></div>';
-    const nav = '<div class="dk-fij-nav"><button type="button" id="dkFijP">‹</button><button type="button" id="dkFijM">' + ymTxt(d.ym) + '</button><button type="button" id="dkFijN">›</button></div>';
+    const nav = '<div class="dk-fij-nav"><button type="button" id="dkFijP" aria-label="Mes anterior"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><button type="button" id="dkFijM">' + ymTxt(d.ym) + '</button><button type="button" id="dkFijN" aria-label="Mes siguiente"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button></div>';
     const add = '<button type="button" id="dkFijAdd" class="dk-fij-add">Agregar +</button>';
     if (!items.length) { c.innerHTML = '<div id="dkFijW">' + nav + '<div class="card dk-pre-vacio">No hay gastos fijos en ' + ymTxt(d.ym) + '.<br><small>Se cargan desde Nuevo movimiento → Gasto → Gastos fijos.</small><br><br>' + add + '</div></div>'; wire(); return; }
     const cats = {}; items.forEach(x => { const n = x.categoria || 'Sin categoría'; cats[n] = (cats[n] || 0) + x.monto; });
