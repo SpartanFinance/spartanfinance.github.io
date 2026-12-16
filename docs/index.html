@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v109';
+  window.SF_VERSION = 'v110';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -76,6 +76,7 @@
     }
     window.addEventListener('error', e => {
       if (e && e.target && e.target !== window) return;                       // recursos que no cargan (imágenes, etc.)
+      if (/^Script error\.?$/.test(String(e.message || '')) && !e.filename) { try { console.warn('Script error (script externo, sin detalle)'); } catch (_) {} return; }   // error de un script de otro sitio: el navegador no da detalle
       mostrar((e.message || 'error') + ' @' + String(e.filename || '').split('/').pop().slice(-30) + ':' + (e.lineno || '?') + ':' + (e.colno || '?'));
     });
     window.addEventListener('unhandledrejection', e => mostrar('promesa: ' + (e.reason && e.reason.message ? e.reason.message : e.reason)));
@@ -715,12 +716,12 @@
   body.sf-desk #dkCat > * { display:flex; flex-direction:column; }
   body.sf-desk #dkCat > * > :first-child { flex:none !important; }
   body.sf-desk #dkCat > * > :not(:first-child) { flex:1; justify-content:center; margin:0 !important; }
-  body.sf-desk #dkVenc { padding:1.25rem; }
+  body.sf-desk #dkVenc, body.sf-desk #dkMetas { padding:1.25rem; }
   .dk-ult-r .dk-chip2 { display:inline-flex; align-items:center; padding:.2rem .65rem; border-radius:9999px; background:rgb(var(--s-900)); border:1px solid rgb(var(--line)); font-size:.76rem; font-weight:600; color:rgb(var(--txt)); }
   body.sf-desk #dkEvo > * { display:flex; flex-direction:column; }
   body.sf-desk #dkEvo svg.w-full.h-40 { margin-top:auto; margin-bottom:auto; aspect-ratio:560 / 250 !important; max-height:none !important; height:auto; }
   body.sf-desk #dkLado { align-self:stretch; }
-  body.sf-desk #dkLado > #dkVenc { flex:1; }
+  body.sf-desk #dkLado > #dkVenc, body.sf-desk #dkLado > #dkMetas { flex:1; }
   /* tabla de últimos movimientos */
   body.sf-desk .dk-ult-r { grid-template-columns:70px minmax(0,2fr) minmax(0,1.3fr) minmax(0,1.2fr) 140px; padding:.85rem .5rem; }
   body.sf-desk .dk-ult-th { border-top:0; font-size:.7rem; letter-spacing:.07em; text-transform:uppercase; color:rgb(var(--s-400)); padding-top:.2rem; padding-bottom:.6rem; }
@@ -1331,7 +1332,7 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
   body.sf-desk #pantUsuCmp .flex-1.overflow-y-auto > div > :nth-child(1) { grid-column:1 / span 6; }
   body.sf-desk #pantUsuCmp .flex-1.overflow-y-auto > div > :nth-child(2) { grid-column:7 / span 6; align-self:center; }
   /* Login (escritorio): marca a la izquierda, formulario alineado a la izquierda a la derecha */
-#dkLgBrand { display:none; }
+#dkLgBrand, #dkLgHead { display:none; }
 @media (min-width: 1024px) {
   #login::before { content:none !important; }
   #login { background:#04090a !important; }
@@ -1401,6 +1402,10 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
   body.sf-desk #wizCuerpo .grid:has(> :nth-child(4):last-child) { grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; }
   body.sf-desk #wizCuerpo .wiz-tile { padding-top:1.6rem; padding-bottom:1.6rem; border-radius:1.1rem; }
   body.sf-desk #wizCuerpo .wiz-tile .text-3xl { font-size:1.6rem; }
+  /* Mercado: botón centrado bajo el carrusel y selector de velocidad en una sola tarjeta */
+  body.sf-desk #dkMercAdd { grid-column:1 / -1; justify-self:center; align-self:center; margin:6px 0 !important; }
+  body.sf-desk #pantMercado .card.p-4 > .grid-cols-3 > button { background:transparent !important; color:rgb(var(--s-200)) !important; box-shadow:none; }
+  body.sf-desk #pantMercado .card.p-4 > .grid-cols-3 > button[style*="--acc"] { background:rgb(var(--acc)) !important; color:rgb(var(--onacc)) !important; }
 }
 /*DESK-CSS-END*/
 </style>
@@ -4049,7 +4054,7 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
       el.className = 'mt-1 text-center text-xs font-semibold text-slate-400';
       return;
     }
-    el.textContent = (conSigno && v > 0 ? '+' : '') + v.toFixed(2).replace('.', ',') + ' %';
+    el.textContent = Math.abs(v) > 999 ? (v > 0 ? '> 999 %' : '< -999 %') : (conSigno && v > 0 ? '+' : '') + v.toFixed(2).replace('.', ',') + ' %';
     el.className = 'mt-1 text-center text-xs font-semibold ' + cls;
   }
 
@@ -5464,7 +5469,17 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
     // En inversiones se suma el capital nuevo de cada una (lo reinvertido de otra que terminó no se cuenta dos veces),
     // aunque ya haya vencido: así el total del mes refleja lo que se invirtió ese mes.
     const valorDe = i => (i.kind === 'inv' ? (Number.isFinite(i.neto) ? i.neto : i.monto) : i.monto);
-    const sumar = arr => arr.reduce((s, i) => s + valorDe(i), 0);
+    // Inversiones: se muestra el capital vigente hoy (lo que sigue invertido). Si en el período no hay ninguna vigente,
+    // se suma el capital nuevo de las que hubo, para que el mes no quede en cero.
+    let invModoVig = false;
+    const sumarInv = arr => {
+      if (!arr.length) return 0;
+      const hoyD = new Date(), incluyeHoy = st.anio === hoyD.getFullYear() && (st.mes === null || st.mes === hoyD.getMonth());
+      const vig = (incluyeHoy && !st.cats.size && !q ? todos : arr).filter(i => i.kind === 'inv' && i.abierta).reduce((s, i) => s + (Number(i.monto) || 0), 0);
+      invModoVig = vig > 0;
+      return vig > 0 ? vig : arr.reduce((s, i) => s + valorDe(i), 0);
+    };
+    const sumar = arr => arr.filter(i => i.kind !== 'inv').reduce((s, i) => s + valorDe(i), 0) + sumarInv(arr.filter(i => i.kind === 'inv'));
     const COLT = { ingreso: 'rgb(var(--pos))', gasto: 'rgb(var(--neg))', inversion: 'rgb(var(--acc))' };
     const colorDe = arr => { const t = [...new Set(arr.map(i => i.tipo))]; return t.length === 1 ? COLT[t[0]] : 'rgb(var(--txt))'; };
     let cols = [];
@@ -5490,10 +5505,11 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
       if (orden.length > 3) cols.push({ label: 'Otros', val: resto, color: COLT.ingreso });
     } else {
       const sumas = {};
-      lista.forEach(i => { sumas[i.tipo] = (sumas[i.tipo] || 0) + valorDe(i); });
+      ['ingreso', 'gasto', 'inversion'].forEach(t => { const a = lista.filter(i => i.tipo === t); if (a.length) sumas[t] = sumar(a); });
       cols = ['ingreso', 'gasto', 'inversion'].filter(t => sumas[t] !== undefined).map(t => ({ label: ETIQ_TIPO[t], val: sumas[t], color: COLT[t] }));
     }
-    window.__sfMovSum = cargando ? null : { n: lista.length, ingreso: sumar(lista.filter(i => i.tipo === 'ingreso')), gasto: sumar(lista.filter(i => i.tipo === 'gasto')), inversion: sumar(lista.filter(i => i.tipo === 'inversion')) };
+    invModoVig = false; const invTot = sumar(lista.filter(i => i.tipo === 'inversion'));
+    window.__sfMovSum = cargando ? null : { n: lista.length, invVig: invModoVig, ingreso: sumar(lista.filter(i => i.tipo === 'ingreso')), gasto: sumar(lista.filter(i => i.tipo === 'gasto')), inversion: invTot };
     const solo = cols.length === 1;
     $('mTotal').innerHTML = cargando ? '' : `<p class="text-sm font-semibold text-slate-200">${lista.length} movimiento${lista.length === 1 ? '' : 's'}</p>` +
       (cols.length ? `<div class="flex items-stretch justify-center mt-2" style="overflow-x:auto">` + cols.map((c, k) =>
@@ -5768,6 +5784,7 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
   const textoCon = (partes, e) => partes.map(p => (esNumero(p) ? p.render(p.v * e) : p.s)).join('');
 
   function animar(el) {
+    if (el.closest && el.closest('#mLista')) return;   // la lista de movimientos no se anima (cientos de filas)
     const original = el.textContent;
     const partes = partir(original);
     if (!partes.some(p => esNumero(p) && p.v > 0)) return;
@@ -7048,7 +7065,7 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
     } else if (compMes === null) {
       const slot = pw / 12, mx = escala(act.flatMap(s => D[s.k]));
       const y = v => T + ph - (v / mx) * ph, cx = k => L + slot * k + slot / 2;
-      const bars = lineaTodo ? [] : act.filter(s => s.k !== 'v'), bw = Math.min(DK ? 26 : 14, slot * 0.34), lns = lineaTodo ? act : act.filter(s => s.k === 'v');
+      const bars = lineaTodo ? [] : act.filter(s => s.k !== 'v'), bw = DK ? Math.max(4, Math.min(26, (slot * 0.78 - (bars.length - 1) * 2) / Math.max(1, bars.length))) : Math.min(14, slot * 0.34), lns = lineaTodo ? act : act.filter(s => s.k === 'v');
       let svg = `<svg viewBox="0 0 ${W} ${H}" class="w-full" style="touch-action:manipulation">` + grilla(mx, y);
       if (compSel >= 0) svg += `<rect x="${L + slot * compSel}" y="${T}" width="${slot}" height="${ph}" fill="rgb(var(--acc) / .08)"/>`;
       bars.forEach((s, j) => D[s.k].forEach((v, k) => {
@@ -9052,7 +9069,7 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
     const bal = Math.round(S.ingreso) - Math.round(S.gasto);
     fila('dkMovK', m.parentNode, m,
       kpi('inv', 'Ingresos', pesos(S.ingreso), 'Del período', 'pos') + kpi('stats', 'Gastos', pesos(S.gasto), cant, 'neg') +
-      kpi('card', 'Inversiones', pesos(S.inversion), '', '') + kpi('pct', 'Balance', pesos(bal), 'Ingresos − gastos', bal >= 0 ? 'pos' : 'neg'));
+      kpi('card', 'Inversiones', pesos(S.inversion), S.inversion > 0 ? (S.invVig ? 'Capital invertido hoy' : 'Invertido en el período') : '', '') + kpi('pct', 'Balance', pesos(bal), 'Ingresos − gastos', bal >= 0 ? 'pos' : 'neg'));
   }
   // ---- Espejos para Inicio ----
   const renombrar = h => h.replace(/\bid="([^"]+)"/g, 'id="dk_$1"').replace(/url\(#([^)]+)\)/g, 'url(#dk_$1)').replace(/href="#([^"]+)"/g, 'href="#dk_$1"').replace(/\bfor="([^"]+)"/g, '');
@@ -9127,13 +9144,13 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
   });
   function metasHtml() {
     const m = window.__dkMetas || []; if (!m.length) return '';
-    return '<p class="text-xs uppercase tracking-wider text-slate-400 mt-4 mb-2">Metas</p>' + m.slice(0, 4).map(x => {
+    return m.slice(0, 3).map(x => {
       const p = x.objetivo > 0 ? Math.min(100, x.ahorrado / x.objetivo * 100) : 0, esc = window.sfEsc || (z => String(z));
       return '<div class="dk-meta"><div><span>' + esc(x.nombre) + '</span><em>' + Math.round(p) + ' %</em></div><i><u style="width:' + p.toFixed(0) + '%"></u></i></div>';
     }).join('');
   }
   function cargarMetas() {
-    try { gsRun.withSuccessHandler(r => { window.__dkMetas = Array.isArray(r) ? r : []; const v = $('dkVenc'); if (v) v.dataset.h = ''; }).withFailureHandler(() => {}).getMetas(); } catch (e) { }
+    try { gsRun.withSuccessHandler(r => { window.__dkMetas = Array.isArray(r) ? r : []; const v = $('dkMetas'); if (v) v.dataset.h = ''; }).withFailureHandler(() => {}).getMetas(); } catch (e) { }
   }
   function espejosInicio() {
     const home = $('tab-home'); if (!home || home.classList.contains('hidden')) return;
@@ -9146,8 +9163,12 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
     if (!lado) { lado = document.createElement('div'); lado.id = 'dkLado'; home.appendChild(lado); const f = $('flujoCard'); if (f) lado.appendChild(f); }
     let v = $('dkVenc');
     if (!v) { v = document.createElement('section'); v.id = 'dkVenc'; v.className = 'card'; lado.insertBefore(v, lado.firstChild); }
-    const pl = $('pLista'); const h = '<p class="text-xs uppercase tracking-wider text-slate-400 mb-2">Próximos vencimientos</p>' + renombrar(pl ? pl.innerHTML : '') + metasHtml();
+    const pl = $('pLista'); const filas = pl ? [...pl.children].slice(0, 3).map(x => x.outerHTML).join('') : '';
+    const h = '<p class="text-xs uppercase tracking-wider text-slate-400 mb-2">Próximos vencimientos</p>' + renombrar(filas);
     if (v.dataset.h !== h) { v.dataset.h = h; v.innerHTML = h; }
+    let mt = $('dkMetas'); if (!mt) { mt = document.createElement('section'); mt.id = 'dkMetas'; mt.className = 'card'; v.after(mt); }
+    const hm = '<p class="text-xs uppercase tracking-wider text-slate-400 mb-3">Metas</p>' + (metasHtml() || '<p class="text-sm text-slate-400 py-2">Todavía no tenés metas</p>');
+    if (mt.dataset.h !== hm) { mt.dataset.h = hm; mt.innerHTML = hm; }
   }
 
   // ---- Movimientos: barra superior y filas en formato tabla ----
@@ -9209,7 +9230,7 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
     const b = document.createElement('button'); b.type = 'button'; b.id = 'dkMercAdd'; b.className = 'dk-btn-acc';
     b.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Agregar cotización</span>';
     b.onclick = () => { const m = p.querySelector('[data-p="mas"]'); if (m) m.click(); };
-    cuerpo.insertBefore(b, cuerpo.firstChild);
+    const cfg = cuerpo.firstElementChild; cfg ? cfg.after(b) : cuerpo.appendChild(b);   // debajo del carrusel del inicio, centrado
   }
   // Resúmenes: lista de meses a la izquierda y el análisis del mes elegido a la derecha
   function resDesk() {
