@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v111';
+  window.SF_VERSION = 'v112';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -1383,13 +1383,26 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
   #dkCmpR > .card > svg + div:not(:last-child) { padding-right:32px; }
   #dkCmpR > .card > svg + div + div { padding-left:32px; border-left:1px solid rgb(var(--line)); }
   /* Nuevo movimiento: asistente + panel Resumen */
-  body.sf-desk #tab-nuevo { max-width:1180px !important; display:grid !important; grid-template-columns:minmax(0,1fr) 340px; gap:20px; align-items:start; padding-top:14px; }
+  body.sf-desk #tab-nuevo { max-width:1240px !important; display:grid !important; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:0; align-items:stretch; margin:14px auto 0 !important; background:rgb(var(--s-800)); border:1px solid rgb(var(--line)); border-radius:1.25rem; box-shadow:var(--sombra); min-height:600px; overflow:hidden; }
   body.sf-desk #tab-nuevo.hidden { display:none !important; }
-  body.sf-desk #tab-nuevo > section.card { grid-column:1; padding:28px 32px 30px !important; min-height:420px; }
-  body.sf-desk #tab-nuevo.dk-w0 { grid-template-columns:minmax(0,1fr); max-width:940px !important; }
-  body.sf-desk #tab-nuevo.dk-w0 #dkWizR { display:none; }
-  #dkWizR { grid-column:2; display:flex; flex-direction:column; gap:16px; position:sticky; top:12px; }
-  #dkWizR .card { padding:22px 24px !important; }
+  body.sf-desk #tab-nuevo > section.card { grid-column:1; padding:34px 40px 36px !important; min-height:600px; background:none; border:0; box-shadow:none; border-radius:0; margin:0 !important; }
+  #dkWizR { grid-column:2; display:flex; flex-direction:column; gap:16px; padding:34px 40px 36px; border-left:1px solid rgb(var(--line)); background:rgb(var(--s-900) / .35); }
+  #dkWizR > .card { padding:24px 26px !important; flex:1; display:flex; flex-direction:column; background:rgb(var(--s-800)); }
+  #dkWizR > #dkWizC { flex:none; } #dkWizR > #dkWizC:empty { display:none; }
+  #dkWizR .dk-wz-nd { color:rgb(var(--s-500)); font-weight:500; }
+  /* primer paso: Ingreso y Gasto grandes, voz y ticket como atajos más chicos debajo */
+  body.sf-desk #wizCuerpo .grid:has(> :nth-child(4):last-child) { grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+  body.sf-desk #wizCuerpo .grid:has(> :nth-child(4):last-child) > #atVoz, body.sf-desk #wizCuerpo .grid:has(> :nth-child(4):last-child) > #atScan { flex-direction:row; justify-content:center; gap:.7rem; padding-top:.7rem; padding-bottom:.7rem; border-radius:.9rem; margin-top:8px; }
+  body.sf-desk #wizCuerpo #atVoz > span:last-child, body.sf-desk #wizCuerpo #atScan > span:last-child { display:none; }
+  body.sf-desk #wizCuerpo #atVoz > span:first-child { width:24px !important; height:24px !important; } body.sf-desk #wizCuerpo #atVoz > span:first-child > span { width:8px !important; height:8px !important; }
+  body.sf-desk #wizCuerpo #atScan > svg { width:24px; height:24px; }
+  body.sf-desk #wizCuerpo #atVoz .text-sm, body.sf-desk #wizCuerpo #atScan .text-sm { font-size:.86rem; }
+  /* volver del escáner de tickets */
+  body.sf-desk .sf-scan-back { width:auto !important; height:auto !important; background:none !important; border-radius:.6rem !important; padding:.35rem .5rem !important; display:inline-flex !important; align-items:center; gap:.5rem; font-size:.95rem !important; font-weight:600; color:rgb(var(--s-300)) !important; cursor:pointer; transition:color .15s; }
+  body.sf-desk .sf-scan-back:hover { color:rgb(var(--acc)) !important; }
+  body.sf-desk .sf-scan-back .sf-ch { display:none; }
+  body.sf-desk .sf-scan-back .sf-ar, body.sf-desk .sf-scan-back .sf-vl { display:inline-block !important; }
+  body.sf-desk .sf-scan-back:hover .sf-ar { transform:translateX(-3px); } body.sf-desk .sf-scan-back .sf-ar { transition:transform .18s; }
   #dkWizR h4 { font-size:.72rem; letter-spacing:.12em; text-transform:uppercase; color:rgb(var(--s-400)); font-weight:700; }
   #dkWizR .dk-wz-m { margin-top:10px; font-size:2.1rem; font-weight:800; letter-spacing:-.01em; line-height:1.1; }
   #dkWizR .dk-wz-m.pos { color:rgb(var(--pos)); } #dkWizR .dk-wz-m.neg { color:rgb(var(--neg)); } #dkWizR .dk-wz-m.nd { color:rgb(var(--s-500)); }
@@ -1401,13 +1414,62 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
   #dkWizR .dk-wz-bar { height:6px; border-radius:99px; background:rgb(var(--s-700)); margin-top:12px; overflow:hidden; } #dkWizR .dk-wz-bar i { display:block; height:100%; border-radius:99px; background:rgb(var(--acc)); }
   body.sf-desk #wizCuerpo h2 { font-size:1.35rem; }
   body.sf-desk #wizCuerpo #wizIn { height:58px; font-size:1.35rem; font-weight:700; text-align:left; padding-left:1.1rem; }
-  body.sf-desk #wizCuerpo .grid:has(> :nth-child(4):last-child) { grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; }
   body.sf-desk #wizCuerpo .wiz-tile { padding-top:1.6rem; padding-bottom:1.6rem; border-radius:1.1rem; }
   body.sf-desk #wizCuerpo .wiz-tile .text-3xl { font-size:1.6rem; }
   /* Mercado: botón centrado bajo el carrusel y selector de velocidad en una sola tarjeta */
   body.sf-desk #dkMercAdd { grid-column:1 / -1; justify-self:center; align-self:center; margin:6px 0 !important; }
   body.sf-desk #pantMercado .card.p-4 > .grid-cols-3 > button { background:transparent !important; color:rgb(var(--s-200)) !important; box-shadow:none; }
   body.sf-desk #pantMercado .card.p-4 > .grid-cols-3 > button[style*="--acc"] { background:rgb(var(--acc)) !important; color:rgb(var(--onacc)) !important; }
+  /* Flechas de las tarjetas del inicio, iguales a la de Saldo total */
+  .dk-kpi-h i { display:grid; place-items:center; width:32px; height:32px; flex:none; opacity:1; color:rgb(var(--s-200)); }
+  .dk-kpi2 .dk-kpi-h i { opacity:1; }
+  .dk-kpi2 .dk-kpi-h i svg { width:18px; height:18px; color:inherit; }
+  /* Contador al próximo cobro */
+  #dkCobro { display:none; }
+  body.sf-desk:not(.sf-fuera) #dkCobro { display:flex; align-items:center; gap:14px; flex:none; padding:0 4px; background:none; border:0; cursor:pointer; color:rgb(var(--s-300)); font-family:inherit; border-radius:14px; transition:transform .15s; }
+  #dkCobro:hover { transform:translateY(-1px); }
+  #dkCobro .dk-cb-t { display:none; align-items:center; gap:8px; font-size:.72rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; max-width:150px; text-align:right; line-height:1.25; }
+  #dkCobro .dk-cb-t svg { width:18px; height:18px; flex:none; color:rgb(var(--acc)); }
+  #dkCobro .dk-cb-t em { font-style:normal; }
+  @media (min-width:1560px) { #dkCobro .dk-cb-t { display:flex; } }
+  #dkCobro .dk-cb-r { display:flex; gap:7px; }
+  #dkCobro .dk-cb-u { display:flex; flex-direction:column; align-items:center; gap:5px; }
+  #dkCobro .dk-cb-u small { font-size:.58rem; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:rgb(var(--s-400)); }
+  .dk-fl { position:relative; display:block; width:40px; height:46px; perspective:260px; font-variant-numeric:tabular-nums; }
+  .dk-fl > span { position:absolute; left:0; right:0; height:50%; overflow:hidden; display:block; background:linear-gradient(180deg, rgb(var(--acc)), rgb(var(--acc) / .86)); backface-visibility:hidden; -webkit-backface-visibility:hidden; }
+  .dk-fl > .t { top:0; border-radius:8px 8px 0 0; box-shadow:inset 0 1px 0 rgb(255 255 255 / .28); }
+  .dk-fl > .b { bottom:0; border-radius:0 0 8px 8px; background:linear-gradient(180deg, rgb(var(--acc) / .8), rgb(var(--acc) / .68)); box-shadow:inset 0 -2px 0 rgb(0 0 0 / .16); }
+  .dk-fl > span b { position:absolute; left:0; right:0; display:block; height:46px; line-height:46px; text-align:center; font-size:25px; font-weight:800; letter-spacing:-.01em; color:#fff; text-shadow:0 1px 2px rgb(0 0 0 / .25); }
+  .dk-fl > .t b { top:0; } .dk-fl > .b b { bottom:0; }
+  .dk-fl > .a { z-index:1; } .dk-fl > .f { z-index:2; }
+  .dk-fl > .f.t { transform-origin:50% 100%; }
+  .dk-fl > .f.b { transform-origin:50% 0; transform:rotateX(90deg); }
+  .dk-fl.go > .f.t { animation:dkFlT .26s cubic-bezier(.5,0,.9,.6) forwards; }
+  .dk-fl.go > .f.b { animation:dkFlB .3s .26s cubic-bezier(.2,.7,.3,1) forwards; }
+  @keyframes dkFlT { from { transform:rotateX(0); filter:brightness(1); } to { transform:rotateX(-90deg); filter:brightness(.7); } }
+  @keyframes dkFlB { from { transform:rotateX(90deg); } to { transform:rotateX(0); } }
+  .dk-fl::after { content:''; position:absolute; left:0; right:0; top:calc(50% - 1px); height:2px; background:rgb(0 0 0 / .45); z-index:5; }
+  #dkCobro.dk-cb-off .dk-fl > span { background:rgb(var(--s-700)); box-shadow:none; }
+  #dkCobro.dk-cb-off .dk-fl > span b { color:rgb(var(--s-500)); text-shadow:none; }
+  #dkCobro.dk-cb-hoy .dk-fl { animation:dkLat 1.4s ease-in-out infinite; }
+  @keyframes dkLat { 50% { filter:drop-shadow(0 0 10px rgb(var(--acc) / .7)); } }
+  @media (max-width:1380px) { .dk-fl { width:34px; height:40px; } .dk-fl > span b { height:40px; line-height:40px; font-size:21px; } #dkCobro .dk-cb-r { gap:5px; } }
+  #dkCobDlg { position:fixed; inset:0; z-index:140; display:flex; align-items:center; justify-content:center; background:rgb(0 0 0 / .62); backdrop-filter:blur(3px); }
+  .dk-cb-card { width:480px; max-width:92vw; padding:26px 28px 24px !important; display:flex; flex-direction:column; gap:16px; }
+  .dk-cb-card h3 { font-size:1.25rem; font-weight:800; color:rgb(var(--txt)); }
+  .dk-cb-sub { margin-top:-10px; font-size:.86rem; color:rgb(var(--s-400)); }
+  .dk-cb-f { display:flex; flex-direction:column; gap:6px; min-width:0; flex:1; }
+  .dk-cb-f > span { font-size:.76rem; font-weight:600; color:rgb(var(--s-400)); }
+  .dk-cb-card .sf-inp { height:44px; margin:0 !important; text-align:left !important; width:100%; }
+  .dk-cb-seg { display:flex; gap:4px; padding:3px; border-radius:12px; background:rgb(var(--s-900)); border:1px solid rgb(var(--line)); }
+  .dk-cb-seg button { flex:1; height:38px; border-radius:9px; font-size:.82rem; font-weight:600; color:rgb(var(--s-300)); background:transparent; }
+  .dk-cb-seg button.on { background:rgb(var(--acc)); color:rgb(var(--onacc)); }
+  .dk-cb-row { display:flex; gap:12px; }
+  .dk-cb-hm { display:flex; align-items:center; gap:6px; } .dk-cb-hm b { color:rgb(var(--s-400)); }
+  .dk-cb-nota { font-size:.76rem; color:rgb(var(--s-500)); margin-top:-4px; }
+  .dk-cb-btn { display:flex; align-items:center; gap:10px; margin-top:4px; } .dk-cb-btn > span { flex:1; }
+  .dk-cb-sec { height:42px; padding:0 1.1rem; border-radius:.8rem; font-size:.86rem; font-weight:600; background:rgb(var(--s-700) / .7); color:rgb(var(--s-100)); }
+  #dkCbQuitar { color:rgb(var(--neg)); }
 }
 /*DESK-CSS-END*/
 </style>
@@ -4960,7 +5022,7 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
     const CORN = 'position:absolute;width:22px;height:22px;border:2.5px solid rgb(var(--s-100));';
     ov.innerHTML = `
       <div style="display:flex;align-items:center;gap:.75rem;padding:1.1rem 1rem .4rem">
-        <button type="button" data-x aria-label="Cerrar" style="width:2.4rem;height:2.4rem;border-radius:9999px;background:rgb(255 255 255 / .1);color:#fff;font-size:1.2rem">‹</button>
+        <button type="button" data-x aria-label="Cerrar" class="sf-scan-back" style="width:2.4rem;height:2.4rem;border-radius:9999px;background:rgb(255 255 255 / .1);color:#fff;font-size:1.2rem"><span class="sf-ch">‹</span><svg class="sf-ar" style="display:none;width:20px;height:20px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg><span class="sf-vl" style="display:none">Volver</span></button>
         <p class="font-semibold text-white" style="font-size:1.05rem">Escanear ticket</p></div>
       <div style="text-align:center;min-height:2.2rem"><span id="scPill" style="display:inline-block;padding:.3rem .9rem;border-radius:9999px;background:rgb(255 255 255 / .1);color:rgb(var(--s-100));font-size:.72rem">✨ Spartan Finance · lector de tickets</span></div>
       <div id="scStage" style="flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 1.5rem;transition:all .5s">
@@ -8749,6 +8811,7 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
       const c = $('pantConf'); if (c && visible(c)) c.querySelectorAll('[data-tema-op]').forEach(x => x.classList.toggle('sel', x.dataset.temaOp === b.dataset.tema));
     });
     $('dkCsv').addEventListener('click', descargarCsv);
+    cobArmar();
   }
   function pintarTema() {
     const dia = document.documentElement.getAttribute('data-tema') === 'dia';
@@ -8806,7 +8869,7 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
   const pesos = n => (n < 0 ? '-$ ' : '$ ') + Math.abs(Math.round(n)).toLocaleString('es-AR');
   function kpi(ico, titulo, valor, sub, cls, ir) {
     const c2 = cls === 'pos' ? 'text-emerald-400' : cls === 'neg' ? 'text-rose-400' : '';
-    return '<div class="card dk-kpi"' + (ir ? ' data-ir="' + ir + '"' : '') + '><div class="dk-kpi-h">' + svg(ico) + '<span>' + titulo + '</span>' + (ir ? '<i>↗</i>' : '') + '</div><b class="dk-kpi-v ' + c2 + '">' + valor + '</b><small class="' + (cls === 'pos' ? 'text-emerald-400' : '') + '">' + (sub || '') + '</small></div>';
+    return '<div class="card dk-kpi"' + (ir ? ' data-ir="' + ir + '"' : '') + '><div class="dk-kpi-h">' + svg(ico) + '<span>' + titulo + '</span>' + (ir ? '<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></i>' : '') + '</div><b class="dk-kpi-v ' + c2 + '">' + valor + '</b><small class="' + (cls === 'pos' ? 'text-emerald-400' : '') + '">' + (sub || '') + '</small></div>';
   }
   function fila(id, padre, antes, html) {
     let r = $(id);
@@ -9087,7 +9150,7 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
     const pct = id => { const t = txt(id); return t && !/^[—-]\s*%?$/.test(t) ? t : ''; };
     const r = window.sfUsdRate && window.sfUsdRate();
     const usd = v => !v ? '' : /\*/.test(v) ? '≈ USD ******' : (r ? '≈ USD ' + Math.round(numPesos(v) / r).toLocaleString('es-AR') : '');
-    const tarj = (ico, col, tit, v, sub, subCls) => '<div class="card dk-kpi dk-kpi2"><div class="dk-kpi-h" style="--ic:' + col + '">' + svg(ico) + '<span>' + tit + '</span><i>↗</i></div>' +
+    const tarj = (ico, col, tit, v, sub, subCls) => '<div class="card dk-kpi dk-kpi2"><div class="dk-kpi-h" style="--ic:' + col + '">' + svg(ico) + '<span>' + tit + '</span><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></i></div>' +
       '<b class="dk-kpi-v">' + v + '</b><div class="dk-kpi-f"><small class="' + subCls + '">' + sub + '</small><small class="u">' + usd(v) + '</small></div></div>';
     const ing = txt('ingMes') || '$ 0', gas = txt('gasMes') || '$ 0', gan = txt('gPesos') || '$ 0';
     const pi = pct('ingresosPct'), pg = pct('gastosPct'), pn = pct('gPct');
@@ -9587,22 +9650,25 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
   }
   // Nuevo movimiento: panel "Resumen" a la derecha, se completa mientras se carga
   function nuevoDesk() {
-    const t = $('tab-nuevo'); if (!t || !visible(t) || !window.__sfWiz) return;
+    const t = $('tab-nuevo'); if (!t || !window.__sfWiz) return;   // el panel se arma aunque la pestaña esté cerrada: al abrir ya está listo
     let R = $('dkWizR'); if (!R) { R = document.createElement('div'); R.id = 'dkWizR'; t.appendChild(R); }
     const W = window.__sfWiz(), d = W.d || {};
-    t.classList.toggle('dk-w0', !d.tipo);
     const esc = window.sfEsc || (z => String(z)), limpio = s => String(s || '').replace(/^[^\p{L}\p{N}$]+/u, '').trim();
     const paso = (W.f || [])[W.i], inp = $('wizIn'), vivo = paso === 'monto' && inp && inp.type !== 'date' ? inp.value : null;
     const key = JSON.stringify([d, W.i, vivo]); if (R.dataset.k === key) return; R.dataset.k = key;
-    if (!d.tipo) { R.innerHTML = ''; return; }
+    if (!d.tipo) {
+      const fv = n => '<div class="dk-wz-r"><span>' + n + '</span><b class="dk-wz-nd">—</b></div>';
+      R.innerHTML = '<div class="card"><h4>Resumen</h4><div class="dk-wz-m nd">$ 0</div><div class="dk-wz-u">Elegí qué querés registrar y acá vas viendo el detalle</div>' + fv('Tipo') + fv('Fecha') + fv('Descripción') + fv('Categoría') + fv('Medio de pago') + '</div><div id="dkWizC"></div>'; return;
+    }
     const ing = d.tipo === 'Ingreso', usd = d.mon === 'USD';
     const mraw = vivo !== null && vivo !== '' ? vivo : d.monto, num = mraw ? parseFloat(String(mraw).replace(/\./g, '').replace(',', '.')) : NaN, ok = isFinite(num) && num > 0;
     const rate = window.sfUsdRate ? window.sfUsdRate() : 0, pe = ok ? (usd ? num * (rate || 0) : num) : 0;
     const signo = ing ? '+ ' : '- ';
     const big = ok ? signo + (usd ? 'US$ ' + num.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : pesos(num)) : '$ 0';
     const sub = !ok ? 'Ingresá el monto para ver el detalle' : usd ? (rate ? 'Se ' + (ing ? 'suma' : 'descuenta') + ' como ' + signo + pesos(pe) + ' de tu saldo' : '') : (rate ? '≈ ' + (window.sfUsdTxt ? window.sfUsdTxt(num) : '') + ' · dólar oficial' : '');
-    const filas = (W.f || []).filter(id => !['tipo', 'monto', 'resumen'].includes(id) && d[id] !== undefined && d[id] !== '' && d[id] !== null).map(id => {
-      let v = limpio(W.val(id)); if (!v || v === '—') return ''; return '<div class="dk-wz-r"><span>' + esc(W.lab(id)) + '</span><b>' + esc(v) + '</b></div>'; }).join('');
+    const filas = (W.f || []).filter(id => !['monto', 'resumen'].includes(id)).map(id => {
+      let v = id === 'tipo' ? d.tipo : (d[id] !== undefined && d[id] !== '' && d[id] !== null ? limpio(W.val(id)) : ''); const vacio = !v || v === '—';
+      return '<div class="dk-wz-r"><span>' + esc(id === 'tipo' ? 'Tipo' : W.lab(id)) + '</span><b class="' + (vacio ? 'dk-wz-nd' : '') + '">' + esc(vacio ? '—' : v) + '</b></div>'; }).join('');
     R.innerHTML = '<div class="card"><h4>Resumen</h4><div class="dk-wz-m ' + (ok ? (ing ? 'pos' : 'neg') : 'nd') + '">' + esc(big) + '</div><div class="dk-wz-u">' + esc(sub) + '</div>' + filas + '</div><div id="dkWizC"></div>';
     // gasto por categoría: cuánto va este mes contra el promedio mensual del año
     const cat = !ing && d.cat ? String(d.cat).trim().toLowerCase() : '';
@@ -9618,6 +9684,95 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
     }
   }
   document.addEventListener('input', e => { if (e.target && e.target.id === 'wizIn') { try { nuevoDesk(); } catch (_) {} } });
+  // ---- Cuenta regresiva al próximo cobro (encabezado) ----
+  const COB_UN = [['d', 'Días'], ['h', 'Horas'], ['m', 'Min'], ['s', 'Seg']];
+  const cobKey = () => 'sf_cobro:' + ((($('dkUser') && $('dkUser').textContent) || '').trim().toLowerCase() || 'u');
+  const cobLeer = () => { try { return JSON.parse(localStorage.getItem(cobKey()) || 'null'); } catch (_) { return null; } };
+  const cobGuardar = c => { try { c ? localStorage.setItem(cobKey(), JSON.stringify(c)) : localStorage.removeItem(cobKey()); } catch (_) { } };
+  const MESL = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  // fechas candidatas de cobro de un mes según la configuración
+  function cobFechas(c, y, m) {
+    const ult = new Date(y, m + 1, 0).getDate(), mk = d => new Date(y, m, Math.min(Math.max(1, d), ult), c.hora || 0, c.min || 0, 0);
+    if (c.modo === 'habil') { let d = ult; while ([0, 6].includes(new Date(y, m, d).getDay())) d--; return [mk(d)]; }
+    if (c.modo === 'dos') return [mk(c.dia), mk(c.dia2)].sort((a, b) => a - b);
+    return [mk(c.dia)];
+  }
+  // próximo cobro: si hoy es día de cobro y ya pasó la hora, se muestra "hoy" hasta que termina el día
+  function cobProximo(c, ahora) {
+    if (!c || !c.on) return null;
+    for (let k = -1; k <= 14; k++) {
+      const base = new Date(ahora.getFullYear(), ahora.getMonth() + k, 1);
+      for (const f of cobFechas(c, base.getFullYear(), base.getMonth())) {
+        if (f > ahora) return { f, hoy: false };
+        if (f.toDateString() === ahora.toDateString()) return { f, hoy: true };
+      }
+    }
+    return null;
+  }
+  const dos = n => String(Math.max(0, n)).padStart(2, '0');
+  function cobPartes(c) {
+    const p = cobProximo(c, new Date()); if (!p) return null;
+    if (p.hoy) return { d: '00', h: '00', m: '00', s: '00', hoy: true, f: p.f };
+    let t = Math.floor((p.f - new Date()) / 1000);
+    const d = Math.floor(t / 86400); t -= d * 86400; const h = Math.floor(t / 3600); t -= h * 3600; const m = Math.floor(t / 60);
+    return { d: dos(d), h: dos(h), m: dos(m), s: dos(t - m * 60), hoy: false, f: p.f };
+  }
+  function cobArmar() {
+    const h = document.querySelector('main > header'), t = $('dkTitulos'); if (!h || !t || $('dkCobro')) return;
+    const w = document.createElement('button'); w.type = 'button'; w.id = 'dkCobro'; w.setAttribute('aria-label', 'Próximo cobro');
+    w.innerHTML = '<span class="dk-cb-t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><em id="dkCbTxt">Próximo cobro</em></span><span class="dk-cb-r">' +
+      COB_UN.map(u => '<span class="dk-cb-u"><span class="dk-fl" data-u="' + u[0] + '"><span class="a t"><b>--</b></span><span class="a b"><b>--</b></span><span class="f t"><b>--</b></span><span class="f b"><b>--</b></span></span><small>' + u[1] + '</small></span>').join('') + '</span>';
+    t.after(w); w.addEventListener('click', cobDialogo);
+    cobTick(true); setInterval(cobTick, 1000);
+  }
+  function cobFlip(el, nv, anim) {
+    if (el.dataset.v === nv) return;
+    const q = c => el.querySelector(c + ' b'), old = el.dataset.v || nv; el.dataset.v = nv;
+    if (!anim || old === nv) { ['.a.t', '.a.b', '.f.t', '.f.b'].forEach(c => q(c).textContent = nv); return; }
+    q('.a.t').textContent = nv; q('.f.t').textContent = old; q('.f.b').textContent = nv; q('.a.b').textContent = old;
+    el.classList.remove('go'); void el.offsetWidth; el.classList.add('go');
+    clearTimeout(el._t); el._t = setTimeout(() => { ['.a.b', '.f.t'].forEach(c => q(c).textContent = nv); el.classList.remove('go'); }, 560);
+  }
+  function cobTick(primera) {
+    const w = $('dkCobro'); if (!w) return;
+    const c = cobLeer(), p = c && c.on ? cobPartes(c) : null, anim = !primera && !document.hidden;
+    w.classList.toggle('dk-cb-off', !p); w.classList.toggle('dk-cb-hoy', !!(p && p.hoy));
+    COB_UN.forEach(u => { const el = w.querySelector('.dk-fl[data-u="' + u[0] + '"]'); if (el) cobFlip(el, p ? p[u[0]] : '--', anim); });
+    const tx = $('dkCbTxt'); if (!tx) return;
+    const nom = c && c.nom ? c.nom : 'cobro';
+    tx.textContent = !p ? 'Configurar cobro' : p.hoy ? '¡Hoy cobrás!' : 'Próximo ' + nom.toLowerCase() + ' · ' + p.f.getDate() + ' ' + MESL[p.f.getMonth()].slice(0, 3);
+    w.title = p ? 'Próximo ' + nom.toLowerCase() + ': ' + p.f.getDate() + ' de ' + MESL[p.f.getMonth()] + (c.hora || c.min ? ' a las ' + dos(c.hora) + ':' + dos(c.min) : '') + ' · Tocá para configurar' : 'Tocá para configurar tu próximo cobro';
+  }
+  function cobDialogo() {
+    if ($('dkCobDlg')) return;
+    const c = cobLeer() || { on: true, modo: 'dia', dia: 1, dia2: 15, hora: 0, min: 0, nom: 'Sueldo' };
+    const ov = document.createElement('div'); ov.id = 'dkCobDlg';
+    const modo = m => '<button type="button" data-m="' + m[0] + '" class="' + (c.modo === m[0] ? 'on' : '') + '">' + m[1] + '</button>';
+    const opts = (a, b, sel, f) => { let s = ''; for (let i = a; i <= b; i++) s += '<option value="' + i + '"' + (i === sel ? ' selected' : '') + '>' + (f ? f(i) : i) + '</option>'; return s; };
+    ov.innerHTML = '<div class="dk-cb-card card"><h3>Próximo cobro</h3><p class="dk-cb-sub">Elegí cuándo cobrás y el contador del encabezado te muestra cuánto falta.</p>' +
+      '<label class="dk-cb-f"><span>Nombre</span><input id="dkCbNom" class="sf-inp" maxlength="24" placeholder="Sueldo" value="' + (window.sfEsc ? window.sfEsc(c.nom || '') : (c.nom || '')) + '"></label>' +
+      '<div class="dk-cb-f"><span>¿Cuándo cobrás?</span><div class="dk-cb-seg" id="dkCbModo">' + [['dia', 'Un día del mes'], ['dos', 'Dos veces al mes'], ['habil', 'Último día hábil']].map(modo).join('') + '</div></div>' +
+      '<div class="dk-cb-row" id="dkCbDias"><label class="dk-cb-f" id="dkCbF1"><span>Día</span><select id="dkCbD1" class="sf-inp">' + opts(1, 31, c.dia || 1) + '</select></label>' +
+      '<label class="dk-cb-f" id="dkCbF2"><span>Segundo día</span><select id="dkCbD2" class="sf-inp">' + opts(1, 31, c.dia2 || 15) + '</select></label>' +
+      '<label class="dk-cb-f"><span>Hora</span><div class="dk-cb-hm"><select id="dkCbH" class="sf-inp">' + opts(0, 23, c.hora || 0, dos) + '</select><b>:</b><select id="dkCbM" class="sf-inp">' + opts(0, 59, c.min || 0, dos) + '</select></div></label></div>' +
+      '<p class="dk-cb-nota">Si el mes tiene menos días, se usa el último. El último día hábil no cuenta sábados ni domingos.</p>' +
+      '<div class="dk-cb-btn"><button type="button" id="dkCbQuitar" class="dk-cb-sec">Quitar contador</button><span></span><button type="button" id="dkCbCancel" class="dk-cb-sec">Cancelar</button><button type="button" id="dkCbOk" class="dk-btn-acc">Guardar</button></div></div>';
+    document.body.appendChild(ov);
+    const vis = () => { ov.querySelector('#dkCbF1').style.display = c.modo === 'habil' ? 'none' : ''; ov.querySelector('#dkCbF2').style.display = c.modo === 'dos' ? '' : 'none'; ov.querySelector('#dkCbF1 span').textContent = c.modo === 'dos' ? 'Primer día' : 'Día'; ov.querySelector('#dkCbQuitar').style.display = cobLeer() ? '' : 'none'; };
+    vis();
+    ov.addEventListener('click', e => {
+      if (e.target === ov || e.target.closest('#dkCbCancel')) return ov.remove();
+      const m = e.target.closest('#dkCbModo [data-m]'); if (m) { c.modo = m.dataset.m; ov.querySelectorAll('#dkCbModo button').forEach(b => b.classList.toggle('on', b === m)); return vis(); }
+      if (e.target.closest('#dkCbQuitar')) { cobGuardar(null); ov.remove(); cobTick(true); return; }
+      if (e.target.closest('#dkCbOk')) {
+        const g = id => +ov.querySelector(id).value;
+        cobGuardar({ on: true, modo: c.modo, dia: g('#dkCbD1'), dia2: g('#dkCbD2'), hora: g('#dkCbH'), min: g('#dkCbM'), nom: ov.querySelector('#dkCbNom').value.trim().slice(0, 24) });
+        ov.remove(); cobTick(true); window.toast && window.toast('Contador de cobro guardado');
+      }
+    });
+    document.addEventListener('keydown', function esc(e) { if (!$('dkCobDlg')) return document.removeEventListener('keydown', esc); if (e.key === 'Escape') ov.remove(); });
+  }
+
   function paneles() {
     try { loginDesk(); } catch (e) {}
     if (!document.body.classList.contains('sf-desk') || document.body.classList.contains('sf-fuera')) return;
