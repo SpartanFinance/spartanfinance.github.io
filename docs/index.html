@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v100';
+  window.SF_VERSION = 'v101';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -1144,6 +1144,49 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
   .dk-met-ok { text-align:left; }
   #dkMetT > p { margin-bottom:.9rem; }
   .dk-met-add .sf-inp { height:38px !important; min-height:0 !important; }
+  /* ---- Regla 50/30/20 ---- */
+  #dkRegW { display:flex; flex-direction:column; gap:18px; }
+  .dk-reg-top { display:flex; align-items:center; gap:18px; }
+  .dk-reg-ano { display:inline-flex; align-items:center; gap:6px; padding:4px; border-radius:14px; background:rgb(var(--s-900)); border:1px solid rgb(var(--line)); }
+  .dk-reg-ano b { min-width:56px; text-align:center; font-size:.95rem; }
+  .dk-reg-ano button { width:32px; height:32px; border-radius:10px; border:0; background:transparent; color:rgb(var(--txt)); font-size:1.2rem; cursor:pointer; }
+  .dk-reg-ano button:hover:not(:disabled) { background:rgb(var(--s-700)); }
+  .dk-reg-ano button:disabled { opacity:.3; cursor:default; }
+  .dk-reg-sel { color:rgb(var(--s-400)); font-size:.88rem; } .dk-reg-sel b { color:rgb(var(--txt)); }
+  .dk-reg-cat { margin-left:auto; height:40px; padding:0 1.1rem; border-radius:.8rem; border:1px solid rgb(var(--line)); background:rgb(var(--s-900)); color:rgb(var(--txt)); font-size:.85rem; font-weight:600; cursor:pointer; }
+  .dk-reg-cat:hover { background:rgb(var(--s-700)); }
+  #dkRegK { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+  .dk-reg-k { padding:20px 24px 22px !important; display:flex; flex-direction:column; gap:6px; }
+  .dk-reg-kh { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .dk-reg-kh b { color:var(--rc); font-size:1rem; }
+  .dk-reg-kh em { font-style:normal; font-size:.74rem; font-weight:600; padding:.3rem .8rem; border-radius:9999px; background:rgb(var(--s-900)); border:1px solid rgb(var(--line)); }
+  .dk-reg-kv { font-size:2.4rem; font-weight:800; line-height:1.15; margin-top:10px; }
+  .dk-reg-k small { color:rgb(var(--s-400)); font-size:.8rem; }
+  .dk-reg-bar { position:relative; height:8px; border-radius:9999px; background:rgb(var(--s-700)); margin-top:10px; }
+  .dk-reg-bar i { display:block; height:100%; border-radius:9999px; background:var(--rc); }
+  .dk-reg-bar span { position:absolute; top:-4px; bottom:-4px; width:2px; background:rgb(var(--txt) / .55); }
+  .dk-reg-2 { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:16px; align-items:start; }
+  .dk-reg-d, .dk-reg-t { padding:20px 24px 22px !important; }
+  .dk-reg-dbody { display:flex; align-items:center; justify-content:center; gap:34px; padding:18px 0 8px; }
+  .dk-reg-svg { width:230px; height:auto; flex:none; }
+  .dk-reg-don { width:190px; }
+  .dk-reg-leg { display:flex; flex-direction:column; gap:12px; min-width:150px; }
+  .dk-reg-leg > div { display:flex; align-items:center; gap:10px; font-size:.9rem; }
+  .dk-reg-leg i { width:10px; height:10px; border-radius:9999px; flex:none; }
+  .dk-reg-leg span { flex:1; color:rgb(var(--s-300)); } .dk-reg-leg b { font-weight:800; }
+  .dk-reg-mini { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:12px; padding-top:16px; border-top:1px solid rgb(var(--line) / .7); }
+  .dk-reg-mini small { display:block; font-size:.7rem; letter-spacing:.06em; text-transform:uppercase; color:rgb(var(--s-400)); }
+  .dk-reg-mini b { display:block; margin-top:4px; font-size:.98rem; }
+  .dk-reg-t > p { margin-bottom:.8rem; }
+  .dk-reg-r { display:grid; grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr)) minmax(0,1.5fr); gap:12px; align-items:center; padding:.8rem .6rem; border-top:1px solid rgb(var(--line) / .7); font-size:.9rem; cursor:pointer; border-radius:.6rem; }
+  .dk-reg-r.dk-ult-th { cursor:default; border-top:0; font-size:.7rem; letter-spacing:.07em; text-transform:uppercase; color:rgb(var(--s-400)); padding-bottom:.5rem; }
+  .dk-reg-r .r { text-align:right; color:rgb(var(--s-300)); }
+  .dk-reg-r b small { font-size:.68rem; font-weight:500; color:rgb(var(--s-400)); margin-left:4px; }
+  .dk-reg-r:not(.dk-ult-th):hover { background:rgb(var(--s-700) / .25); }
+  .dk-reg-r.sel { background:rgb(var(--acc) / .10); box-shadow:inset 3px 0 0 rgb(var(--acc)); }
+  .dk-rb { font-style:normal; font-size:.74rem; font-weight:700; padding:.25rem .7rem; border-radius:9999px; background:rgb(var(--s-900)); border:1px solid rgb(var(--line)); white-space:nowrap; }
+  .dk-rb.ok { color:#34d399; } .dk-rb.warn { color:#fbbf24; } .dk-rb.nd { color:rgb(var(--s-400)); }
+  .dk-reg-bars { width:330px; }
 /*DESK-CSS-END*/
 </style>
 
@@ -6984,6 +7027,10 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
     cargarRes(c, () => { const ms = listaMeses(); reglaAnio = new Date().getFullYear(); reglaAbierto = new Set(ms.length ? [ms[0]] : []); pintarRegla(); });
   }
   window.abrirRegla = abrirRegla;
+  window.__sfRegla = () => { const todos = listaMeses(), anios = [...new Set(todos.map(k => +k.slice(0, 4)))]; if (!anios.includes(reglaAnio)) anios.push(reglaAnio); anios.sort((x, y) => x - y);
+    return { anio: reglaAnio, anios, hoy: hoyClave(), meses: todos.filter(k => +k.slice(0, 4) === reglaAnio).map(k => ({ k, nombre: MESES[+k.slice(5, 7) - 1], d: datosMes(k) })) }; };
+  window.sfReglaAnio = dlt => { reglaAnio += dlt; const ys = [...new Set(listaMeses().map(k => +k.slice(0, 4)))]; if (!ys.includes(reglaAnio) && ys.length) reglaAnio = Math.min(Math.max(reglaAnio, Math.min(...ys)), Math.max(...ys)); pintarRegla(); };
+  window.sfReglaCat = k => modalCategorias(k);
 
   // ----- Pantalla Resúmenes: análisis profesional -----
   function analisis(clave) {
@@ -9049,9 +9096,61 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
       : '<div class="card dk-pre-vacio">Todavía no tenés metas. Tocá “Nueva meta” para crear la primera.</div>') + '</div>';
     $('dkMetNew').onclick = () => { const m = p.querySelector('[data-p="mas"]'); if (m) m.click(); };
   }
+
+  // Regla 50/30/20: tarjetas del mes elegido, distribución y tabla de meses
+  const pesosCorto = n => { n = Math.round(n); return n >= 1e6 ? '$ ' + (n / 1e6).toFixed(n % 1e5 ? 2 : 1).replace(/\.?0+$/, '').replace('.', ',') + ' M' : pesos(n); };
+  function reglaDesk() {
+    const p = $('pantRegla'); if (!p || !visible(p) || !window.__sfRegla) return;
+    if (!p.dataset.dkObs) { p.dataset.dkObs = '1'; OBS.observe(p, { childList: true, subtree: true }); }
+    const c = p.querySelector('[data-p="cuerpo"]'); if (!c || $('dkRegW') || !c.querySelector('[data-ra]')) return;
+    const CN = '#3b82f6', CD = '#a78bfa', CA = '#34d399', pc = (v, b) => b > 0 ? v / b * 100 : 0, f0 = n => Math.round(n).toString().replace('.', ',');
+    const esc = window.sfEsc || (z => String(z));
+    const veredicto = d => { const b = d.ingTotal; if (!(b > 0)) return { t: 'Sin ingresos', c: 'nd' }; const n = pc(d.nec, b), x = pc(d.des, b), a = pc(d.ahorro, b);
+      if (a >= 30) return { t: 'Muy buen ahorro', c: 'ok' }; if (n <= 50 && x <= 30 && a >= 20) return { t: 'Equilibrado', c: 'ok' }; return a < 20 ? { t: 'Ajustá ahorro', c: 'warn' } : { t: 'Ajustá gastos', c: 'warn' }; };
+    const build = () => {
+      const D = window.__sfRegla(), ms = D.meses; if (!window.__dkRegSel || !ms.some(m => m.k === window.__dkRegSel)) window.__dkRegSel = (ms.find(m => m.k === D.hoy) || ms[0] || {}).k;
+      const S = ms.find(m => m.k === window.__dkRegSel), i = D.anios.indexOf(D.anio), vista = window.sfVistaG ? window.sfVistaG('regla_desk') : 'torta';
+      const top = '<div class="dk-reg-top"><div class="dk-reg-ano"><button type="button" id="dkRegPrev"' + (i <= 0 ? ' disabled' : '') + '>‹</button><b>' + D.anio + '</b><button type="button" id="dkRegNext"' + (i >= D.anios.length - 1 ? ' disabled' : '') + '>›</button></div>' +
+        (S ? '<span class="dk-reg-sel">Mostrando <b>' + S.nombre + ' ' + D.anio + '</b>' + (S.k === D.hoy ? ' · en curso' : '') + '</span>' : '') + '<button type="button" id="dkRegCat" class="dk-reg-cat"' + (S ? '' : ' disabled') + '>Cambiar categoría de lugar</button></div>';
+      if (!S) { c.innerHTML = '<div id="dkRegW">' + top + '<div class="card dk-pre-vacio">No hay movimientos en ' + D.anio + '.</div></div>'; wire(D, null); return; }
+      const d = S.d, b = d.ingTotal, n = pc(d.nec, b), x = pc(d.des, b), a = pc(d.ahorro, b);
+      const kp = (tit, col, obj, pcv, val, ok) => '<div class="card dk-reg-k" style="--rc:' + col + '"><div class="dk-reg-kh"><b>' + tit + '</b><em>Objetivo ' + obj + ' %</em></div><div class="dk-reg-kv">' + f0(pcv) + ' %</div><small>' + pesos(val) + (b > 0 && tit === 'Necesidades' ? ' de ' + pesos(b) : '') + '</small>' +
+        '<div class="dk-reg-bar"><i style="width:' + Math.min(100, pcv).toFixed(1) + '%"></i><span style="left:' + obj + '%"></span></div></div>';
+      const partes = [['Necesidades', CN, d.nec, n], ['Deseos', CD, d.des, x], ['Ahorro', CA, d.ahorro, a]];
+      let graf;
+      if (vista === 'barras') {
+        graf = '<svg viewBox="0 0 360 210" class="dk-reg-svg dk-reg-bars"><line x1="10" y1="170" x2="350" y2="170" stroke="rgb(var(--line))"/>' + [[CN, n, 50], [CD, x, 30], [CA, a, 20]].map((q, k) => { const cx = 20 + k * 112, hh = v => Math.min(140, v * 1.4);
+          return '<rect x="' + cx + '" y="' + (170 - hh(q[1])) + '" width="36" height="' + hh(q[1]) + '" rx="5" fill="' + q[0] + '"/><rect x="' + (cx + 42) + '" y="' + (170 - hh(q[2])) + '" width="36" height="' + hh(q[2]) + '" rx="5" fill="' + q[0] + '" opacity=".28"/>' +
+            '<text x="' + (cx + 18) + '" y="' + (164 - hh(q[1])) + '" text-anchor="middle" font-size="12" font-weight="700" fill="rgb(var(--txt))">' + f0(q[1]) + '%</text><text x="' + (cx + 60) + '" y="' + (164 - hh(q[2])) + '" text-anchor="middle" font-size="11" fill="rgb(var(--s-400))">' + q[2] + '%</text>' +
+            '<text x="' + (cx + 39) + '" y="192" text-anchor="middle" font-size="11" fill="rgb(var(--s-300))">' + ['Necesidades', 'Deseos', 'Ahorro'][k] + '</text>'; }).join('') + '</svg>';
+      } else {
+        const R = 74, L = 2 * Math.PI * R; let off = 0, tot = d.nec + d.des + d.ahorro;
+        const arcs = tot > 0 ? partes.map(q => { const l = q[2] / tot * L, s = '<circle cx="100" cy="100" r="' + R + '" fill="none" stroke="' + q[1] + '" stroke-width="30" stroke-dasharray="' + Math.max(0, l - (q[2] > 0 && l < L ? 2 : 0)).toFixed(2) + ' ' + L.toFixed(2) + '" stroke-dashoffset="' + (-off).toFixed(2) + '" transform="rotate(-90 100 100)"/>'; off += l; return s; }).join('') : '<circle cx="100" cy="100" r="' + R + '" fill="none" stroke="rgb(var(--s-700))" stroke-width="30"/>';
+        graf = '<svg viewBox="0 0 200 200" class="dk-reg-svg dk-reg-don">' + arcs + '<text x="100" y="94" text-anchor="middle" font-size="9" letter-spacing="1" fill="rgb(var(--s-400))">INGRESOS</text><text x="100" y="116" text-anchor="middle" font-size="17" font-weight="800" fill="rgb(var(--txt))">' + pesosCorto(b) + '</text></svg>';
+      }
+      const leg = '<div class="dk-reg-leg">' + partes.map(q => '<div><i style="background:' + q[1] + '"></i><span>' + q[0] + '</span><b>' + f0(q[3]) + ' %</b></div>').join('') + '</div>';
+      const mini = '<div class="dk-reg-mini"><div><small>Ingresos</small><b class="text-pos">' + pesos(b) + '</b></div><div><small>Gastos</small><b class="text-rose-400">' + pesos(d.gas) + '</b></div><div><small>Inversiones</small><b style="color:#fbbf24">' + pesos(d.inv) + '</b></div></div>';
+      const filas = ms.map(m => { const dd = m.d, bb = dd.ingTotal, v = veredicto(dd), pp = q => bb > 0 ? f0(pc(q, bb)) + ' %' : '—';
+        return '<div class="dk-reg-r' + (m.k === S.k ? ' sel' : '') + '" data-k="' + m.k + '"><b>' + m.nombre + (m.k === D.hoy ? ' <small>en curso</small>' : '') + '</b><span class="r">' + pp(dd.nec) + '</span><span class="r">' + pp(dd.des) + '</span><span class="r">' + pp(dd.ahorro) + '</span><span class="r"><em class="dk-rb ' + v.c + '">' + v.t + '</em></span></div>'; }).join('');
+      c.innerHTML = '<div id="dkRegW">' + top + '<div id="dkRegK">' + kp('Necesidades', CN, 50, n, d.nec) + kp('Deseos', CD, 30, x, d.des) + kp('Ahorro e inversión', CA, 20, a, d.ahorro) + '</div>' +
+        '<div class="dk-reg-2"><section class="card dk-reg-d"><div class="dk-ult-h"><p class="text-xs uppercase tracking-wider text-slate-400">Distribución real</p><div class="dk-tabs" id="dkRegV"><button type="button" data-v="torta" class="' + (vista === 'barras' ? '' : 'on') + '">Torta</button><button type="button" data-v="barras" class="' + (vista === 'barras' ? 'on' : '') + '">Barras</button></div></div>' +
+        '<div class="dk-reg-dbody">' + graf + leg + '</div>' + mini + '</section>' +
+        '<section class="card dk-reg-t"><p class="text-xs uppercase tracking-wider text-slate-400">Meses de ' + D.anio + '</p><div class="dk-reg-r dk-ult-th"><span>Mes</span><span class="r">Necesidades</span><span class="r">Deseos</span><span class="r">Ahorro</span><span class="r">Resultado</span></div>' + filas + '</section></div></div>';
+      wire(D, S);
+    };
+    const wire = (D, S) => {
+      const q = id => $(id);
+      if (q('dkRegPrev')) q('dkRegPrev').onclick = () => { window.__dkRegSel = null; window.sfReglaAnio(-1); };
+      if (q('dkRegNext')) q('dkRegNext').onclick = () => { window.__dkRegSel = null; window.sfReglaAnio(1); };
+      if (q('dkRegCat') && S) q('dkRegCat').onclick = () => window.sfReglaCat(S.k);
+      if (q('dkRegV')) q('dkRegV').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { window.sfSetVistaG('regla_desk', b.dataset.v); build(); } };
+      c.querySelectorAll('.dk-reg-r[data-k]').forEach(r => { r.onclick = () => { window.__dkRegSel = r.dataset.k; build(); }; });
+    };
+    build();
+  }
   function paneles() {
     if (!document.body.classList.contains('sf-desk') || document.body.classList.contains('sf-fuera')) return;
-    try { kpisStats(); paneStats(); invStats(); tarjetasDesk(); kpisInv(); kpisMov(); barraMov(); filasMov(); mercadoDesk(); resDesk(); compDesk(); histDesk(); prestDesk(); metasDesk(); espejosInicio(); } catch (e) { /* no frena la app */ }
+    try { kpisStats(); paneStats(); invStats(); tarjetasDesk(); kpisInv(); kpisMov(); barraMov(); filasMov(); mercadoDesk(); resDesk(); compDesk(); histDesk(); prestDesk(); metasDesk(); reglaDesk(); espejosInicio(); } catch (e) { /* no frena la app */ }
   }
 
   function pintarUltimos() {
