@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v112';
+  window.SF_VERSION = 'v113';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -1470,6 +1470,11 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
   .dk-cb-btn { display:flex; align-items:center; gap:10px; margin-top:4px; } .dk-cb-btn > span { flex:1; }
   .dk-cb-sec { height:42px; padding:0 1.1rem; border-radius:.8rem; font-size:.86rem; font-weight:600; background:rgb(var(--s-700) / .7); color:rgb(var(--s-100)); }
   #dkCbQuitar { color:rgb(var(--neg)); }
+  .dk-kpi-h i[data-mv] { cursor:pointer; border-radius:10px; transition:background .15s,color .15s; }
+  .dk-kpi-h i[data-mv]:hover { background:rgb(var(--s-700)); color:rgb(var(--acc)); }
+  /* contador de cobro centrado entre el título y las herramientas */
+  body.sf-desk:not(.sf-fuera) #dkTitulos { flex:0 1 auto; }
+  body.sf-desk:not(.sf-fuera) #dkCobro { margin-left:auto; margin-right:auto; }
 }
 /*DESK-CSS-END*/
 </style>
@@ -5366,7 +5371,7 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
   // ----- Estado -----
   const st = { tipo: 'todos', periodo: 'todo', t: '', cats: new Set(), q: '', anio: new Date().getFullYear(), mes: null };
   const MESES_N = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
-  let todos = [], cargando = false, pant = null;
+  let todos = [], cargando = false, pant = null, pendCat = null;
 
   // Une movimientos e inversiones en una sola lista
   // ¿La inversión sigue invertida en la fecha E? (no finalizada ni vencida a esa fecha)
@@ -5624,6 +5629,7 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
       if (mov && inv && gan) {
         todos = armarItems(mov, inv, gan);
         cargando = false;
+        if (pendCat) { st.cats.add(pendCat); pendCat = null; }
         render();
       }
     };
@@ -5763,6 +5769,12 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
     if (it && it.kind !== 'gan' && window.sfEliminarMov) window.sfEliminarMov(it, recargar);
   });
   window.abrirMovimientos = function () { abrirPantalla('todos', 'año'); };
+  // Abre Movimientos ya filtrado: { t: tipo, cat: categoría, mes: true para el mes actual }
+  window.sfMovAbrirFiltro = function (o) {
+    o = o || {}; abrirPantalla(o.t || 'todos', 'año');
+    if (o.mes) st.mes = new Date().getMonth();
+    pendCat = o.cat || null; render();
+  };
   // Para el CSV: todos los movimientos, sin filtros
   window.sfMovTodos = function (ok, ko) {
     let mov = null, inv = null, gan = null;
@@ -9150,14 +9162,14 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
     const pct = id => { const t = txt(id); return t && !/^[—-]\s*%?$/.test(t) ? t : ''; };
     const r = window.sfUsdRate && window.sfUsdRate();
     const usd = v => !v ? '' : /\*/.test(v) ? '≈ USD ******' : (r ? '≈ USD ' + Math.round(numPesos(v) / r).toLocaleString('es-AR') : '');
-    const tarj = (ico, col, tit, v, sub, subCls) => '<div class="card dk-kpi dk-kpi2"><div class="dk-kpi-h" style="--ic:' + col + '">' + svg(ico) + '<span>' + tit + '</span><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></i></div>' +
+    const tarj = (ico, col, tit, v, sub, subCls, go) => '<div class="card dk-kpi dk-kpi2"><div class="dk-kpi-h" style="--ic:' + col + '">' + svg(ico) + '<span>' + tit + '</span><i role="button" tabindex="0" data-mv="' + go + '" title="Ver en Movimientos" aria-label="Ver en Movimientos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></i></div>' +
       '<b class="dk-kpi-v">' + v + '</b><div class="dk-kpi-f"><small class="' + subCls + '">' + sub + '</small><small class="u">' + usd(v) + '</small></div></div>';
     const ing = txt('ingMes') || '$ 0', gas = txt('gasMes') || '$ 0', gan = txt('gPesos') || '$ 0';
     const pi = pct('ingresosPct'), pg = pct('gastosPct'), pn = pct('gPct');
     fila('dkKp', home, antes,
-      tarj('inv', '#34d399', 'Ingresos del mes', ing, pi ? pi + ' vs. mes ant.' : 'vs. mes ant.', 'text-emerald-400') +
-      tarj('stats', '#fb7185', 'Gastos del mes', gas, pg ? pg + ' vs. mes ant.' : 'vs. mes ant.', '') +
-      tarj('pct', '#fbbf24', 'Ganancia inversiones', gan, pn ? pn + ' acumulado' : 'acumulado', 'text-emerald-400'));
+      tarj('inv', '#34d399', 'Ingresos del mes', ing, pi ? pi + ' vs. mes ant.' : 'vs. mes ant.', 'text-emerald-400', 'ing') +
+      tarj('stats', '#fb7185', 'Gastos del mes', gas, pg ? pg + ' vs. mes ant.' : 'vs. mes ant.', '', 'gas') +
+      tarj('pct', '#fbbf24', 'Ganancia inversiones', gan, pn ? pn + ' acumulado' : 'acumulado', 'text-emerald-400', 'gan'));
   }
   // gráfico de evolución suave (curva + degradé) en lugar de línea y puntos
   function suavizarEvo(d) {
@@ -9773,6 +9785,12 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
     document.addEventListener('keydown', function esc(e) { if (!$('dkCobDlg')) return document.removeEventListener('keydown', esc); if (e.key === 'Escape') ov.remove(); });
   }
 
+  // las flechas de las tarjetas del inicio abren Movimientos con ese filtro
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('#dkKp [data-mv]'); if (!b || !window.sfMovAbrirFiltro) return;
+    const F = { ing: { t: 'ingreso', mes: true }, gas: { t: 'gasto', mes: true }, gan: { t: 'ingreso', cat: 'Inversiones' } }[b.dataset.mv]; if (!F) return;
+    e.preventDefault(); e.stopPropagation(); ir('movimientos', 'drawer'); window.sfMovAbrirFiltro(F);
+  });
   function paneles() {
     try { loginDesk(); } catch (e) {}
     if (!document.body.classList.contains('sf-desk') || document.body.classList.contains('sf-fuera')) return;
