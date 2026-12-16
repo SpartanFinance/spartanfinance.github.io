@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v92';
+  window.SF_VERSION = 'v93';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -937,6 +937,20 @@
   body.sf-desk #modalRes #resBody { overflow:visible; }
   body.sf-desk #modalRes #resBody > div { max-width:none !important; padding:14px 26px 32px; }
   body.sf-desk #modalRes #resBody .grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}
+/* ===== Movimientos: filtros del mismo alto y formato, año ancho y sin círculos, escáner de ticket ===== */
+@media (min-width: 1024px) {
+  body.sf-desk #dkMovK .dk-kpi:nth-child(1) .dk-kpi-v, body.sf-desk #dkMovK .dk-kpi:nth-child(4) .dk-kpi-v { color:rgb(var(--txt)) !important; }
+  #dkMovBar #mTipos { box-sizing:border-box; height:40px; padding:3px; gap:2px; border-radius:.8rem; align-items:stretch; }
+  #dkMovBar #mTipos button { height:100%; padding:0 .95rem; border-radius:.6rem; display:inline-flex; align-items:center; }
+  #dkMovBar > .card { box-sizing:border-box; height:40px; width:300px; padding:0 4px !important; border-radius:.8rem; display:flex; align-items:center; justify-content:space-between; background:rgb(var(--s-800)); border:1px solid rgb(var(--line)); box-shadow:none; }
+  #dkMovBar > .card #mFecha { flex:1; text-align:center; padding:0; min-width:0; font-size:.9rem; font-weight:700; color:rgb(var(--txt)); }
+  #dkMovBar > .card .btn-atras { width:36px; height:100%; border-radius:.6rem; background:transparent !important; border:0 !important; box-shadow:none !important; color:rgb(var(--s-300)); display:grid; place-items:center; }
+  #dkMovBar > .card .btn-atras:hover { color:rgb(var(--acc)); }
+  /* escáner de ticket: ventana centrada en vez de pantalla completa */
+  body.sf-desk > div:has(> #scStage) { inset:auto !important; left:50% !important; top:50% !important; width:min(460px,92vw); height:min(700px,90vh); transform:translate(-50%,-50%); border-radius:24px; border:1px solid rgb(var(--line)); box-shadow:0 0 0 200vmax rgb(0 0 0 / .72), 0 30px 80px rgb(0 0 0 / .5); }
+  body.sf-desk #scImg { max-width:min(300px,70vw) !important; max-height:min(340px,40vh) !important; }
+  body.sf-desk #scVacio { max-width:300px; }
 }
 /*DESK-CSS-END*/
 </style>
@@ -8567,10 +8581,10 @@
       bar = document.createElement('div'); bar.id = 'dkMovBar';
       const anio = cuerpo.firstElementChild;
       cuerpo.insertBefore(bar, anio);
-      bar.appendChild($('mTipos')); bar.appendChild(anio);
+      bar.appendChild($('mTipos'));
       const dd = document.createElement('div'); dd.className = 'dk-dd'; dd.id = 'dkDdCat';
       dd.innerHTML = '<button type="button" class="dk-pill" id="dkCatBtn"><span>Categoría</span>' + CHEV + '</button>';
-      dd.appendChild($('mCats')); bar.appendChild(dd);
+      dd.appendChild($('mCats')); bar.appendChild(dd); bar.appendChild(anio);
       const sp = document.createElement('div'); sp.className = 'dk-sp2'; bar.appendChild(sp);
       const sc = document.createElement('button'); sc.type = 'button'; sc.className = 'dk-pill dk-btn2'; sc.innerHTML = svg('scan') + '<span>Escanear ticket</span>'; sc.onclick = () => irAlta('atScan');
       const di = document.createElement('button'); di.type = 'button'; di.className = 'dk-pill dk-btn2'; di.innerHTML = svg('mic') + '<span>Dictar</span>'; di.onclick = () => irAlta('atVoz');
