@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v93';
+  window.SF_VERSION = 'v94';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -951,6 +951,24 @@
   body.sf-desk > div:has(> #scStage) { inset:auto !important; left:50% !important; top:50% !important; width:min(460px,92vw); height:min(700px,90vh); transform:translate(-50%,-50%); border-radius:24px; border:1px solid rgb(var(--line)); box-shadow:0 0 0 200vmax rgb(0 0 0 / .72), 0 30px 80px rgb(0 0 0 / .5); }
   body.sf-desk #scImg { max-width:min(300px,70vw) !important; max-height:min(340px,40vh) !important; }
   body.sf-desk #scVacio { max-width:300px; }
+}
+/* ===== Un solo scroll en las pantallas que se abren encima ===== */
+html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
+/* ===== Mercado ===== */
+@media (min-width: 1024px) {
+  .dk-btn-acc { display:inline-flex; align-items:center; gap:.5rem; height:40px; padding:0 1.1rem; border-radius:.8rem; background:rgb(var(--acc)); color:rgb(var(--onacc)); font-size:.85rem; font-weight:700; justify-self:start; }
+  .dk-btn-acc svg { flex:none; }
+  body.sf-desk #pantMercado .flex-1.overflow-y-auto > div > p.text-xs { display:none; }
+  /* configuración del carrusel en una sola fila */
+  body.sf-desk #pantMercado .flex-1.overflow-y-auto > div > .card.p-4 { display:grid; grid-template-columns:minmax(0,1fr) auto auto auto; align-items:center; gap:14px 26px; padding:20px 26px !important; }
+  body.sf-desk #pantMercado .card.p-4 > .flex.items-start { display:contents; }
+  body.sf-desk #pantMercado .card.p-4 > .flex.items-start > .min-w-0 { grid-column:1; grid-row:1; }
+  body.sf-desk #pantMercado .card.p-4 > .flex.items-start > .min-w-0 > p:first-child { font-size:1.1rem; }
+  body.sf-desk #pantMercado .card.p-4 > .flex.items-start > .min-w-0 > p:last-child { font-size:.8rem; }
+  body.sf-desk #pantMercado .card.p-4 > [data-mc="on"] { grid-column:2; grid-row:1; width:auto; margin:0; gap:14px; padding:0; }
+  body.sf-desk #pantMercado .card.p-4 > .grid-cols-3 { grid-column:3; grid-row:1; display:inline-flex; margin:0; gap:2px; padding:3px; border-radius:.8rem; background:rgb(var(--s-900) / .6); border:1px solid rgb(var(--line)); }
+  body.sf-desk #pantMercado .card.p-4 > .grid-cols-3 > button { padding:.45rem 1rem; border-radius:.6rem; font-size:.78rem; background:transparent; }
+  body.sf-desk #pantMercado .card.p-4 > .flex.items-start > [data-mm="mod"] { grid-column:4; grid-row:1; padding:.65rem 1.1rem; border-radius:.8rem; font-size:.82rem; background:rgb(var(--s-900) / .6) !important; border:1px solid rgb(var(--line)); color:rgb(var(--txt)) !important; }
 }
 /*DESK-CSS-END*/
 </style>
@@ -8182,6 +8200,7 @@
   function sincronizar() {
     if (!document.body.classList.contains('sf-desk')) return;
     const k = claveActual();
+    document.documentElement.classList.toggle('dk-noscroll', PANTALLAS.some(([id]) => id !== 'pantTarj' && id !== 'modalRes' && visible($(id))));
     if (k !== ult) {
       ult = k; if (k === 'home') ultCarga = 0;
       document.querySelectorAll('#dkSide .dk-it').forEach(b => b.classList.toggle('on', b.dataset.k === k));
@@ -8619,9 +8638,19 @@
     });
   }
 
+  // Mercado: botón "Agregar cotización" (el + del encabezado no se ve en escritorio)
+  function mercadoDesk() {
+    const p = $('pantMercado'); if (!p || !visible(p)) return;
+    if (!p.dataset.dkObs) { p.dataset.dkObs = '1'; OBS.observe(p, { childList: true, subtree: true }); }
+    const cuerpo = p.querySelector('.flex-1.overflow-y-auto > div'); if (!cuerpo || $('dkMercAdd')) return;
+    const b = document.createElement('button'); b.type = 'button'; b.id = 'dkMercAdd'; b.className = 'dk-btn-acc';
+    b.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Agregar cotización</span>';
+    b.onclick = () => { const m = p.querySelector('[data-p="mas"]'); if (m) m.click(); };
+    cuerpo.insertBefore(b, cuerpo.firstChild);
+  }
   function paneles() {
     if (!document.body.classList.contains('sf-desk') || document.body.classList.contains('sf-fuera')) return;
-    try { kpisStats(); paneStats(); invStats(); tarjetasDesk(); kpisInv(); kpisMov(); barraMov(); filasMov(); espejosInicio(); } catch (e) { /* no frena la app */ }
+    try { kpisStats(); paneStats(); invStats(); tarjetasDesk(); kpisInv(); kpisMov(); barraMov(); filasMov(); mercadoDesk(); espejosInicio(); } catch (e) { /* no frena la app */ }
   }
 
   function pintarUltimos() {
