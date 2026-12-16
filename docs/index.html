@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v106';
+  window.SF_VERSION = 'v107';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -1335,6 +1335,33 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
   body.sf-desk #pantUsuCmp .flex-1.overflow-y-auto > div > .card:nth-child(n+6) { align-self:stretch; }
   body.sf-desk #pantUsuCmp .flex-1.overflow-y-auto > div > :nth-child(1) { grid-column:1 / span 6; }
   body.sf-desk #pantUsuCmp .flex-1.overflow-y-auto > div > :nth-child(2) { grid-column:7 / span 6; align-self:center; }
+  /* Login (escritorio): marca a la izquierda, formulario alineado a la izquierda a la derecha */
+#dkLgBrand { display:none; }
+@media (min-width: 1024px) {
+  #login::before { content:none !important; }
+  #login { background:#04090a !important; }
+  #login { padding:0 !important; justify-content:flex-start !important; }
+  #login > div.lg-in { max-width:400px !important; width:400px; margin-left:calc(50vw + (50vw - 400px) / 2); text-align:left; }
+  #login > div.lg-in > .text-center { display:none; }
+  #login > #dkLgBrand { display:flex; position:absolute; inset:0 50% 0 0; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:0 3rem; background:radial-gradient(circle at 50% 46%, rgb(57 255 20 / .16), transparent 58%), #050c0b; border-right:1px solid rgb(57 255 20 / .12); }
+  #dkLgBrand .neon-casco { width:150px; height:164px; }
+  #dkLgBrand h1 { margin-top:2.2rem; font-size:2.3rem; font-weight:800; color:#e8f3ec; letter-spacing:-.01em; }
+  #dkLgBrand p { margin-top:1rem; max-width:340px; font-size:1.02rem; line-height:1.6; color:#7f9a8a; }
+  #dkLgHead { display:block; }
+  #dkLgHead h2 { font-size:2rem; font-weight:800; color:#fff; letter-spacing:-.01em; }
+  #dkLgHead p { margin-top:.45rem; font-size:.98rem; color:#7f9a8a; }
+  #login #lgForm { margin-top:1.8rem; }
+  #login #lgForm label > span { display:block; margin-bottom:.4rem; font-size:.78rem; font-weight:600; color:#8aa296; }
+  #login #lgForm input[type=text], #login #lgForm input[type=password], #login #lgForm input[type=email] { text-align:left !important; height:50px; border-radius:.8rem; background:#0b1512 !important; border:1px solid rgb(255 255 255 / .09); padding-left:1rem; font-size:.95rem; }
+  #login #lgForm input:focus { border-color:#39FF14 !important; box-shadow:0 0 0 3px rgb(57 255 20 / .14); outline:0; }
+  #login #lgForm label.flex { justify-content:flex-start; }
+  #login #lgBtn { height:50px; border-radius:.8rem; font-size:1rem; box-shadow:0 8px 28px rgb(57 255 20 / .22); }
+  #login #lgAlt { text-align:center; }
+  #login #lgForm input#lgUser, #login #lgForm input#lgPass, #login #lgForm input#lgPass2, #login #lgForm input#lgEmail { text-align:left !important; text-indent:0; }
+  #login #lgForm input::placeholder { text-align:left !important; }
+  #login #lgForm input::-webkit-input-placeholder { text-align:left !important; text-align-last:left !important; }
+  #login #lgForm input { text-align-last:left !important; }
+}
 /*DESK-CSS-END*/
 </style>
 
@@ -9430,9 +9457,24 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
       row.insertBefore(d, row.firstChild);
     });
   }
+  // Login: panel de marca y encabezado propios (solo escritorio, por CSS)
+  function loginDesk() {
+    const L = $('login'); if (!L) return;
+    if (!$('dkLgBrand')) {
+      const b = document.createElement('div'); b.id = 'dkLgBrand';
+      b.innerHTML = '<div class="neon-casco lg-logo" role="img" aria-label="Spartan Finance"></div><h1>Spartan Finance</h1><p>Controlá tus ingresos, gastos, inversiones y metas en un solo lugar. Tus datos, solo tuyos.</p>';
+      L.insertBefore(b, L.firstChild);
+    }
+    const box = L.querySelector('.lg-in'), sub = $('lgSub'); if (!box || !sub) return;
+    let h = $('dkLgHead'); if (!h) { h = document.createElement('div'); h.id = 'dkLgHead'; box.insertBefore(h, box.firstChild); }
+    const t = sub.textContent || '', reg = /^Ped/.test(t), sal = /👋/.test(t);
+    const H = reg ? 'Creá tu cuenta' : sal ? 'Bienvenido de nuevo' : 'Iniciá sesión', S = reg ? 'Pedí tu cuenta y el administrador la aprobará' : sal ? t : 'Ingresá con tu usuario y contraseña';
+    const k = H + '|' + S; if (h.dataset.k !== k) { h.dataset.k = k; h.innerHTML = '<h2></h2><p></p>'; h.firstChild.textContent = H; h.lastChild.textContent = S; }
+  }
   function paneles() {
+    try { loginDesk(); } catch (e) {}
     if (!document.body.classList.contains('sf-desk') || document.body.classList.contains('sf-fuera')) return;
-    try { kpisStats(); paneStats(); invStats(); tarjetasDesk(); kpisInv(); kpisMov(); barraMov(); filasMov(); mercadoDesk(); resDesk(); compDesk(); histDesk(); prestDesk(); metasDesk(); reglaDesk(); fijosDesk(); usuDesk(); avisosDesk(); volverDesk(); confDesk(); espejosInicio(); } catch (e) { /* no frena la app */ }
+    try { kpisStats(); paneStats(); invStats(); tarjetasDesk(); kpisInv(); kpisMov(); barraMov(); filasMov(); mercadoDesk(); resDesk(); compDesk(); histDesk(); prestDesk(); metasDesk(); reglaDesk(); fijosDesk(); usuDesk(); avisosDesk(); loginDesk(); volverDesk(); confDesk(); espejosInicio(); } catch (e) { /* no frena la app */ }
   }
 
   function pintarUltimos() {
