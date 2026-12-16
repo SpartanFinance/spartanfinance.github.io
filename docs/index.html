@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v91';
+  window.SF_VERSION = 'v92';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -844,9 +844,9 @@
 }
 
 @media (min-width: 1024px) {
-  body.sf-desk #tab-cuotas > p.text-xs { display:none; }
+  body.sf-desk #dkTjL > p.text-xs { display:none; }
   .dk-btn-s { display:inline-flex; align-items:center; gap:.5rem; padding:.5rem 1rem; border-radius:.9rem; border:1px solid rgb(var(--line)); background:rgb(var(--s-800)); color:rgb(var(--txt)); font-size:.85rem; font-weight:600; }
-  body.sf-desk #tab-cuotas > section.card:not([id^="dkTj"]) { display:none; }
+  body.sf-desk #dkTjL > section.card:not([id^="dkTj"]) { display:none; }
   .dk-tj-big { font-size:2.2rem; font-weight:800; color:rgb(var(--txt)); margin:.6rem 0 .3rem; }
   .dk-tj-sub { font-size:.82rem; color:rgb(var(--s-400)); margin-bottom:.8rem; }
   .dk-tj-bar { height:8px; border-radius:9999px; background:rgb(var(--s-700)); overflow:hidden; }
@@ -893,16 +893,15 @@
   body.sf-desk :is(#dkCatList, #dkSCList, #ahCatList) > *:nth-child(n+4) { display:none !important; }
 }
 
-/* ===== Tarjetas (escritorio): una sola tarjeta partida al medio ===== */
+/* ===== Tarjetas (escritorio): una sola tarjeta partida al medio, un solo scroll ===== */
 @media (min-width: 1024px) {
-  body.sf-desk { --dk-half:calc((100vw - var(--dk-w) - 64px) / 2); }
-  /* mitad izquierda = resumen */
-  body.sf-desk #tab-cuotas { margin:0 !important; width:var(--dk-half); height:calc(100vh - var(--dk-h) - 30px); box-sizing:border-box; overflow-y:auto; display:flex; flex-direction:column; gap:16px; padding:24px 26px 28px; border:1px solid rgb(var(--line)); border-right:0; border-radius:24px 0 0 24px; background:rgb(var(--s-800)); align-items:stretch; }
+  body.sf-desk #tab-cuotas { margin:0 !important; width:auto; min-height:calc(100vh - var(--dk-h) - 64px); box-sizing:border-box; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:0; align-items:stretch; padding:0; border:1px solid rgb(var(--line)); border-radius:24px; background:rgb(var(--s-800)); }
   body.sf-desk #tab-cuotas.hidden { display:none; }
-  body.sf-desk #tab-cuotas > * { flex:none; min-width:0; }
-  body.sf-desk #tab-cuotas > #dkTjHead { order:1; } body.sf-desk #tab-cuotas > #tarjCarrusel { order:2; } body.sf-desk #tab-cuotas > #dkTjDisp { order:3; }
-  body.sf-desk #tab-cuotas > #dkTjCuo { order:4; } body.sf-desk #tab-cuotas > #dkTjRec { order:5; } body.sf-desk #tab-cuotas > #sfVerTxt { order:6; }
-  body.sf-desk #tab-cuotas > #dkTjDisp, body.sf-desk #tab-cuotas > #dkTjCuo, body.sf-desk #tab-cuotas > #dkTjRec { background:rgb(var(--s-900) / .45); }
+  body.sf-desk #dkTjL { grid-column:1; grid-row:1; min-width:0; display:flex; flex-direction:column; gap:16px; padding:24px 26px 28px; }
+  body.sf-desk #dkTjL > * { flex:none; min-width:0; }
+  body.sf-desk #dkTjL > #dkTjHead { order:1; } body.sf-desk #dkTjL > #tarjCarrusel { order:2; } body.sf-desk #dkTjL > #dkTjDisp { order:3; }
+  body.sf-desk #dkTjL > #dkTjCuo { order:4; } body.sf-desk #dkTjL > #dkTjRec { order:5; } body.sf-desk #dkTjL > #sfVerTxt { order:6; }
+  body.sf-desk #dkTjL > #dkTjDisp, body.sf-desk #dkTjL > #dkTjCuo, body.sf-desk #dkTjL > #dkTjRec { background:rgb(var(--s-900) / .45); }
   #dkTjHead { display:flex; align-items:center; justify-content:space-between; gap:1rem; }
   #dkTjHead h3 { font-size:1.05rem; font-weight:700; color:rgb(var(--txt)); line-height:1.1; }
   #dkTjHead small { display:block; margin-top:.2rem; font-size:.74rem; color:rgb(var(--s-400)); }
@@ -910,8 +909,8 @@
   .dk-tj-arr button { width:36px; height:36px; border-radius:9999px; border:1px solid rgb(var(--line)); background:rgb(var(--s-900) / .6); color:rgb(var(--txt)); display:grid; place-items:center; cursor:pointer; transition:opacity .2s, border-color .2s; }
   .dk-tj-arr button:hover:not(:disabled) { border-color:rgb(var(--acc)); }
   .dk-tj-arr button:disabled { opacity:.3; cursor:default; }
-  /* carrusel */
-  body.sf-desk #tarjCarrusel { overflow-x:auto; scrollbar-width:none; padding:6px 4px 10px; gap:14px; cursor:grab; user-select:none; -webkit-user-select:none; scroll-snap-type:x mandatory; }
+  /* carrusel (con aire para que el borde de la tarjeta elegida no se corte) */
+  body.sf-desk #tarjCarrusel { overflow-x:auto; scrollbar-width:none; margin:0 -12px; padding:12px 12px 16px; scroll-padding-inline:12px; gap:14px; cursor:grab; user-select:none; -webkit-user-select:none; scroll-snap-type:x mandatory; }
   body.sf-desk #tarjCarrusel::-webkit-scrollbar { display:none; }
   body.sf-desk #tarjCarrusel.dk-drag { cursor:grabbing; scroll-snap-type:none; }
   body.sf-desk #tarjCarrusel > [data-tarj] { flex:0 0 78% !important; min-width:0; scroll-snap-align:start; outline:2px solid transparent; outline-offset:3px; opacity:.6; transition:outline-color .2s, opacity .2s; }
@@ -922,19 +921,20 @@
   body.sf-desk #tarjCarrusel img, body.sf-desk #tarjCarrusel svg { pointer-events:none; }
   .dk-tj-r { grid-template-columns:minmax(0,1.5fr) minmax(0,1.2fr) 84px 92px; font-size:.82rem; }
   .dk-tj-big { font-size:2rem; }
-  body.sf-desk #tab-cuotas .dk-tj-r.dk-tj-th { font-size:.68rem; }
-  /* mitad derecha = detalle de la tarjeta elegida */
-  body.sf-desk #pantTarj { left:calc(var(--dk-w) + 32px + var(--dk-half)) !important; right:32px !important; top:calc(var(--dk-h) + 6px) !important; bottom:24px !important; border:1px solid rgb(var(--line)); border-radius:0 24px 24px 0; background:rgb(var(--s-800)); z-index:40; transition:left .35s ease, right .35s ease; }
-  body.sf-desk #pantTarj > div { max-width:none; display:block; padding:24px 26px 32px; }
-  body.sf-desk #pantTarj > div > * { grid-column:auto; margin:0 0 16px !important; }
-  body.sf-desk #pantTarj > div > #tDetTarjeta { position:static; grid-row:auto; }
+  body.sf-desk #dkTjL .dk-tj-r.dk-tj-th { font-size:.68rem; }
+  /* mitad derecha = detalle de la tarjeta elegida (dentro de la misma tarjeta; sin barra propia) */
+  body.sf-desk #tab-cuotas > #pantTarj { position:static !important; inset:auto !important; z-index:auto !important; overflow:visible !important; background:transparent !important; grid-column:2; grid-row:1; min-width:0; border-left:1px solid rgb(var(--line)); }
+  body.sf-desk #tab-cuotas > #pantTarj > div { max-width:none; display:block; padding:24px 26px 28px; }
+  body.sf-desk #tab-cuotas > #pantTarj > div > * { grid-column:auto; margin:0 0 16px !important; }
+  body.sf-desk #tab-cuotas > #pantTarj > div > #tDetTarjeta { position:static; grid-row:auto; }
   /* "Ver detalle": la tarjeta pasa a la izquierda y los resúmenes quedan a la derecha */
-  body.sf-desk:has(#modalRes:not(.hidden)) #tab-cuotas > * { visibility:hidden; }
-  body.sf-desk:has(#modalRes:not(.hidden)) #pantTarj { left:calc(var(--dk-w) + 32px) !important; right:calc(32px + var(--dk-half)) !important; border-radius:24px 0 0 24px; border-right:0; }
+  body.sf-desk:has(#modalRes:not(.hidden)) #dkTjL { display:none; }
+  body.sf-desk:has(#modalRes:not(.hidden)) #tab-cuotas > #pantTarj { grid-column:1; border-left:0; }
   body.sf-desk:has(#modalRes:not(.hidden)) #pantTarj section:has(#btnResumen) { display:none; }
-  body.sf-desk #modalRes:not(.hidden) { left:calc(var(--dk-w) + 32px + var(--dk-half)) !important; right:32px !important; top:calc(var(--dk-h) + 6px) !important; bottom:24px !important; background:rgb(var(--s-800)) !important; border:1px solid rgb(var(--line)); border-radius:0 24px 24px 0; z-index:42; overflow:hidden; }
+  body.sf-desk #tab-cuotas > #modalRes:not(.hidden) { position:static !important; inset:auto !important; z-index:auto !important; background:transparent !important; grid-column:2; grid-row:1; min-width:0; border-left:1px solid rgb(var(--line)); display:flex !important; }
   body.sf-desk #modalRes#modalRes > div:first-child:not(.flex-1) { display:flex !important; max-width:none; padding:22px 26px 6px; }
   body.sf-desk #modalRes#modalRes > div:first-child h1 { text-align:left; font-size:1.05rem; }
+  body.sf-desk #modalRes #resBody { overflow:visible; }
   body.sf-desk #modalRes #resBody > div { max-width:none !important; padding:14px 26px 32px; }
   body.sf-desk #modalRes #resBody .grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
 }
@@ -8065,7 +8065,7 @@
     ['pantFijos', 'fijos'], ['pantRegla', 'regla'], ['modalRes', 'cuotas'], ['pantRes', 'resumenes'], ['pantComp', 'comparativas'], ['pantMercado', 'mercado'], ['pantMov', 'movimientos'],
     ['modalHist', 'historial'], ['pantConf', 'configuracion'], ['pantTarj', 'cuotas']
   ];
-  const visible = el => !!el && getComputedStyle(el).display !== 'none';
+  const visible = el => !!el && getComputedStyle(el).display !== 'none' && el.getClientRects().length > 0;
   function claveActual() {
     for (const [id, k] of PANTALLAS) if (visible($(id))) return k;
     for (const t of ['stats', 'invest', 'nuevo', 'cuotas', 'home']) { const el = $('tab-' + t); if (el && !el.classList.contains('hidden')) return t; }
@@ -8306,7 +8306,7 @@
   function paneStats() { const t = $('tab-stats'); if (!t || t.classList.contains('hidden')) return; evoSuaveStats(); ivgStats(); catStats(); movStats(); }
 
   // ===== Tarjetas de crédito (escritorio) =====
-  document.addEventListener('click', e => { const c = e.target.closest && e.target.closest('#tarjCarrusel > [data-tarj]'); if (c) { window.__dkTjSel = c.dataset.tarj; const k = $('tarjCarrusel'); if (k) k.scrollTo({ left: c.offsetLeft - k.offsetLeft - 4, behavior: 'smooth' }); } });
+  document.addEventListener('click', e => { const c = e.target.closest && e.target.closest('#tarjCarrusel > [data-tarj]'); if (c) { window.__dkTjSel = c.dataset.tarj; const k = $('tarjCarrusel'); if (k) k.scrollTo({ left: c.offsetLeft - k.offsetLeft - 12, behavior: 'smooth' }); } });
   function resFuera() { const m = $('modalRes'), t = $('tab-cuotas'); if (m && !m.classList.contains('hidden') && t && t.classList.contains('hidden') && $('cerrarRes')) $('cerrarRes').click(); }
   function tarjetasDesk() {
     resFuera();
@@ -8316,13 +8316,20 @@
     if (cards.length && pt && pt.style.display === 'none' && !t.dataset.abriendo) { t.dataset.abriendo = '1'; setTimeout(() => { delete t.dataset.abriendo; }, 1500); const k = cards.find(c => c.dataset.tarj === window.__dkTjSel) || cards[0]; window.__dkTjSel = k.dataset.tarj; k.click(); }
     cards.forEach(c => c.classList.toggle('dk-sel', c.dataset.tarj === window.__dkTjSel));
     const esc = window.sfEsc || (z => String(z));
+    // una sola tarjeta: columna izquierda (resumen) y derecha (detalle), con el scroll de la página
+    let L = $('dkTjL');
+    if (!L) {
+      L = document.createElement('div'); L.id = 'dkTjL';
+      [...t.children].forEach(x => L.appendChild(x)); t.appendChild(L);
+      ['pantTarj', 'modalRes'].forEach(id => { const e = $(id); if (e) t.appendChild(e); });
+    }
     const car = $('tarjCarrusel');
     let h = $('dkTjHead');
     const CH = d => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="' + d + '"/></svg>';
     if (!h) {
       h = document.createElement('div'); h.id = 'dkTjHead';
       h.innerHTML = '<div><h3>Mis tarjetas</h3><small id="dkTjCnt"></small></div><div class="dk-tj-arr"><button type="button" id="dkTjPrev" aria-label="Anterior">' + CH('m15 18-6-6 6-6') + '</button><button type="button" id="dkTjNext" aria-label="Siguiente">' + CH('m9 18 6-6-6-6') + '</button></div>';
-      t.insertBefore(h, t.firstChild);
+      L.insertBefore(h, L.firstChild);
       const paso = () => { const c = car.querySelector('[data-tarj]'); return c ? c.offsetWidth + 14 : 300; };
       $('dkTjPrev').onclick = () => car.scrollBy({ left: -paso(), behavior: 'smooth' });
       $('dkTjNext').onclick = () => car.scrollBy({ left: paso(), behavior: 'smooth' });
@@ -8339,7 +8346,7 @@
       p.disabled = car.scrollLeft < 4; n.disabled = car.scrollLeft + car.clientWidth >= car.scrollWidth - 4;
     }
     const nT = cards.length; if ($('dkTjCnt')) $('dkTjCnt').textContent = nT + (nT === 1 ? ' tarjeta' : ' tarjetas'); estadoFlechas();
-    const mk = (id, cls) => { let e = $(id); if (!e) { e = document.createElement('section'); e.id = id; e.className = cls; t.appendChild(e); } return e; };
+    const mk = (id, cls) => { let e = $(id); if (!e) { e = document.createElement('section'); e.id = id; e.className = cls; L.appendChild(e); } return e; };
     // Disponible en todas las tarjetas
     const d = mk('dkTjDisp', 'card p-5');
     const bar = $('tarjBarra'), w = bar ? bar.style.width : '0%';
