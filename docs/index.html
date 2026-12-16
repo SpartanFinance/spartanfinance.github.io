@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v98';
+  window.SF_VERSION = 'v99';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -1051,6 +1051,64 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
   .dk-est { font-style:normal; display:inline-flex; padding:.2rem .65rem; border-radius:9999px; background:rgb(var(--s-900)); border:1px solid rgb(var(--line)); font-size:.76rem; font-weight:600; color:rgb(var(--s-300)); }
   .dk-est.on { color:rgb(52 211 153); }
 }
+  #dkHistK .dk-kpi-f { justify-content:flex-end; }
+  #dkHistSeg { display:inline-flex; gap:4px; padding:4px; border-radius:14px; background:rgb(var(--s-900)); border:1px solid rgb(var(--line)); }
+  #dkHistSeg button { border:0 !important; box-shadow:none !important; padding:8px 20px; border-radius:10px; font-size:.85rem; font-weight:600; color:rgb(var(--s-300)); background:transparent; cursor:pointer; transition:background .15s,color .15s; }
+  #dkHistSeg button:not(.on):hover { color:rgb(var(--txt)); }
+  #dkHistSeg button.on { background:#3b82f6; color:#fff; }
+  #dkHistT .dk-inv-r.dk-cerr { margin-left:-1.5rem; margin-right:-1.5rem; padding-left:2rem; padding-right:2rem; background:rgb(244 63 94 / .10); }
+  #dkHistT .dk-inv-r.dk-cerr:hover { background:rgb(244 63 94 / .16); }
+  .dk-est.off { color:rgb(253 164 175); border-color:rgb(244 63 94 / .35); background:rgb(244 63 94 / .08); }
+  /* ---- Préstamos ---- */
+  .dk-tabs { display:inline-flex; gap:4px; padding:4px; border-radius:14px; background:rgb(var(--s-900)); border:1px solid rgb(var(--line)); }
+  .dk-tabs button { border:0 !important; box-shadow:none !important; padding:8px 22px; border-radius:10px; font-size:.85rem; font-weight:600; color:rgb(var(--s-300)); background:transparent; cursor:pointer; }
+  .dk-tabs button:not(.on):hover { color:rgb(var(--txt)); }
+  .dk-tabs button.on { background:#3b82f6; color:#fff; }
+  #dkPreW { display:flex; flex-direction:column; gap:18px; }
+  .dk-pre-top { display:flex; }
+  #dkPreK { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+  #dkPreK .dk-kpi2 { padding:20px 24px !important; }
+  #dkPreK .dk-kpi2 .dk-kpi-v { margin-top:14px; }
+  #dkPreK .dk-kpi-f { justify-content:flex-start; }
+  .dk-pre-bar { display:flex; }
+  .dk-pre-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; align-items:start; }
+  .dk-pre-c { padding:22px 24px 18px !important; display:flex; flex-direction:column; gap:14px; min-width:0; }
+  .dk-pre-h { display:flex; align-items:center; gap:12px; }
+  .dk-av { flex:none; width:40px; height:40px; border-radius:9999px; display:flex; align-items:center; justify-content:center; font-style:normal; font-weight:800; background:rgb(var(--s-700)); color:rgb(var(--txt)); }
+  .dk-pre-n0 { flex:1; min-width:0; display:flex; flex-direction:column; }
+  .dk-pre-n0 b { font-size:1rem; color:rgb(var(--txt)); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .dk-pre-n0 small { font-size:.76rem; color:rgb(var(--s-400)); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .dk-bdg { flex:none; font-style:normal; font-size:.74rem; font-weight:700; padding:.28rem .8rem; border-radius:9999px; border:1px solid transparent; }
+  .dk-bdg.on { color:#fbbf24; background:rgb(251 191 36 / .10); border-color:rgb(251 191 36 / .30); }
+  .dk-bdg.ok { color:#34d399; background:rgb(52 211 153 / .10); border-color:rgb(52 211 153 / .30); }
+  .dk-bdg.uva { color:#60a5fa; background:rgb(96 165 250 / .10); border-color:rgb(96 165 250 / .30); }
+  .dk-pre-n { display:flex; justify-content:space-between; gap:12px; }
+  .dk-pre-n small { display:block; font-size:.68rem; letter-spacing:.07em; color:rgb(var(--s-400)); }
+  .dk-pre-n b { display:block; margin-top:4px; font-size:1.45rem; font-weight:800; line-height:1.1; }
+  .dk-pre-n .r { text-align:right; }
+  .dk-bar { height:8px; border-radius:9999px; background:rgb(var(--s-700)); overflow:hidden; }
+  .dk-bar i { display:block; height:100%; border-radius:9999px; background:#3b82f6; }
+  .dk-pre-ok .dk-bar i { background:#34d399; }
+  .dk-pre-m { display:flex; justify-content:space-between; font-size:.8rem; color:rgb(var(--s-400)); margin-top:-4px; }
+  .dk-pre-f { display:flex; align-items:center; gap:10px; border-top:1px solid rgb(var(--line) / .7); padding-top:12px; }
+  .dk-pre-pay { display:inline-flex; align-items:center; gap:.4rem; font-size:.85rem; font-weight:700; color:#34d399; cursor:pointer; background:none; border:0; padding:0; }
+  .dk-pre-pay .dk-i, .dk-pre-del .dk-i { width:16px; height:16px; }
+  .dk-pre-fin { font-size:.82rem; font-weight:600; color:rgb(var(--s-400)); }
+  .dk-pre-meta { flex:1; min-width:0; text-align:right; font-size:.74rem; color:rgb(var(--s-400)); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .dk-pre-del { flex:none; width:32px !important; height:32px !important; padding:0 !important; display:flex; align-items:center; justify-content:center; }
+  .dk-pre-vacio { grid-column:1 / -1; padding:40px !important; text-align:center; color:rgb(var(--s-400)); font-size:.9rem; }
+  #dkPreS { padding:20px 24px 22px !important; }
+  .dk-sim-f { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)) auto; gap:16px; align-items:end; margin-top:14px; }
+  .dk-sim-f label span { display:block; font-size:.78rem; color:rgb(var(--s-400)); margin-bottom:6px; }
+  .dk-sim-f .sf-inp { height:46px; width:100%; margin:0 !important; text-align:left !important; }
+  .dk-sim-r { display:flex; flex-wrap:wrap; align-items:center; gap:8px 22px; margin-top:16px; font-size:.88rem; color:rgb(var(--s-400)); }
+  .dk-sim-r b { color:rgb(var(--txt)); font-weight:800; margin-left:4px; }
+  .dk-pre-link { margin-left:auto; font-size:.85rem; font-weight:700; color:rgb(var(--acc)); cursor:pointer; background:none; border:0; }
+  /* Nuevo préstamo (simulador completo): formulario a la izquierda, resultado a la derecha */
+  body.sf-desk #pantSim .flex-1.overflow-y-auto > div { grid-template-columns:minmax(0,5fr) minmax(0,7fr); }
+  body.sf-desk #pantSim .flex-1.overflow-y-auto > div > * { grid-column:1; }
+  body.sf-desk #pantSim .flex-1.overflow-y-auto > div > [data-s-res] { grid-column:2; grid-row:1 / span 4; position:sticky; top:0; }
+  body.sf-desk #pantSim [data-s-res]:empty { display:none; }
 /*DESK-CSS-END*/
 </style>
 
@@ -3058,6 +3116,7 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
   // Estado de la vista: año > mes > día
   let histRows = [], ganH = [], histVista = null, histAnio = new Date().getFullYear(), histMes = null, histDia = null;
   window.__sfHist = function () { return { rows: histRows, gan: ganH }; };
+  window.sfDetInv = function (fila, ok) { gsRun.withSuccessHandler(ok).withFailureHandler(() => {}).getDetalleInversion(fila); };
   const MES_H = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
   const MES_H_L = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
   const corto = n => { n = Math.round(n); return n >= 1e6 ? (n / 1e6).toFixed(n % 1e5 ? 2 : 1).replace(/\.?0+$/, '') + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : String(n); };
@@ -7492,7 +7551,7 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
           <div class="card p-4"><p class="text-xs text-slate-400">Debo</p><p class="font-bold text-lg" style="color:rgb(var(--neg))">${money(debo)}</p></div></div>` +
         (prestLista.length ? prestLista.map((x, i) => {
           const me = x.tipo === 'Presté', p = pct(x.pagado, x.monto), saldado = rest(x) <= 0;
-          const info = x.sistema ? `<p class="text-[11px] text-slate-400 mt-1">${esc(x.sistema)} · TNA ${String(x.tna).replace('.', ',')}% · ${x.plazo} cuotas${x.cuota ? ' · cuota ' + money(x.cuota) : ''}</p>` : '';
+          const info = x.sistema ? `<p class="text-[11px] text-slate-400 mt-1">${esc(x.sistema)}${x.uva ? ' + UVA' : ''} · TNA ${String(x.tna).replace('.', ',')}% · ${x.plazo} cuotas${x.cuota ? ' · cuota ' + money(x.cuota) : ''}${x.uva ? ' (estimado)' : ''}</p>` : '';
           return `<div class="card p-4"><div class="flex items-center justify-between gap-2">
               <div class="min-w-0"><p class="font-semibold text-slate-100 truncate">${esc(x.persona)}</p>
               <p class="text-xs" style="color:rgb(var(${me ? '--pos' : '--neg'}))">${me ? 'Le presté' : 'Me prestó'}${saldado ? ' · Saldado' : ''}</p></div>
@@ -7524,25 +7583,42 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
     f.setDate(Math.min(d, ult)); return f;
   }
   const ymdDe = f => f.getFullYear() + '-' + String(f.getMonth() + 1).padStart(2, '0') + '-' + String(f.getDate()).padStart(2, '0');
-  function cronograma(C, tna, n, sis) {
-    const i = tna / 12 / 100; let saldo = C; const filas = [];
-    const cuotaFr = i > 0 ? C * i / (1 - Math.pow(1 + i, -n)) : C / n;
+  // uv = { u0: valor UVA hoy, infl: inflación mensual estimada (%) } o null. Con UVA, el crédito se calcula en UVAs
+  // (sistema + TNA fija sobre el saldo en UVAs) y cada cuota se pasa a pesos con el valor UVA estimado de ese mes.
+  function cronograma(C, tna, n, sis, uv) {
+    const U = uv && uv.u0 > 0 ? uv : null, k0 = U ? U.u0 : 1, gr = U ? 1 + (U.infl || 0) / 100 : 1;
+    const Cu = C / k0, i = tna / 12 / 100; let saldo = Cu; const filas = [];
+    const cuotaFr = i > 0 ? Cu * i / (1 - Math.pow(1 + i, -n)) : Cu / n;
     for (let k = 1; k <= n; k++) {
       const int = saldo * i; let cap, cuota;
       if (sis === 'Francés') { cuota = cuotaFr; cap = cuota - int; }
-      else if (sis === 'Alemán') { cap = C / n; cuota = cap + int; }
-      else { cap = k === n ? C : 0; cuota = int + cap; }
+      else if (sis === 'Alemán') { cap = Cu / n; cuota = cap + int; }
+      else { cap = k === n ? Cu : 0; cuota = int + cap; }
       saldo = Math.max(0, saldo - cap);
-      filas.push({ n: k, cuota, interes: int, capital: cap, saldo });
+      const f = U ? k0 * Math.pow(gr, k) : 1;
+      filas.push({ n: k, cuota: cuota * f, interes: int * f, capital: cap * f, saldo: saldo * f, cuotaUva: U ? cuota : 0, uva: U ? f : 0 });
     }
-    const total = filas.reduce((s, f) => s + f.cuota, 0);
-    return { filas, total, interes: total - C };
+    const total = filas.reduce((s, f) => s + f.cuota, 0), intPuro = filas.reduce((s, f) => s + f.interes, 0);
+    return { filas, total, interes: total - C, intPuro, ajuste: U ? total - C - intPuro : 0, uvaFin: U ? k0 * Math.pow(gr, n) : 0 };
   }
   const fcorta = f => String(f.getDate()).padStart(2, '0') + '/' + String(f.getMonth() + 1).padStart(2, '0') + '/' + String(f.getFullYear()).slice(2);
   const hoyStr = () => ymdDe(new Date());
   let SIM = null;
+  // Valor UVA de Mercado + inflación mensual estimada a partir de su variación reciente (15 días)
+  function uvaInfo() {
+    const it = ((mercadoData && mercadoData.items) || []).find(x => x.tipo === 'uva' && Number(x.valor) > 0); if (!it) return null;
+    const v15 = Number(it.var15) || 0;
+    return { valor: Number(it.valor), infl: v15 > 0 ? Math.min(30, Math.round((Math.pow(1 + v15 / 100, 2) - 1) * 1000) / 10) : 2 };
+  }
+  function uvaAuto() {
+    const aplicar = () => { const u = uvaInfo(); if (!u) return false; if (!SIM.uva0) SIM.uva0 = String(u.valor).replace('.', ','); if (!SIM.infl) SIM.infl = String(u.infl).replace('.', ','); return true; };
+    if (aplicar() || mercadoData) return;
+    gsRun.withSuccessHandler(r => { if (!mercadoData) mercadoData = r; if (SIM && SIM.uva && aplicar()) { if (SIM.auto) SIM.res = calcular(true); pintarSim(); } }).withFailureHandler(() => {}).getMercado(false);
+  }
+  window.__sfPrest = () => prestLista; window.sfCrono = cronograma; window.sfUvaInfo = uvaInfo; window.sfParseNum = parseNum;
+  window.sfSimAbrir = function (pre) { abrirSimulador(); Object.assign(SIM, pre || {}); SIM.auto = true; if (SIM.uva) uvaAuto(); SIM.res = calcular(true); pintarSim(); };
   function abrirSimulador() {
-    SIM = { tipo: 'Me prestaron', sistema: 'Francés', persona: '', capital: '', tna: '', plazo: '', unidad: 'meses', inicio: hoyStr(), nota: '', res: null };
+    SIM = { tipo: 'Me prestaron', sistema: 'Francés', persona: '', capital: '', tna: '', plazo: '', unidad: 'meses', inicio: hoyStr(), nota: '', uva: false, uva0: '', infl: '', res: null };
     const p = pantalla('pantSim', 'Nuevo préstamo', false);
     p.style.zIndex = 57;
     pintarSim();
@@ -7568,6 +7644,15 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
         <div><div class="flex items-center justify-between">${lbl('Plazo')}<span class="flex gap-1 p-0.5 rounded-lg" style="background:rgb(var(--s-700))">${['meses', 'años'].map(u => `<button type="button" data-s-un="${u}" class="px-2.5 py-1 rounded-md text-[11px] font-bold" style="${S.unidad === u ? 'background:rgb(var(--acc));color:rgb(var(--onacc))' : 'color:rgb(var(--s-300))'}">${u}</button>`).join('')}</span></div>
           <input class="sf-inp mt-1" data-f="plazo" inputmode="numeric" value="${esc(S.plazo)}" placeholder="0" style="text-align:left">
           <div class="flex flex-wrap gap-1.5 mt-2">${chipsPlazo.map(v => chip('data-c-pl="' + v + '"', v + ' ' + S.unidad)).join('')}</div></div>
+        <div class="rounded-xl p-3" style="background:rgb(var(--s-700) / .45)">
+          <div class="flex items-center justify-between gap-3"><div class="min-w-0"><p class="text-sm font-semibold text-slate-100">Ajustar por UVA</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">La cuota sube con la inflación (CER). Es lo habitual en créditos hipotecarios: sistema francés + tasa fija anual + UVA.</p></div>
+            <button type="button" data-s-uva aria-pressed="${S.uva}" class="shrink-0 rounded-full relative" style="width:2.7rem;height:1.5rem;background:${S.uva ? 'rgb(var(--acc))' : 'rgb(var(--s-600))'}"><span class="absolute rounded-full bg-white" style="top:3px;left:${S.uva ? '1.4rem' : '3px'};width:1.1rem;height:1.1rem;transition:left .15s"></span></button></div>
+          ${S.uva ? `<div class="grid grid-cols-2 gap-3 mt-3">
+            <label class="block">${lbl('Valor UVA hoy ($)')}<input class="sf-inp mt-1" data-f="uva0" inputmode="decimal" value="${esc(S.uva0)}" placeholder="Ej: 1523,40" style="text-align:left"></label>
+            <label class="block">${lbl('Inflación mensual estimada (%)')}<input class="sf-inp mt-1" data-f="infl" inputmode="decimal" value="${esc(S.infl)}" placeholder="Ej: 2,5" style="text-align:left"></label></div>
+            <div class="flex flex-wrap gap-1.5 mt-2">${[1.5, 2, 2.5, 3, 4].map(v => chip('data-c-inf="' + v + '"', String(v).replace('.', ',') + ' % mensual')).join('')}</div>
+            <p class="text-[11px] text-slate-400 mt-2">Es una proyección: la inflación real puede variar mes a mes. El valor UVA hoy se completa con el de Mercado.</p>` : ''}</div>
         <label class="block">${lbl('Fecha de inicio (primera cuota un mes después)')}<input type="date" class="sf-inp mt-1" data-f="inicio" value="${S.inicio}"></label>
         <label class="block">${lbl('Nota (opcional)')}<input class="sf-inp mt-1" data-f="nota" value="${esc(S.nota)}" style="text-align:left"></label>
         <button type="button" data-s-sim class="w-full py-3 rounded-xl font-bold" style="background:rgb(var(--acc));color:rgb(var(--onacc))">Simular crédito</button>
@@ -7582,6 +7667,8 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
       else if (d.sUn) { S.unidad = d.sUn; S.plazo = ''; pintarSim(); }
       else if (d.cCap) { S.capital = fmtMiles(d.cCap); c.querySelector('[data-f=capital]').value = S.capital; }
       else if (d.cTna) { S.tna = d.cTna; c.querySelector('[data-f=tna]').value = d.cTna; }
+      else if ('sUva' in d) { S.uva = !S.uva; if (S.uva) { uvaAuto(); } if (S.res) S.res = calcular(true); pintarSim(); }
+      else if (d.cInf) { S.infl = String(d.cInf).replace('.', ','); c.querySelector('[data-f=infl]').value = S.infl; }
       else if (d.cPl) { S.plazo = d.cPl; c.querySelector('[data-f=plazo]').value = d.cPl; }
       else if ('sSim' in d) { S.res = calcular(); if (S.res) { pintarRes(); const r = c.querySelector('[data-s-res]'); r.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
       else if ('sOk' in d) confirmarCredito(b);
@@ -7592,29 +7679,34 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
     const S = SIM, err = cuerpoDe(g('pantSim')).querySelector('[data-s-err]');
     const C = parseNum(S.capital, true), tna = parseNum(S.tna), pl = Math.round(parseNum(S.plazo)), n = S.unidad === 'años' ? pl * 12 : pl;
     const falla = !(C > 0) ? 'Ingresá el capital' : !(n >= 1 && n <= 600) ? 'Ingresá un plazo válido' : (tna < 0 || tna > 1000) ? 'La tasa no es válida' : '';
-    if (falla) { if (!silencioso && err) { err.textContent = falla; err.classList.remove('hidden'); } return null; }
+    const u0 = parseNum(S.uva0), infl = parseNum(S.infl);
+    const fallaU = S.uva ? (!(u0 > 0) ? 'Ingresá el valor de la UVA de hoy' : (infl < 0 || infl > 30) ? 'La inflación mensual no es válida (0 a 30 %)' : '') : '';
+    if (falla || fallaU) { if (!silencioso && err) { err.textContent = falla || fallaU; err.classList.remove('hidden'); } return null; }
     if (err) err.classList.add('hidden');
-    const cr = cronograma(C, tna, n, S.sistema);
-    return { C, tna, n, cr };
+    const uv = S.uva ? { u0, infl } : null, cr = cronograma(C, tna, n, S.sistema, uv);
+    return { C, tna, n, cr, uva: uv };
   }
   function pintarRes() {
     const S = SIM, R = S.res, box = cuerpoDe(g('pantSim')).querySelector('[data-s-res]'), f0 = R.cr.filas[0], fN = R.cr.filas[R.n - 1];
-    const sub = S.sistema === 'Francés' ? `${R.n} cuotas fijas de ${money(f0.cuota)}` : S.sistema === 'Alemán' ? `Baja hasta ${money(fN.cuota)} en la última cuota` : `Solo intereses; la última cuota paga el capital: ${money(fN.cuota)}`;
+    const sub = R.uva ? `${R.n} cuotas de ${f0.cuotaUva.toLocaleString('es-AR', { maximumFractionDigits: 2 })} UVA${S.sistema === 'Francés' ? ' fijas' : ''}, en pesos suben con la inflación` : S.sistema === 'Francés' ? `${R.n} cuotas fijas de ${money(f0.cuota)}` : S.sistema === 'Alemán' ? `Baja hasta ${money(fN.cuota)} en la última cuota` : `Solo intereses; la última cuota paga el capital: ${money(fN.cuota)}`;
     const card = (t, v, s) => `<div class="card p-3" style="padding-inline:.9rem"><p class="text-[11px] text-slate-400">${t}</p><p class="font-extrabold text-white mt-1">${v}</p><p class="text-[10px] text-slate-500 mt-0.5">${s}</p></div>`;
-    const cft = R.C > 0 ? (R.cr.interes / R.C * 100).toFixed(1).replace('.', ',') : '0';
+    const cft = R.C > 0 ? ((R.uva ? R.cr.intPuro : R.cr.interes) / R.C * 100).toFixed(1).replace('.', ',') : '0';
     box.innerHTML = `
       <div class="card p-5 text-center"><p class="text-[11px] tracking-wide text-slate-400">PRIMERA CUOTA MENSUAL ESTIMADA</p>
         <p class="text-3xl font-extrabold mt-1" style="color:rgb(var(--acc))">${money(f0.cuota)}</p><p class="text-xs text-slate-400 mt-1">${sub}</p></div>
       <div class="grid grid-cols-2 gap-3 mt-3">
         ${card('Capital', money(R.C), 'Monto del préstamo')}
-        ${card('Intereses totales', money(R.cr.interes), cft + '% sobre el capital')}
-        ${card('Total a devolver', money(R.cr.total), 'Capital + intereses')}
+        ${card('Intereses totales', money(R.uva ? R.cr.intPuro : R.cr.interes), cft + '% sobre el capital')}
+        ${R.uva ? card('Ajuste por UVA', money(R.cr.ajuste), 'Inflación estimada ' + String(R.uva.infl).replace('.', ',') + ' % mensual') : ''}
+        ${card('Total a devolver', money(R.cr.total), R.uva ? 'Capital + intereses + UVA' : 'Capital + intereses')}
         ${card('Plazo', R.n + ' cuotas', 'TNA ' + String(R.tna).replace('.', ',') + '%')}
+        ${R.uva ? card('UVA al final', '$ ' + R.cr.uvaFin.toLocaleString('es-AR', { maximumFractionDigits: 2 }), 'Hoy $ ' + R.uva.u0.toLocaleString('es-AR', { maximumFractionDigits: 2 })) : ''}
       </div>
       <div class="card p-4 mt-3"><p class="font-semibold text-slate-100 mb-2">Cronograma de pagos</p>
         <div class="overflow-auto rounded-xl" style="max-height:300px"><table class="w-full text-[11px]" style="min-width:420px">
           <thead><tr class="text-slate-400 text-right" style="position:sticky;top:0;background:rgb(var(--s-800))"><th class="py-1.5 text-left">N°</th><th>Vence</th><th>Cuota</th><th>Interés</th><th>Capital</th><th>Saldo</th></tr></thead>
-          <tbody>${R.cr.filas.map(f => `<tr class="text-right text-slate-200 border-t" style="border-color:rgb(var(--line))"><td class="py-1.5 text-left">${f.n}</td><td>${fcorta(sumarMeses(S.inicio, f.n))}</td><td class="font-semibold">${money(f.cuota)}</td><td>${money(f.interes)}</td><td>${money(f.capital)}</td><td>${money(f.saldo)}</td></tr>`).join('')}</tbody></table></div></div>
+          <tbody>${R.cr.filas.map(f => `<tr class="text-right text-slate-200 border-t" style="border-color:rgb(var(--line))"><td class="py-1.5 text-left">${f.n}</td><td>${fcorta(sumarMeses(S.inicio, f.n))}</td><td class="font-semibold">${money(f.cuota)}</td><td>${money(f.interes)}</td><td>${money(f.capital)}</td><td>${money(f.saldo)}</td></tr>`).join('')}</tbody></table></div>
+        ${R.uva ? '<p class="text-[11px] text-slate-400 mt-2">Proyección con inflación constante de ' + String(R.uva.infl).replace('.', ',') + ' % mensual. La cuota real depende del valor UVA que publique el BCRA cada mes.</p>' : ''}</div>
       <button type="button" data-s-ok class="w-full mt-3 py-3.5 rounded-xl font-bold" style="background:rgb(var(--pos));color:#fff">Confirmar crédito</button>`;
   }
   function confirmarCredito(btn) {
@@ -7627,7 +7719,8 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
     gsRun.withSuccessHandler(() => morphOk(() => { g('pantSim').style.display = 'none'; prestLista = []; cargarPrestamos(); }))
       .withFailureHandler(er => { desmorph(); toast((er && er.message) || 'No se pudo guardar', false); })
       .guardarPrestamo({ persona: S.persona.trim(), tipo: S.tipo, monto: Math.round(R.cr.total * 100) / 100, capital: R.C, tna: R.tna, plazo: R.n,
-        sistema: S.sistema, cuota: Math.round(f0.cuota * 100) / 100, inicio: S.inicio, vence: ymdDe(sumarMeses(S.inicio, R.n)), nota: S.nota });
+        sistema: S.sistema, cuota: Math.round(f0.cuota * 100) / 100, inicio: S.inicio, vence: ymdDe(sumarMeses(S.inicio, R.n)), nota: S.nota,
+        uva: R.uva ? 1 : 0, uva0: R.uva ? R.uva.u0 : '', infl: R.uva ? R.uva.infl : '' });
   }
 
   // ---------- Presencia y uso (latidos) ----------
@@ -8175,7 +8268,7 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
     cog: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/>',
     out: '<path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/>', search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>', plus: '<path d="M12 5v14M5 12h14"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>', moon: '<path d="M21 13A9 9 0 1111 3a7 7 0 0010 10z"/>',
-    dl: '<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>', hist: '<path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 106 5.3L3 8"/><path d="M12 7v5l4 2"/>'
+    dl: '<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>', up: '<path d="M12 20V5M6 11l6-6 6 6"/>', wallet: '<path d="M3 7a2 2 0 012-2h13v4"/><path d="M3 7v11a2 2 0 002 2h15a1 1 0 001-1V10a1 1 0 00-1-1H5a2 2 0 01-2-2z"/><circle cx="16.5" cy="14.5" r="1"/>', calc: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>', trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/>', hist: '<path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 106 5.3L3 8"/><path d="M12 7v5l4 2"/>'
   };
   const svg = n => '<svg class="dk-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICO[n] + '</svg>';
 
@@ -8797,7 +8890,7 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
     const m = $('modalHist'); if (!m || m.classList.contains('hidden') || !window.__sfHist) return;
     if (!m.dataset.dkObs) { m.dataset.dkObs = '1'; OBS.observe(m, { childList: true, subtree: true }); }
     const b = $('histBody'); if (!b || !b.querySelector('[data-hv]')) return;
-    const H = window.__sfHist(), esc = window.sfEsc || (z => String(z)), hoy = new Date(), vig = r => window.sfVigenteEn ? window.sfVigenteEn(r, hoy) : !r.finalizada;
+    const H = window.__sfHist(), esc = window.sfEsc || (z => String(z)), hoy = new Date(), vig = r => !r.finalizada && (window.sfVigenteEn ? window.sfVigenteEn(r, hoy) : true);
     const nombre = r => (window.sfPartirInst ? window.sfPartirInst(r.instrumento).nombre : r.instrumento) || r.instrumento || '';
     const usados = new Set();
     const filas = H.rows.map(r => {
@@ -8809,25 +8902,82 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
     const tGan = H.gan.reduce((a, x) => a + x.monto, 0), cap = H.gan.reduce((a, x) => a + (x.invertido || 0), 0);
     const usd = window.sfUsdTxt ? window.sfUsdTxt(tInv) : '';
     const k = (ico, col, tit, v, sub, cls) => '<div class="card dk-kpi dk-kpi2"><div class="dk-kpi-h" style="--ic:' + col + '">' + svg(ico) + '<span>' + tit + '</span></div><b class="dk-kpi-v">' + v + '</b><div class="dk-kpi-f"><small class="' + cls + '">' + sub + '</small></div></div>';
-    b.innerHTML = '<div id="dkHistK">' + k('inv', '#60a5fa', 'Inversiones total', pesos(tInv), usd ? '≈ ' + usd + ' · dólar oficial' : 'En curso', '') +
+    b.innerHTML = '<div id="dkHistK">' + k('inv', '#60a5fa', 'Total inversiones', pesos(tInv), usd ? '≈ ' + usd + ' · dólar oficial' : 'En curso', '') +
       k('card', '#34d399', 'Ganancias', pesos(tGan), cap > 0 ? '+' + (tGan / cap * 100).toFixed(2).replace('.', ',') + ' % sobre capital' : (H.gan.length + (H.gan.length === 1 ? ' cierre' : ' cierres')), 'text-emerald-400') + '</div>' +
       '<section class="card" id="dkHistT"></section>';
     const T = $('dkHistT'); window.__dkHistF = window.__dkHistF || 'todas';
+    const GV = window.__dkHistGV = window.__dkHistGV || {};
     const pintarT = () => {
       const fl = window.__dkHistF, lista = filas.filter(f => fl === 'todas' || (fl === 'curso' ? f.abierta : !f.abierta));
       T.innerHTML = '<div class="dk-ult-h"><p class="text-xs uppercase tracking-wider text-slate-400">Historial de inversiones</p><div class="dk-pill3" id="dkHistSeg">' +
         [['todas', 'Todas'], ['curso', 'En curso'], ['cerradas', 'Cerradas']].map(x => '<button type="button" data-f="' + x[0] + '" class="' + (x[0] === fl ? 'on' : '') + '">' + x[1] + '</button>').join('') + '</div></div>' +
         (lista.length ? '<div class="dk-ult-t"><div class="dk-ult-r dk-inv-r dk-ult-th"><span>Nombre</span><span>Entidad</span><span>Inicio</span><span>Fin</span><span class="r">Capital</span><span class="r">Ganado</span><span>Estado</span></div>' + lista.map(f => {
-          const r = f.r;
-          return '<div class="dk-ult-r dk-inv-r card-inv" data-fila="' + r.fila + '" style="cursor:pointer"><b>' + esc(nombre(r)) + '</b><span class="dk-c">' + esc(r.banco || '—') + '</span><span class="dk-c">' + esc(r.fecha || '') + '</span><span class="dk-c">' + esc(r.fechaFin || '—') + '</span><span class="dk-m text-white">' + pesos(Math.abs(Number(r.monto) || 0)) + '</span><span class="dk-m ' + (f.g ? 'text-pos' : '') + '">' + (f.g ? '+' + pesos(f.g) : '—') + '</span><span><i class="dk-est ' + (f.abierta ? 'on' : '') + '">' + (f.abierta ? 'En curso' : 'Cerrada') + '</i></span></div>';
+          const r = f.r, gan = f.abierta || f.g === null ? (GV[r.fila] === undefined ? null : GV[r.fila]) : f.g;
+          return '<div class="dk-ult-r dk-inv-r card-inv' + (f.abierta ? '' : ' dk-cerr') + '" data-fila="' + r.fila + '" style="cursor:pointer"><b>' + esc(nombre(r)) + '</b><span class="dk-c">' + esc(r.banco || '—') + '</span><span class="dk-c">' + esc(r.fecha || '') + '</span><span class="dk-c">' + esc(r.fechaFin || '—') + '</span><span class="dk-m text-white">' + pesos(Math.abs(Number(r.monto) || 0)) + '</span><span class="dk-m ' + (gan === null ? '' : gan < 0 ? 'text-rose-400' : 'text-pos') + '">' + (gan === null ? '—' : (gan > 0 ? '+' : '') + pesos(gan)) + '</span><span><i class="dk-est ' + (f.abierta ? 'on' : 'off') + '">' + (f.abierta ? 'En curso' : 'Cerrada') + '</i></span></div>';
         }).join('') + '</div>' : '<p class="py-6 text-center text-sm text-slate-400">No hay inversiones en esta vista.</p>');
       $('dkHistSeg').addEventListener('click', e => { const x = e.target.closest('[data-f]'); if (x) { window.__dkHistF = x.dataset.f; pintarT(); } });
     };
     pintarT();
+    if (window.sfDetInv) filas.forEach(f => { if (f.abierta || f.g === null) window.sfDetInv(f.r.fila, d => { if (d && typeof d.ganancia === 'number') { GV[f.r.fila] = d.ganancia; if ($('dkHistT') === T) pintarT(); } }); });
+  }
+
+  // Préstamos: totales, lista en tarjetas con filtro y simulador rápido
+  function prestDesk() {
+    const p = $('pantPrest'); if (!p || !visible(p) || !window.__sfPrest) return;
+    if (!p.dataset.dkObs) { p.dataset.dkObs = '1'; OBS.observe(p, { childList: true, subtree: true }); }
+    const c = p.querySelector('[data-p="cuerpo"]'); if (!c || $('dkPreW') || !c.querySelector('.grid.grid-cols-2')) return;
+    const L = window.__sfPrest() || [], esc = window.sfEsc || (z => String(z)), rest = x => Math.max(0, x.monto - x.pagado);
+    const deben = L.filter(x => x.tipo === 'Presté'), debo = L.filter(x => x.tipo !== 'Presté'), act = a => a.filter(x => rest(x) > 0).length;
+    const sdo = a => a.reduce((s, x) => s + rest(x), 0), tD = sdo(deben), tO = sdo(debo), bal = tD - tO;
+    const nTxt = n => n + (n === 1 ? ' préstamo activo' : ' préstamos activos');
+    const k = (ico, col, tit, v, sub, cls) => '<div class="card dk-kpi dk-kpi2"><div class="dk-kpi-h" style="--ic:' + col + '">' + svg(ico) + '<span>' + tit + '</span></div><b class="dk-kpi-v">' + v + '</b><div class="dk-kpi-f"><small class="' + cls + '">' + sub + '</small></div></div>';
+    window.__dkPreT = window.__dkPreT || 'deben';
+    c.innerHTML = '<div id="dkPreW"><div class="dk-pre-top"><button type="button" id="dkPreNew" class="dk-btn-acc">' + svg('plus') + '<span>Nuevo préstamo</span></button></div>' +
+      '<div id="dkPreK">' + k('dl', '#34d399', 'Me deben', pesos(tD), nTxt(act(deben)), 'text-emerald-400') + k('up', '#fb7185', 'Debo', pesos(tO), nTxt(act(debo)), '') +
+      k('wallet', '#60a5fa', 'Balance', (bal > 0 ? '+ ' : bal < 0 ? '− ' : '') + pesos(Math.abs(bal)), bal > 0 ? 'A tu favor' : bal < 0 ? 'En contra' : 'Parejo', bal > 0 ? 'text-emerald-400' : bal < 0 ? 'text-rose-400' : '') + '</div>' +
+      '<div class="dk-pre-bar"><div id="dkPreSeg" class="dk-tabs"></div></div><div id="dkPreG" class="dk-pre-grid"></div>' +
+      '<section class="card" id="dkPreS"><p class="text-xs uppercase tracking-wider text-slate-400">Simulador de préstamo</p>' +
+      '<div class="dk-sim-f"><label><span>Monto ($)</span><input id="dkSMonto" class="sf-inp" inputmode="decimal" autocomplete="off" placeholder="300.000"></label>' +
+      '<label><span>Cuotas (meses)</span><input id="dkSCuotas" class="sf-inp" inputmode="numeric" autocomplete="off" placeholder="12"></label>' +
+      '<label><span>TNA (%)</span><input id="dkSTna" class="sf-inp" inputmode="decimal" autocomplete="off" placeholder="Ej: 8,5"></label>' +
+      '<label><span>UVA · inflación mensual (%)</span><input id="dkSInf" class="sf-inp" inputmode="decimal" autocomplete="off" placeholder="Opcional"></label>' +
+      '<button type="button" id="dkSCalc" class="dk-btn-acc">' + svg('calc') + '<span>Calcular</span></button></div>' +
+      '<div id="dkSRes" class="dk-sim-r"><span>Sistema francés. Si completás la inflación mensual, se suma el ajuste por UVA.</span></div></section></div>';
+    const G = $('dkPreG'), S = $('dkPreSeg');
+    const pinta = () => {
+      const t = window.__dkPreT, base = t === 'deben' ? deben : debo;
+      S.innerHTML = [['deben', 'Me deben'], ['debo', 'Debo']].map(x => '<button type="button" data-t="' + x[0] + '" class="' + (x[0] === t ? 'on' : '') + '">' + x[1] + '</button>').join('');
+      const lista = base.map(x => ({ x, i: L.indexOf(x) })).sort((a, z) => (rest(z.x) > 0 ? 1 : 0) - (rest(a.x) > 0 ? 1 : 0));
+      G.innerHTML = lista.length ? lista.map(o => {
+        const x = o.x, saldado = rest(x) <= 0, pc = x.monto > 0 ? Math.min(100, Math.max(0, x.pagado / x.monto * 100)) : 0;
+        const sub = x.sistema ? esc(x.sistema) + (x.uva ? ' + UVA' : '') + ' · TNA ' + String(x.tna).replace('.', ',') + '% · ' + x.plazo + ' cuotas' : esc(x.nota || (x.tipo === 'Presté' ? 'Le prestaste' : 'Te prestaron'));
+        const meta = (x.vence ? 'Vence ' + x.vence.split('-').reverse().join('/') : '') + (x.vence && x.sistema && x.nota ? ' · ' : '') + (x.sistema && x.nota ? esc(x.nota) : '');
+        return '<div class="card dk-pre-c' + (saldado ? ' dk-pre-ok' : '') + '"><div class="dk-pre-h"><i class="dk-av">' + esc((x.persona || '?').trim().charAt(0).toUpperCase()) + '</i><div class="dk-pre-n0"><b>' + esc(x.persona) + '</b><small>' + sub + '</small></div>' +
+          (x.uva ? '<em class="dk-bdg uva">UVA</em>' : '') + '<em class="dk-bdg ' + (saldado ? 'ok' : 'on') + '">' + (saldado ? 'Saldado' : 'Activo') + '</em></div>' +
+          '<div class="dk-pre-n"><div><small>TOTAL' + (x.uva ? ' (EST.)' : '') + '</small><b>' + pesos(x.monto) + '</b></div><div class="r"><small>PAGADO</small><b class="text-pos">' + pesos(x.pagado) + '</b></div></div>' +
+          '<div class="dk-bar"><i style="width:' + pc.toFixed(1) + '%"></i></div><div class="dk-pre-m"><span>' + pc.toFixed(0) + ' %</span><span>' + (x.cuota ? (x.uva ? 'Cuota inicial ' : 'Cuota ') + pesos(x.cuota) : (rest(x) > 0 ? 'Resta ' + pesos(rest(x)) : '')) + '</span></div>' +
+          '<div class="dk-pre-f">' + (saldado ? '<span class="dk-pre-fin">Préstamo saldado</span>' : '<button type="button" class="dk-pre-pay" data-a="pago" data-i="' + o.i + '">' + svg('plus') + 'Registrar pago</button>') +
+          '<span class="dk-pre-meta">' + meta + '</span><button type="button" class="btn-trash dk-pre-del" data-a="del" data-i="' + o.i + '" aria-label="Eliminar">' + svg('trash') + '</button></div></div>';
+      }).join('') : '<div class="card dk-pre-vacio">' + (L.length ? 'No hay préstamos en esta vista.' : 'No hay préstamos cargados. Tocá “Nuevo préstamo” para simular y cargar uno.') + '</div>';
+    };
+    pinta();
+    S.onclick = e => { const b = e.target.closest('[data-t]'); if (b) { window.__dkPreT = b.dataset.t; pinta(); } };
+    $('dkPreNew').onclick = () => { const m = p.querySelector('[data-p="mas"]'); if (m) m.click(); };
+    const num = id => window.sfParseNum($(id).value, true), R = $('dkSRes'), fm = n => '$ ' + Math.round(n).toLocaleString('es-AR');
+    const calc = () => {
+      const C = num('dkSMonto'), n = Math.round(num('dkSCuotas')), tna = num('dkSTna'), inf = num('dkSInf');
+      if (!(C > 0) || !(n >= 1 && n <= 600) || tna < 0) { R.innerHTML = '<span class="text-rose-400">Completá monto, cuotas y TNA para calcular.</span>'; return; }
+      const u = window.sfUvaInfo && window.sfUvaInfo(), uv = inf > 0 ? { u0: u ? u.valor : 1000, infl: inf } : null, cr = window.sfCrono(C, tna, n, 'Francés', uv), f0 = cr.filas[0];
+      R.innerHTML = '<span>Primera cuota <b>' + fm(f0.cuota) + '</b></span><span>Total a pagar <b>' + fm(cr.total) + '</b></span><span>Intereses <b>' + fm(uv ? cr.intPuro : cr.interes) + '</b></span>' + (uv ? '<span>Ajuste UVA <b>' + fm(cr.ajuste) + '</b></span>' : '') +
+        '<button type="button" id="dkSCarga" class="dk-pre-link">Cargar este préstamo →</button>';
+      $('dkSCarga').onclick = () => window.sfSimAbrir({ capital: Math.round(C).toLocaleString('es-AR'), tna: String(tna).replace('.', ','), plazo: String(n), unidad: 'meses', uva: !!uv, infl: uv ? String(inf).replace('.', ',') : '', uva0: '' });
+    };
+    $('dkSCalc').onclick = calc;
+    ['dkSMonto', 'dkSCuotas', 'dkSTna', 'dkSInf'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') calc(); }));
   }
   function paneles() {
     if (!document.body.classList.contains('sf-desk') || document.body.classList.contains('sf-fuera')) return;
-    try { kpisStats(); paneStats(); invStats(); tarjetasDesk(); kpisInv(); kpisMov(); barraMov(); filasMov(); mercadoDesk(); resDesk(); compDesk(); histDesk(); espejosInicio(); } catch (e) { /* no frena la app */ }
+    try { kpisStats(); paneStats(); invStats(); tarjetasDesk(); kpisInv(); kpisMov(); barraMov(); filasMov(); mercadoDesk(); resDesk(); compDesk(); histDesk(); prestDesk(); espejosInicio(); } catch (e) { /* no frena la app */ }
   }
 
   function pintarUltimos() {
