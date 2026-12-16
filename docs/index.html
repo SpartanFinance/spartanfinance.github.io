@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v101';
+  window.SF_VERSION = 'v102';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -1187,6 +1187,37 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
   .dk-rb { font-style:normal; font-size:.74rem; font-weight:700; padding:.25rem .7rem; border-radius:9999px; background:rgb(var(--s-900)); border:1px solid rgb(var(--line)); white-space:nowrap; }
   .dk-rb.ok { color:#34d399; } .dk-rb.warn { color:#fbbf24; } .dk-rb.nd { color:rgb(var(--s-400)); }
   .dk-reg-bars { width:330px; }
+  /* Regla: distribución con el mismo alto que la tabla de meses */
+  .dk-reg-2 { align-items:stretch; }
+  .dk-reg-d { display:flex; flex-direction:column; }
+  .dk-reg-d .dk-reg-dbody { flex:1; }
+  /* ---- Gastos fijos ---- */
+  #dkFijW { display:flex; flex-direction:column; gap:18px; }
+  .dk-fij-nav { display:inline-flex; align-items:center; gap:8px; align-self:flex-start; }
+  .dk-fij-nav button { height:36px; min-width:36px; border-radius:9999px; border:1px solid rgb(var(--line)); background:rgb(var(--s-900)); color:rgb(var(--txt)); font-weight:700; cursor:pointer; }
+  .dk-fij-nav button:hover { background:rgb(var(--s-700)); }
+  .dk-fij-nav #dkFijM { padding:0 1.1rem; font-size:.88rem; }
+  #dkFijK { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+  #dkFijK .dk-kpi2 { padding:20px 24px !important; }
+  #dkFijK .dk-kpi2 .dk-kpi-v { margin-top:14px; }
+  #dkFijK .dk-kpi-f { justify-content:flex-start; }
+  .dk-fij-2 { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:16px; align-items:stretch; }
+  .dk-fij-c { padding:20px 24px 22px !important; display:flex; flex-direction:column; }
+  .dk-fij-cb { flex:1; display:flex; align-items:center; justify-content:center; gap:32px; padding-top:10px; }
+  .dk-fij-don { width:170px; flex:none; }
+  .dk-fij-evo { width:100%; height:auto; margin-top:10px; }
+  #dkFijT { padding:1.25rem 1.5rem 1rem; }
+  .dk-fij-add { height:34px; padding:0 .9rem; border-radius:.7rem; border:1px solid rgb(var(--line)); background:rgb(var(--s-900)); color:rgb(var(--txt)); font-size:.82rem; font-weight:700; cursor:pointer; }
+  .dk-fij-r { display:grid; grid-template-columns:minmax(0,2.2fr) minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr); gap:14px; align-items:center; padding:.75rem .5rem; border-top:1px solid rgb(var(--line) / .7); font-size:.9rem; border-radius:.6rem; }
+  .dk-fij-r[data-i] { cursor:pointer; }
+  .dk-fij-r[data-i]:hover { background:rgb(var(--s-700) / .25); }
+  .dk-fij-r.dk-ult-th { border-top:0; font-size:.7rem; letter-spacing:.07em; text-transform:uppercase; color:rgb(var(--s-400)); padding-bottom:.5rem; }
+  .dk-fij-r .r { text-align:right; }
+  .dk-fij-n { display:flex; align-items:center; gap:12px; min-width:0; }
+  .dk-fij-n i { flex:none; width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-style:normal; background:rgb(var(--s-700) / .6); }
+  .dk-fij-n b { display:block; color:rgb(var(--txt)); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .dk-fij-n small { display:block; font-size:.7rem; color:rgb(var(--s-400)); } .dk-fij-n small u { text-decoration:none; color:#fb7185; }
+  .dk-fij-r .dk-c { color:rgb(var(--s-300)); }
 /*DESK-CSS-END*/
 </style>
 
@@ -7282,6 +7313,10 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
     cargarFijos();
   }
   window.abrirFijos = abrirFijos;
+  window.__sfFijos = () => fijosData;
+  window.sfFijosMes = n => { if (!fijosData) return; const [y, m] = (fijosYM || fijosData.ym).split('-').map(Number), d = new Date(y, m - 1 + n, 1); fijosYM = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); cargarFijos(); };
+  window.sfFijosElegir = () => { if (fijosData) elegirMesFijos(ym => { fijosYM = ym; cargarFijos(); }); };
+  window.sfFijosEditar = i => { const it = fijosData && fijosData.items[i]; if (it) editarFijo(it); };
 
   // ---------- Mercado: carrusel del inicio + pantalla de cotizaciones ----------
   let mercadoData = null, mercUid = 0;
@@ -9148,9 +9183,57 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
     };
     build();
   }
+
+  // Gastos fijos: totales, detalle por categoría, evolución y tabla
+  function fijosDesk() {
+    const p = $('pantFijos'); if (!p || !visible(p) || !window.__sfFijos) return;
+    if (!p.dataset.dkObs) { p.dataset.dkObs = '1'; OBS.observe(p, { childList: true, subtree: true }); }
+    const c = p.querySelector('[data-p="cuerpo"]'), d = window.__sfFijos(); if (!c || !d || $('dkFijW') || !c.querySelector('[data-fm]')) return;
+    const esc = window.sfEsc || (z => String(z)), COL = ['#3b82f6', '#a78bfa', '#34d399', '#fbbf24', '#fb7185', '#2dd4bf'];
+    const MES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'], M3 = MES.map(x => x.slice(0, 3));
+    const ymTxt = ym => MES[+ym.slice(5, 7) - 1] + ' ' + ym.slice(0, 4), items = d.items || [], hoy = new Date(), dHoy = hoy.getDate(), sel = (c.querySelector('[data-fe]') ? d.ym : d.ym);
+    // Estado: los fijos se cargan solos el día elegido; un mes pasado está pagado, uno futuro pendiente
+    const estado = x => d.ym < d.hoyYM ? 'Pagado' : d.ym > d.hoyYM ? 'Pendiente' : (x.dia <= dHoy ? 'Pagado' : 'Pendiente');
+    const total = items.reduce((s, x) => s + x.monto, 0), pag = items.filter(x => estado(x) === 'Pagado'), pen = items.filter(x => estado(x) !== 'Pagado');
+    const sp = a => a.reduce((s, x) => s + x.monto, 0), usd = window.sfUsdTxt ? window.sfUsdTxt(total) : '';
+    const k = (ico, col, tit, v, sub, cls) => '<div class="card dk-kpi dk-kpi2"><div class="dk-kpi-h" style="--ic:' + col + '">' + svg(ico) + '<span>' + tit + '</span></div><b class="dk-kpi-v">' + v + '</b><div class="dk-kpi-f"><small class="' + cls + '">' + sub + '</small></div></div>';
+    const nav = '<div class="dk-fij-nav"><button type="button" id="dkFijP">‹</button><button type="button" id="dkFijM">' + ymTxt(d.ym) + '</button><button type="button" id="dkFijN">›</button></div>';
+    const add = '<button type="button" id="dkFijAdd" class="dk-fij-add">Agregar +</button>';
+    if (!items.length) { c.innerHTML = '<div id="dkFijW">' + nav + '<div class="card dk-pre-vacio">No hay gastos fijos en ' + ymTxt(d.ym) + '.<br><small>Se cargan desde Nuevo movimiento → Gasto → Gastos fijos.</small><br><br>' + add + '</div></div>'; wire(); return; }
+    const cats = {}; items.forEach(x => { const n = x.categoria || 'Sin categoría'; cats[n] = (cats[n] || 0) + x.monto; });
+    let lst = Object.keys(cats).map(n => ({ n, v: cats[n] })).sort((a, z) => z.v - a.v); if (lst.length > 5) { const r = lst.slice(4).reduce((s, x) => s + x.v, 0); lst = lst.slice(0, 4).concat([{ n: 'Otros', v: r }]); }
+    const R = 62, L = 2 * Math.PI * R; let off = 0;
+    const don = '<svg viewBox="0 0 160 160" class="dk-fij-don">' + lst.map((x, i) => { const l = x.v / total * L, s = '<circle cx="80" cy="80" r="' + R + '" fill="none" stroke="' + COL[i % 6] + '" stroke-width="24" stroke-dasharray="' + Math.max(0, l - (lst.length > 1 ? 2 : 0)).toFixed(2) + ' ' + L.toFixed(2) + '" stroke-dashoffset="' + (-off).toFixed(2) + '" transform="rotate(-90 80 80)"/>'; off += l; return s; }).join('') +
+      '<text x="80" y="76" text-anchor="middle" font-size="9" letter-spacing="1" fill="rgb(var(--s-400))">FIJOS</text><text x="80" y="96" text-anchor="middle" font-size="15" font-weight="800" fill="rgb(var(--txt))">' + pesosCorto(total) + '</text></svg>';
+    const leg = '<div class="dk-reg-leg">' + lst.map((x, i) => '<div><i style="background:' + COL[i % 6] + '"></i><span>' + esc(x.n) + '</span><b>' + Math.round(x.v / total * 100) + '%</b></div>').join('') + '</div>';
+    // Evolución
+    const S = d.serie || [], mx = Math.max(1, ...S.map(s => s.total)), W = 640, H = 250, x0 = 56, x1 = 620, yB = 205, yT = 20, top = Math.ceil(mx / 1e5) * 1e5 || 1;
+    const px = i => x0 + i * (x1 - x0) / Math.max(1, S.length - 1), py = v => yB - v / top * (yB - yT), ax = v => v >= 1e6 ? (v / 1e6).toFixed(1).replace('.', ',') + ' M' : Math.round(v / 1e3) + ' k';
+    const pts = S.map((s, i) => px(i).toFixed(1) + ',' + py(s.total).toFixed(1)), iSel = S.findIndex(s => s.ym === d.ym);
+    const evo = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="dk-fij-evo"><defs><linearGradient id="dkFg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fb7185" stop-opacity=".45"/><stop offset="1" stop-color="#fb7185" stop-opacity="0"/></linearGradient></defs>' +
+      [0, 1, 2, 3, 4].map(g => { const v = top * g / 4, y = py(v); return '<line x1="' + x0 + '" x2="' + x1 + '" y1="' + y + '" y2="' + y + '" stroke="rgb(var(--line))" stroke-opacity=".6"/><text x="' + (x0 - 10) + '" y="' + (y + 4) + '" text-anchor="end" font-size="11" fill="rgb(var(--s-400))">' + ax(v) + '</text>'; }).join('') +
+      (S.length > 1 ? '<path d="M ' + px(0) + ',' + yB + ' L ' + pts.join(' L ') + ' L ' + px(S.length - 1) + ',' + yB + ' Z" fill="url(#dkFg)"/><polyline points="' + pts.join(' ') + '" fill="none" stroke="#fb7185" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>' : '') +
+      S.map((s, i) => '<text x="' + px(i).toFixed(1) + '" y="' + (yB + 24) + '" text-anchor="middle" font-size="11" fill="rgb(var(--s-400))">' + M3[+s.ym.slice(5, 7) - 1] + '</text>').join('') +
+      (iSel >= 0 ? '<circle cx="' + px(iSel).toFixed(1) + '" cy="' + py(S[iSel].total).toFixed(1) + '" r="5" fill="rgb(var(--s-900))" stroke="#fb7185" stroke-width="2.4"/>' : '') + '</svg>';
+    const filas = items.map((x, i) => { const e = estado(x), ult = x.aumentos && x.aumentos.length ? x.aumentos[x.aumentos.length - 1] : null;
+      return '<div class="dk-fij-r" data-i="' + i + '"><span class="dk-fij-n"><i>' + (window.sfEmojiMeta ? window.sfEmojiMeta(x.descripcion + ' ' + (x.categoria || '')) : '📌') + '</i><span><b>' + esc(x.descripcion) + '</b><small>' + (x.repetir ? '🔁 Todos los meses' : 'Manual') + (ult ? ' · <u>▲ desde ' + M3[+ult.d.slice(5, 7) - 1].toLowerCase() + ' ' + ult.d.slice(0, 4) + '</u>' : '') + '</small></span></span>' +
+        '<span class="dk-c">' + esc(x.categoria || '') + '</span><span class="dk-c">Día ' + x.dia + '</span><span class="dk-m r text-white">' + pesos(x.monto) + '</span><span class="r"><em class="dk-rb ' + (e === 'Pagado' ? 'ok' : 'warn') + '">' + e + '</em></span></div>'; }).join('');
+    c.innerHTML = '<div id="dkFijW">' + nav + '<div id="dkFijK">' + k('up', '#fb7185', 'Total de gastos fijos', pesos(total), usd ? '≈ ' + usd + ' · dólar oficial' : items.length + ' gastos', '') +
+      k('dl', '#34d399', 'Pagado', pesos(sp(pag)), total > 0 ? Math.round(sp(pag) / total * 100) + ' % del total' : '', 'text-emerald-400') + k('bank', '#fbbf24', 'Pendiente', pesos(sp(pen)), pen.length + (pen.length === 1 ? ' vencimiento' : ' vencimientos'), '') + '</div>' +
+      '<div class="dk-fij-2"><section class="card dk-fij-c"><p class="text-xs uppercase tracking-wider text-slate-400">Detalle por categoría</p><div class="dk-fij-cb">' + don + leg + '</div></section>' +
+      '<section class="card dk-fij-c"><p class="text-xs uppercase tracking-wider text-slate-400">Evolución de gastos fijos</p>' + evo + '</section></div>' +
+      '<section class="card" id="dkFijT"><div class="dk-ult-h"><p class="text-xs uppercase tracking-wider text-slate-400">Mis gastos fijos</p>' + add + '</div><div class="dk-fij-r dk-ult-th"><span>Nombre</span><span>Categoría</span><span>Vence</span><span class="r">Monto</span><span class="r">Estado</span></div>' + filas + '</section></div>';
+    wire();
+    function wire() {
+      const q = id => $(id);
+      if (q('dkFijP')) q('dkFijP').onclick = () => window.sfFijosMes(-1); if (q('dkFijN')) q('dkFijN').onclick = () => window.sfFijosMes(1); if (q('dkFijM')) q('dkFijM').onclick = () => window.sfFijosElegir();
+      if (q('dkFijAdd')) q('dkFijAdd').onclick = () => { const b = $('dkNuevo'); if (b) b.click(); };
+      c.querySelectorAll('.dk-fij-r[data-i]').forEach(r => { r.onclick = () => window.sfFijosEditar(+r.dataset.i); });
+    }
+  }
   function paneles() {
     if (!document.body.classList.contains('sf-desk') || document.body.classList.contains('sf-fuera')) return;
-    try { kpisStats(); paneStats(); invStats(); tarjetasDesk(); kpisInv(); kpisMov(); barraMov(); filasMov(); mercadoDesk(); resDesk(); compDesk(); histDesk(); prestDesk(); metasDesk(); reglaDesk(); espejosInicio(); } catch (e) { /* no frena la app */ }
+    try { kpisStats(); paneStats(); invStats(); tarjetasDesk(); kpisInv(); kpisMov(); barraMov(); filasMov(); mercadoDesk(); resDesk(); compDesk(); histDesk(); prestDesk(); metasDesk(); reglaDesk(); fijosDesk(); espejosInicio(); } catch (e) { /* no frena la app */ }
   }
 
   function pintarUltimos() {
