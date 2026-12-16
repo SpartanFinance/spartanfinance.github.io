@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v107';
+  window.SF_VERSION = 'v108';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -1018,7 +1018,7 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
   #dkCmpL button.on svg { color:rgb(var(--acc)); }
   .dk-cmp-top { display:flex; align-items:center; gap:14px; }
   .dk-cmp-t { flex:1; font-size:.76rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:rgb(var(--s-300)); }
-  .dk-cmp-seg { display:inline-flex; gap:2px; padding:3px; height:40px; box-sizing:border-box; border-radius:.8rem; background:rgb(var(--s-800)); border:1px solid rgb(var(--line)); }
+  .dk-cmp-seg { display:inline-flex; gap:2px; padding:3px; height:46px; box-sizing:border-box; border-radius:.8rem; background:rgb(var(--s-800)); border:1px solid rgb(var(--line)); }
   .dk-cmp-seg button { padding:0 1rem; border-radius:.6rem; font-size:.82rem; font-weight:600; color:rgb(var(--s-300)); }
   .dk-cmp-seg button.on { background:rgb(var(--acc)); color:rgb(var(--onacc)); }
   .dk-cmp-top > .card { display:flex; align-items:center; height:40px; box-sizing:border-box; width:230px; padding:0 4px !important; border-radius:.8rem; }
@@ -1147,11 +1147,6 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
   /* ---- Regla 50/30/20 ---- */
   #dkRegW { display:flex; flex-direction:column; gap:18px; }
   .dk-reg-top { display:flex; align-items:center; gap:18px; }
-  .dk-reg-ano { display:inline-flex; align-items:center; gap:6px; padding:4px; border-radius:14px; background:rgb(var(--s-900)); border:1px solid rgb(var(--line)); }
-  .dk-reg-ano b { min-width:56px; text-align:center; font-size:.95rem; }
-  .dk-reg-ano button { width:32px; height:32px; border-radius:10px; border:0; background:transparent; color:rgb(var(--txt)); font-size:1.2rem; cursor:pointer; }
-  .dk-reg-ano button:hover:not(:disabled) { background:rgb(var(--s-700)); }
-  .dk-reg-ano button:disabled { opacity:.3; cursor:default; }
   .dk-reg-sel { color:rgb(var(--s-400)); font-size:.88rem; } .dk-reg-sel b { color:rgb(var(--txt)); }
   .dk-reg-cat { margin-left:auto; height:40px; padding:0 1.1rem; border-radius:.8rem; border:1px solid rgb(var(--line)); background:rgb(var(--s-900)); color:rgb(var(--txt)); font-size:.85rem; font-weight:600; cursor:pointer; }
   .dk-reg-cat:hover { background:rgb(var(--s-700)); }
@@ -1361,6 +1356,29 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
   #login #lgForm input::placeholder { text-align:left !important; }
   #login #lgForm input::-webkit-input-placeholder { text-align:left !important; text-align-last:left !important; }
   #login #lgForm input { text-align-last:left !important; }
+  /* Selector de año unificado */
+  .dk-reg-ano, .dk-cmp-top > .card, body.sf-desk #pantUsuDet .flex-1.overflow-y-auto > div > .card:has([data-pelegir]), body.sf-desk #pantUsuCmp .flex-1.overflow-y-auto > div > .card:has([data-pelegir]) { display:inline-flex !important; align-items:center; justify-content:space-between; gap:0; width:230px !important; height:46px !important; box-sizing:border-box; padding:4px !important; border-radius:14px !important; background:rgb(var(--s-900)) !important; border:1px solid rgb(var(--line)) !important; box-shadow:none !important; }
+  body.sf-desk #pantUsuDet .flex-1.overflow-y-auto > div > .card:has([data-pelegir]) { justify-self:end; }
+  body.sf-desk #pantUsuCmp .flex-1.overflow-y-auto > div > .card:has([data-pelegir]) { justify-self:start; }
+  .dk-reg-ano button, .dk-cmp-top > .card .btn-atras, body.sf-desk :is(#pantUsuDet,#pantUsuCmp) .card:has([data-pelegir]) .btn-atras { width:36px !important; height:36px !important; min-width:36px; padding:0 !important; border-radius:10px !important; border:0 !important; background:transparent !important; box-shadow:none !important; color:rgb(var(--s-300)); display:grid; place-items:center; cursor:pointer; transition:background .15s,color .15s; }
+  .dk-reg-ano button:hover:not(:disabled), .dk-cmp-top > .card .btn-atras:hover, body.sf-desk :is(#pantUsuDet,#pantUsuCmp) .card:has([data-pelegir]) .btn-atras:hover { background:rgb(var(--s-700)) !important; color:rgb(var(--txt)); }
+  .dk-reg-ano button svg, .dk-cmp-top > .card .btn-atras svg, body.sf-desk :is(#pantUsuDet,#pantUsuCmp) .card:has([data-pelegir]) .btn-atras svg { width:18px; height:18px; }
+  .dk-reg-ano button:disabled { opacity:.3; cursor:default; }
+  .dk-reg-ano b, .dk-cmp-top > .card [data-elegir], body.sf-desk :is(#pantUsuDet,#pantUsuCmp) .card:has([data-pelegir]) [data-pelegir] { flex:1; min-width:0; padding:0 !important; text-align:center; font-size:1rem !important; font-weight:700; color:rgb(var(--txt)) !important; background:none; border:0; cursor:pointer; line-height:1; }
+  .dk-reg-ano b { display:block; line-height:36px; }
+  .dk-reg-ano b:hover, .dk-cmp-top > .card [data-elegir]:hover { color:rgb(var(--acc)) !important; }
+  .dk-reg-mini { text-align:center; }
+  .dk-reg-mini > div { display:flex; flex-direction:column; align-items:center; }
+  /* Login: títulos centrados */
+  #dkLgHead { text-align:center; }
+  /* Comparativas */
+  body.sf-desk #pantComp #dkCmpL { align-self:stretch !important; justify-content:center; padding-top:60px; }
+  #dkCmpR > .card > div:nth-child(2):not(.mt-2):not(.mt-3) { order:-1; display:flex; justify-content:center; gap:10px !important; margin:0 0 18px !important; }
+  #dkCmpR > .card > div:nth-child(2):not(.mt-2):not(.mt-3) button { min-width:150px; height:40px; padding:0 2rem !important; font-size:.9rem !important; border-radius:999px; }
+  #dkCmpR > .card > div:nth-child(1):not(.mt-2):not(.mt-3) { order:1 !important; margin:20px 0 20px !important; }
+  #dkCmpR > .card { column-gap:0 !important; }
+  #dkCmpR > .card > svg + div:not(:last-child) { padding-right:32px; }
+  #dkCmpR > .card > svg + div + div { padding-left:32px; border-left:1px solid rgb(var(--line)); }
 }
 /*DESK-CSS-END*/
 </style>
@@ -1374,6 +1392,46 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
   // Sin sesión iniciada no se llama al servidor.
   const SF = { token: '', usuario: '', rol: '' };
   const gsRunReal = google.script.run;
+  // ---- Caché de lecturas (stale-while-revalidate) ----
+  // Las pantallas se pintan al instante con lo último que se vio y se refrescan en segundo plano.
+  // Cualquier escritura (guardar, editar, eliminar, pagar…) borra la caché para no mostrar datos viejos.
+  const SWR_LEE = new Set(['getDashboardData', 'getRetiros', 'getHistorialRetiros', 'getDetalleGastos', 'getDetalleCuentas', 'getPendientes', 'getResumenMensual', 'getAhorros', 'getHistorialAhorros', 'getIngresosInversiones', 'getMetas', 'getPrestamos', 'getEvolucionAhorros', 'getGananciasPeriodo', 'getGastosFijos', 'getDetalleInversion', 'getResumenMes', 'getGastosVista', 'getIngresosVista', 'getHomeAnio', 'getInversionesVista', 'getEvolucionMensual', 'getMovimientosLista', 'getTarjetas', 'getOpciones', 'getDolarOficial', 'getMercado', 'getUVAActual']);
+  const SWR_VOL = new Set(['getDolarOficial', 'getMercado', 'getUVAActual']);
+  const SWR_NOINV = /^(latido|avisos|admin|estadoPago|verificarPago|pagarMP|avisarTransferencia|avisoResumen|cambiarMiClave|compartirMiPlanilla|getPrecioActual|getVistaFinalizar)/;
+  const SWR_FRESCO = 15000, SWR_FRESCO_VOL = 60000, SWR_MAX = 3 * 864e5, SWR_P = 'sf_c1:';
+  const swrMem = new Map(), swrVuelo = new Map(), swrLat = [];
+  const swrKey = (n, a) => String(SF.token || '?').slice(-12) + '|' + n + '|' + JSON.stringify(a);
+  const swrClon = d => { try { return typeof structuredClone === 'function' ? structuredClone(d) : JSON.parse(JSON.stringify(d)); } catch (_) { return d; } };
+  function swrLeer(k) {
+    let e = swrMem.get(k);
+    if (!e) { try { const s = localStorage.getItem(SWR_P + k); if (s) { e = JSON.parse(s); swrMem.set(k, e); } } catch (_) { e = null; } }
+    return e && Date.now() - e.t < SWR_MAX ? e : null;
+  }
+  function swrBorrar() {
+    swrMem.clear(); swrVuelo.clear();
+    try { Object.keys(localStorage).filter(q => q.indexOf(SWR_P) === 0).forEach(q => localStorage.removeItem(q)); } catch (_) {}
+  }
+  function swrGuardar(k, d) {
+    const e = { t: Date.now(), d: d }; swrMem.set(k, e);
+    try { const s = JSON.stringify(e); if (s.length < 700000) localStorage.setItem(SWR_P + k, s); }
+    catch (_) { try { Object.keys(localStorage).filter(q => q.indexOf(SWR_P) === 0).forEach(q => localStorage.removeItem(q)); } catch (__) {} }
+  }
+  window.sfCacheBorrar = swrBorrar;
+  window.sfDiag = () => { const r = {}; swrLat.forEach(q => { const o = r[q.n] = r[q.n] || { llamadas: 0, ms_total: 0, ms_max: 0 }; o.llamadas++; o.ms_total += q.ms; o.ms_max = Math.max(o.ms_max, q.ms); }); Object.keys(r).forEach(n => { r[n].ms_prom = Math.round(r[n].ms_total / r[n].llamadas); }); try { console.table(r); } catch (_) {} return r; };
+  function swrPedir(k, nombre, args, oyente) {
+    let v = swrVuelo.get(k);
+    if (v) { v.push(oyente); return; }
+    v = [oyente]; swrVuelo.set(k, v);
+    const t0 = Date.now();
+    gsRunReal.withSuccessHandler(r => {
+      swrLat.push({ n: nombre, ms: Date.now() - t0 }); if (swrLat.length > 400) swrLat.shift();
+      const vigente = swrVuelo.get(k) === v; if (vigente) { swrVuelo.delete(k); swrGuardar(k, r); }
+      v.forEach(o => o.ok && o.ok(swrClon(r)));
+    }).withFailureHandler(err => {
+      if (swrVuelo.get(k) === v) swrVuelo.delete(k);
+      v.forEach(o => o.fail && o.fail(err));
+    }).api(SF.token, nombre, args);
+  }
   function crearLlamada(ok, fail) {
     return new Proxy({}, {
       get(_, nombre) {
@@ -1382,12 +1440,32 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
         if (typeof nombre !== 'string') return undefined;
         return (...args) => {
           if (!SF.token) return;
-          let r = gsRunReal;
-          if (ok) r = r.withSuccessHandler(ok);
-          r = r.withFailureHandler(err => {
+          const falla = err => {
             if (/SESION/.test(String(err && err.message))) { if (window.sesionVencida) window.sesionVencida(); return; }
             if (fail) fail(err);
+          };
+          if (SWR_LEE.has(nombre)) {
+            const k = swrKey(nombre, args), e = swrLeer(k);
+            if (e) {
+              const edad = Date.now() - e.t, viejo = JSON.stringify(e.d);
+              if (ok) Promise.resolve().then(() => ok(swrClon(e.d)));
+              if (edad < (SWR_VOL.has(nombre) ? SWR_FRESCO_VOL : SWR_FRESCO)) return;
+              swrPedir(k, nombre, args, { ok: r => { if (ok && JSON.stringify(r) !== viejo) ok(r); }, fail: err => { if (/SESION/.test(String(err && err.message))) falla(err); } });
+              return;
+            }
+            swrPedir(k, nombre, args, { ok: ok, fail: falla });
+            return;
+          }
+          // Escritura (o lectura sin caché): borra lo guardado para no mostrar datos viejos
+          const auto = /^(autoFinalizar|autoCargar|unificar)/.test(nombre);      // tareas automáticas: solo borran si cambiaron algo
+          const escribe = auto || !SWR_NOINV.test(nombre);
+          if (escribe && !auto) swrBorrar();
+          let r = gsRunReal;
+          r = r.withSuccessHandler(res => {
+            if (escribe && (!auto || (Array.isArray(res) ? res.length > 0 : (typeof res === 'number' ? res > 0 : !!res)))) swrBorrar();
+            if (ok) ok(res);
           });
+          r = r.withFailureHandler(falla);
           r.api(SF.token, nombre, args);
         };
       }
@@ -1429,7 +1507,7 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
             <button id="lgOjo2" type="button" aria-label="Mostrar contraseña" data-ojo="lgPass2" class="ojo-btn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg></button>
           </div>
         </label>
-        <label class="block"><span>Tu Gmail (opcional)</span>
+        <label class="block"><span>Tu Gmail</span>
           <input id="lgEmail" name="email" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="tunombre@gmail.com">
         </label>
         <p class="text-[11px] leading-snug text-slate-400 text-center">El administrador tiene que aprobar tu solicitud. Cuando lo haga, se crea tu planilla personal de Google Sheets; con tu Gmail te la compartimos para abrirla desde el celular.</p>
@@ -5833,7 +5911,7 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
   function salirDeApp(msg) {
     clearInterval(timerAvisos); timerAvisos = null;
     if (!msg && SF.token) gsRunReal.withSuccessHandler(() => {}).withFailureHandler(() => {}).api(SF.token, 'latidoFin', []);
-    borrarToken();
+    borrarToken(); try { window.sfCacheBorrar && window.sfCacheBorrar(); } catch (_) {}
     SF.usuario = ''; SF.rol = '';
     { const du = document.querySelector('[data-drawer=usuarios]'); if (du) du.style.display = 'none'; }
     cerrarDrawer(); cerrarCuenta(); cerrarAvisos();
@@ -6026,6 +6104,9 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
 
     if (modoRegistro) {
       if (p !== g('lgPass2').value) return errorLogin('Las contraseñas no coinciden');
+      const mail = g('lgEmail').value.trim().toLowerCase();
+      if (!mail) return errorLogin('Escribí tu Gmail: es obligatorio para crear tu cuenta');
+      if (!/^[^\s@]+@(gmail|googlemail)\.com$/.test(mail)) return errorLogin('Ingresá un Gmail válido (tunombre@gmail.com)');
       setCargando(true, 'Enviando tu solicitud…');
       gsRunReal
         .withSuccessHandler(() => {
@@ -7204,7 +7285,7 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
   window.abrirRegla = abrirRegla;
   window.__sfRegla = () => { const todos = listaMeses(), anios = [...new Set(todos.map(k => +k.slice(0, 4)))]; if (!anios.includes(reglaAnio)) anios.push(reglaAnio); anios.sort((x, y) => x - y);
     return { anio: reglaAnio, anios, hoy: hoyClave(), meses: todos.filter(k => +k.slice(0, 4) === reglaAnio).map(k => ({ k, nombre: MESES[+k.slice(5, 7) - 1], d: datosMes(k) })) }; };
-  window.sfReglaAnio = dlt => { reglaAnio += dlt; const ys = [...new Set(listaMeses().map(k => +k.slice(0, 4)))]; if (!ys.includes(reglaAnio) && ys.length) reglaAnio = Math.min(Math.max(reglaAnio, Math.min(...ys)), Math.max(...ys)); pintarRegla(); };
+  window.sfReglaAnio = dlt => { const hy = new Date().getFullYear(); reglaAnio = Math.min(Math.max(reglaAnio + dlt, hy - 10), hy + 1); pintarRegla(); };
   window.sfReglaCat = k => modalCategorias(k);
 
   // ----- Pantalla Resúmenes: análisis profesional -----
@@ -9027,7 +9108,7 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
     }).join('');
   }
   function cargarMetas() {
-    try { window.google.script.run.withSuccessHandler(r => { window.__dkMetas = Array.isArray(r) ? r : []; const v = $('dkVenc'); if (v) v.dataset.h = ''; }).withFailureHandler(() => {}).getMetas(); } catch (e) { }
+    try { gsRun.withSuccessHandler(r => { window.__dkMetas = Array.isArray(r) ? r : []; const v = $('dkVenc'); if (v) v.dataset.h = ''; }).withFailureHandler(() => {}).getMetas(); } catch (e) { }
   }
   function espejosInicio() {
     const home = $('tab-home'); if (!home || home.classList.contains('hidden')) return;
@@ -9299,7 +9380,8 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
     const build = () => {
       const D = window.__sfRegla(), ms = D.meses; if (!window.__dkRegSel || !ms.some(m => m.k === window.__dkRegSel)) window.__dkRegSel = (ms.find(m => m.k === D.hoy) || ms[0] || {}).k;
       const S = ms.find(m => m.k === window.__dkRegSel), i = D.anios.indexOf(D.anio), vista = window.sfVistaG ? window.sfVistaG('regla_desk') : 'torta';
-      const top = '<div class="dk-reg-top"><div class="dk-reg-ano"><button type="button" id="dkRegPrev"' + (i <= 0 ? ' disabled' : '') + '>‹</button><b>' + D.anio + '</b><button type="button" id="dkRegNext"' + (i >= D.anios.length - 1 ? ' disabled' : '') + '>›</button></div>' +
+      const CH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">', hy = new Date().getFullYear();
+      const top = '<div class="dk-reg-top"><div class="dk-reg-ano"><button type="button" id="dkRegPrev"' + (D.anio <= hy - 10 ? ' disabled' : '') + ' aria-label="Año anterior">' + CH + '<path d="m15 18-6-6 6-6"/></svg></button><b id="dkRegHoy" title="Ir al año actual">' + D.anio + '</b><button type="button" id="dkRegNext"' + (D.anio >= hy + 1 ? ' disabled' : '') + ' aria-label="Año siguiente">' + CH + '<path d="m9 18 6-6-6-6"/></svg></button></div>' +
         (S ? '<span class="dk-reg-sel">Mostrando <b>' + S.nombre + ' ' + D.anio + '</b>' + (S.k === D.hoy ? ' · en curso' : '') + '</span>' : '') + '<button type="button" id="dkRegCat" class="dk-reg-cat"' + (S ? '' : ' disabled') + '>Cambiar categoría de lugar</button></div>';
       if (!S) { c.innerHTML = '<div id="dkRegW">' + top + '<div class="card dk-pre-vacio">No hay movimientos en ' + D.anio + '.</div></div>'; wire(D, null); return; }
       const d = S.d, b = d.ingTotal, n = pc(d.nec, b), x = pc(d.des, b), a = pc(d.ahorro, b);
@@ -9330,6 +9412,7 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
     const wire = (D, S) => {
       const q = id => $(id);
       if (q('dkRegPrev')) q('dkRegPrev').onclick = () => { window.__dkRegSel = null; window.sfReglaAnio(-1); };
+      if (q('dkRegHoy')) q('dkRegHoy').onclick = () => { const h = new Date().getFullYear(); if (D.anio !== h) { window.__dkRegSel = null; window.sfReglaAnio(h - D.anio); } };
       if (q('dkRegNext')) q('dkRegNext').onclick = () => { window.__dkRegSel = null; window.sfReglaAnio(1); };
       if (q('dkRegCat') && S) q('dkRegCat').onclick = () => window.sfReglaCat(S.k);
       if (q('dkRegV')) q('dkRegV').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { window.sfSetVistaG('regla_desk', b.dataset.v); build(); } };
