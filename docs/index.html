@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v96';
+  window.SF_VERSION = 'v97';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -1005,6 +1005,37 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
   .dk-res-body > .grid > div > p:last-child { font-size:1.55rem !important; font-weight:800; margin-top:.35rem; }
   .dk-res-body > div > p:first-child { font-size:.72rem !important; letter-spacing:.1em; }
   .dk-res-body > div > p:last-child { font-size:.95rem !important; line-height:1.65 !important; margin-top:.4rem; color:rgb(var(--txt)); }
+}
+/* ===== Comparativas ===== */
+@media (min-width: 1024px) {
+  body.sf-desk #pantComp .flex-1.overflow-y-auto > div { grid-template-columns:minmax(0,3fr) minmax(0,9fr); gap:20px; align-items:start; }
+  body.sf-desk #pantComp .flex-1.overflow-y-auto > div > #dkCmpL { grid-column:1 !important; display:flex; flex-direction:column; gap:10px; }
+  body.sf-desk #pantComp .flex-1.overflow-y-auto > div > #dkCmpR { grid-column:2 !important; display:flex; flex-direction:column; gap:14px; }
+  #dkCmpL button { display:flex; align-items:center; gap:.8rem; width:100%; padding:.95rem 1.1rem; border-radius:1rem; background:rgb(var(--s-800)); border:1px solid rgb(var(--line)); color:rgb(var(--txt)); font-weight:700; font-size:.95rem; text-align:left; transition:border-color .2s, background .2s; }
+  #dkCmpL button svg { flex:none; color:rgb(var(--s-300)); }
+  #dkCmpL button:hover { border-color:rgb(var(--s-500)); }
+  #dkCmpL button.on { border-color:rgb(var(--acc)); background:rgb(var(--acc) / .1); }
+  #dkCmpL button.on svg { color:rgb(var(--acc)); }
+  .dk-cmp-top { display:flex; align-items:center; gap:14px; }
+  .dk-cmp-t { flex:1; font-size:.76rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:rgb(var(--s-300)); }
+  .dk-cmp-seg { display:inline-flex; gap:2px; padding:3px; height:40px; box-sizing:border-box; border-radius:.8rem; background:rgb(var(--s-800)); border:1px solid rgb(var(--line)); }
+  .dk-cmp-seg button { padding:0 1rem; border-radius:.6rem; font-size:.82rem; font-weight:600; color:rgb(var(--s-300)); }
+  .dk-cmp-seg button.on { background:rgb(var(--acc)); color:rgb(var(--onacc)); }
+  .dk-cmp-top > .card { display:flex; align-items:center; height:40px; box-sizing:border-box; width:230px; padding:0 4px !important; border-radius:.8rem; }
+  .dk-cmp-top > .card .btn-atras { width:34px; height:100%; background:transparent !important; border:0 !important; box-shadow:none !important; color:rgb(var(--s-300)); display:grid; place-items:center; }
+  .dk-cmp-top > .card [data-elegir] { flex:1; padding:0; font-size:.92rem; }
+  #dkCmpR > .card { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:56px; padding:24px 28px 26px !important; }
+  #dkCmpR > .card > * { grid-column:1 / -1; min-width:0; }
+  #dkCmpR > .card > svg { order:0; }
+  #dkCmpR > .card > div:nth-child(1):not(.mt-2):not(.mt-3) { order:1; margin:6px 0 4px; }
+  #dkCmpR > .card > div:nth-child(2):not(.mt-2):not(.mt-3) { order:2; margin:0 0 6px; }
+  #dkCmpR > .card > svg + div:not(:last-child) { grid-column:1; order:3; }
+  #dkCmpR > .card > svg + div + div { grid-column:2; order:4; margin-top:0 !important; }
+  #dkCmpR > .card > svg + div:not(:last-child) { margin-top:0 !important; }
+  #dkCmpR > .card > svg + div:last-child { order:3; }
+  body.sf-desk #pantComp svg text { font-size:12px !important; }
+  body.sf-desk #pantComp #dkCmpR .text-sm { font-size:.95rem; }
+  body.sf-desk #pantComp #dkCmpR .text-\[12px\] { font-size:.82rem; }
 }
 /*DESK-CSS-END*/
 </style>
@@ -6571,7 +6602,8 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
       return `<button type="button" data-ser="${s.k}" class="inline-flex items-center gap-1.5 text-[12px] text-slate-200" style="opacity:${on ? 1 : .55}">
         <span style="width:16px;height:16px;border-radius:4px;border:1.8px solid ${s.c};background:${on ? s.c + '33' : 'transparent'};display:inline-flex;align-items:center;justify-content:center">${on ? `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="${s.c}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>` : ''}</span>${s.n}</button>`;
     }).join('');
-    const W = 360, H = 230, L = 34, R = 8, T = 14, B = 26, pw = W - L - R, ph = H - T - B;
+    const DK = document.body.classList.contains('sf-desk');   // escritorio: gráfico más ancho
+    const W = DK ? 860 : 360, H = DK ? 310 : 230, L = DK ? 66 : 34, R = DK ? 12 : 8, T = 16, B = DK ? 30 : 26, pw = W - L - R, ph = H - T - B;
     let grafico = '', detalle = '';
     const D = datosAnio(compAnio);
     const grilla = (mx, y) => { let s = ''; for (let i = 0; i <= 4; i++) { const v = mx * i / 4, yy = y(v); s += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="rgb(var(--line))" stroke-width="1"/><text x="${L - 4}" y="${yy + 3}" text-anchor="end" font-size="8" fill="rgb(var(--s-400))">${abrev(v)}</text>`; } return s; };
@@ -6581,7 +6613,7 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
     } else if (compMes === null) {
       const slot = pw / 12, mx = escala(act.flatMap(s => D[s.k]));
       const y = v => T + ph - (v / mx) * ph, cx = k => L + slot * k + slot / 2;
-      const bars = lineaTodo ? [] : act.filter(s => s.k !== 'v'), bw = Math.min(14, slot * 0.34), lns = lineaTodo ? act : act.filter(s => s.k === 'v');
+      const bars = lineaTodo ? [] : act.filter(s => s.k !== 'v'), bw = Math.min(DK ? 26 : 14, slot * 0.34), lns = lineaTodo ? act : act.filter(s => s.k === 'v');
       let svg = `<svg viewBox="0 0 ${W} ${H}" class="w-full" style="touch-action:manipulation">` + grilla(mx, y);
       if (compSel >= 0) svg += `<rect x="${L + slot * compSel}" y="${T}" width="${slot}" height="${ph}" fill="rgb(var(--acc) / .08)"/>`;
       bars.forEach((s, j) => D[s.k].forEach((v, k) => {
@@ -6619,7 +6651,7 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
       const pa = compMes === 0 ? compAnio - 1 : compAnio, pm = compMes === 0 ? 11 : compMes - 1;
       const Dp = pa === compAnio ? D : datosAnio(pa);
       const A = act.map(s => D[s.k][compMes]), Pv = act.map(s => Dp[s.k][pm]);
-      const mx = escala(A.concat(Pv)), y = v => T + ph - (v / mx) * ph, slot = pw / act.length, bw = Math.min(36, slot * 0.3);
+      const mx = escala(A.concat(Pv)), y = v => T + ph - (v / mx) * ph, slot = pw / act.length, bw = Math.min(DK ? 64 : 36, slot * 0.3);
       let svg = `<svg viewBox="0 0 ${W} ${H}" class="w-full">` + grilla(mx, y);
       if (lineaTodo) {
         const x1 = L + pw * 0.27, x2 = L + pw * 0.73;
@@ -6673,6 +6705,20 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
       pintarComp();
     }));
   }
+
+  window.sfCompModo = () => compModo;
+  window.sfCompMes = () => compMes;
+  window.sfCompIr = k => {
+    compModo = k; compSer = { i: false, g: false, v: false, n: false };
+    if (k === 'todas') compSer = { i: true, g: true, v: true, n: true }; else compSer[k] = true;
+    compMes = null; compAnio = new Date().getFullYear(); compSel = new Date().getMonth(); pintarComp();
+  };
+  window.sfCompVista = v => {
+    const hoy = new Date();
+    if (v === 'anio') { compMes = null; compSel = compAnio === hoy.getFullYear() ? hoy.getMonth() : -1; }
+    else if (compMes === null) compMes = compSel >= 0 ? compSel : hoy.getMonth();
+    pintarComp();
+  };
 
   // ---------- Resúmenes (análisis mensual) + Regla 50/30/20 ----------
   let resMov = null, resInv = null, resGan = null, resAbierto = new Set(), reglaAbierto = new Set(), reglaAnio = new Date().getFullYear();
@@ -8702,9 +8748,38 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
     L.addEventListener('click', e => { const b = e.target.closest('[data-res]'); if (!b) return; e.stopPropagation(); window.__dkResSel = 'res_' + b.dataset.res; pintar(); }, true);
     pintar();
   }
+  // Comparativas: opciones a la izquierda, gráfico a la derecha
+  const CI = {
+    todas: '<path d="M5 20V10M12 20V4M19 20v-7"/>', v: '<path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+    g: '<path d="M12 4v16M6 14l6 6 6-6"/>', i: '<path d="M12 20V4M6 10l6-6 6 6"/>', n: '<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5h4a1.8 1.8 0 010 3.6h-3a1.8 1.8 0 000 3.6h4"/>'
+  };
+  const CN = [['todas', 'Comparar todas'], ['v', 'Inversiones'], ['g', 'Gastos'], ['i', 'Ingresos'], ['n', 'Ganancias']];
+  function compDesk() {
+    const p = $('pantComp'); if (!p || !visible(p)) return;
+    if (!p.dataset.dkObs) { p.dataset.dkObs = '1'; OBS.observe(p, { childList: true, subtree: true }); }
+    const c = p.querySelector('.flex-1.overflow-y-auto > div'); if (!c || !window.sfCompIr) return;
+    if (c.querySelector(':scope > #dkCmpL')) return;
+    if (c.querySelector('[data-cm]')) window.sfCompIr('todas');
+    const nav = c.querySelector(':scope > .card [data-nav]'); if (!nav) return;
+    const navCard = nav.closest('.card'), chart = navCard.nextElementSibling; if (!chart) return;
+    const modo = window.sfCompModo();
+    const L = document.createElement('div'); L.id = 'dkCmpL';
+    L.innerHTML = CN.map(x => '<button type="button" data-dkc="' + x[0] + '" class="' + (x[0] === modo ? 'on' : '') + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + CI[x[0]] + '</svg><span>' + x[1] + '</span></button>').join('');
+    L.addEventListener('click', e => { const b = e.target.closest('[data-dkc]'); if (b) window.sfCompIr(b.dataset.dkc); });
+    const R = document.createElement('div'); R.id = 'dkCmpR';
+    const top = document.createElement('div'); top.className = 'dk-cmp-top';
+    const anio = window.sfCompMes() === null, h1 = p.querySelector('h1'), yr = (navCard.querySelector('[data-elegir]').textContent || '').replace('▾', '').trim();
+    const tt = document.createElement('span'); tt.className = 'dk-cmp-t'; tt.textContent = ((h1 && h1.textContent) || '') + ' · ' + yr;
+    const seg = document.createElement('div'); seg.className = 'dk-cmp-seg';
+    seg.innerHTML = '<button type="button" data-v="mes" class="' + (anio ? '' : 'on') + '">Mes</button><button type="button" data-v="anio" class="' + (anio ? 'on' : '') + '">Año</button>';
+    seg.addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) window.sfCompVista(b.dataset.v); });
+    top.appendChild(tt); top.appendChild(seg); top.appendChild(navCard);
+    R.appendChild(top); R.appendChild(chart);
+    c.innerHTML = ''; c.appendChild(L); c.appendChild(R);
+  }
   function paneles() {
     if (!document.body.classList.contains('sf-desk') || document.body.classList.contains('sf-fuera')) return;
-    try { kpisStats(); paneStats(); invStats(); tarjetasDesk(); kpisInv(); kpisMov(); barraMov(); filasMov(); mercadoDesk(); resDesk(); espejosInicio(); } catch (e) { /* no frena la app */ }
+    try { kpisStats(); paneStats(); invStats(); tarjetasDesk(); kpisInv(); kpisMov(); barraMov(); filasMov(); mercadoDesk(); resDesk(); compDesk(); espejosInicio(); } catch (e) { /* no frena la app */ }
   }
 
   function pintarUltimos() {
