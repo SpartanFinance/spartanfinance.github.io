@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v113';
+  window.SF_VERSION = 'v114';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -1475,6 +1475,8 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
   /* contador de cobro centrado entre el título y las herramientas */
   body.sf-desk:not(.sf-fuera) #dkTitulos { flex:0 1 auto; }
   body.sf-desk:not(.sf-fuera) #dkCobro { margin-left:auto; margin-right:auto; }
+  #dkCobro .dk-cb-t em { display:flex; flex-direction:column; align-items:center; text-align:center; }
+  #dkCobro .dk-cb-d { margin-top:2px; font-size:.95rem; color:rgb(var(--txt)); letter-spacing:.04em; }
 }
 /*DESK-CSS-END*/
 </style>
@@ -9752,7 +9754,7 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
     COB_UN.forEach(u => { const el = w.querySelector('.dk-fl[data-u="' + u[0] + '"]'); if (el) cobFlip(el, p ? p[u[0]] : '--', anim); });
     const tx = $('dkCbTxt'); if (!tx) return;
     const nom = c && c.nom ? c.nom : 'cobro';
-    tx.textContent = !p ? 'Configurar cobro' : p.hoy ? '¡Hoy cobrás!' : 'Próximo ' + nom.toLowerCase() + ' · ' + p.f.getDate() + ' ' + MESL[p.f.getMonth()].slice(0, 3);
+    tx.innerHTML = !p ? '<span>Configurar</span><span>cobro</span>' : p.hoy ? '<span>¡Hoy</span><span>cobrás!</span>' : '<span>Próximo ' + nom.toLowerCase().replace(/</g, '') + '</span><span class="dk-cb-d">' + p.f.getDate() + ' ' + MESL[p.f.getMonth()].slice(0, 3) + '</span>';
     w.title = p ? 'Próximo ' + nom.toLowerCase() + ': ' + p.f.getDate() + ' de ' + MESL[p.f.getMonth()] + (c.hora || c.min ? ' a las ' + dos(c.hora) + ':' + dos(c.min) : '') + ' · Tocá para configurar' : 'Tocá para configurar tu próximo cobro';
   }
   function cobDialogo() {
