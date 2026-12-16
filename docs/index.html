@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v104';
+  window.SF_VERSION = 'v105';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -1250,13 +1250,6 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
   .dk-volver { margin:10px 0 0 32px; height:34px; padding:0 .9rem; border-radius:9999px; border:1px solid rgb(var(--line)); background:rgb(var(--s-900)); color:rgb(var(--txt)); font-size:.82rem; font-weight:700; cursor:pointer; }
   .dk-volver:hover { background:rgb(var(--s-700)); }
   /* Detalle de usuario: dos columnas */
-  body.sf-desk #pantUsuDet .flex-1.overflow-y-auto > div > .card { grid-column:span 6; }
-  body.sf-desk #pantUsuDet .flex-1.overflow-y-auto > div > :nth-child(1) { grid-column:1 / span 6; }
-  body.sf-desk #pantUsuDet .flex-1.overflow-y-auto > div > :nth-child(2) { grid-column:7 / span 6; }
-  body.sf-desk #pantUsuDet .flex-1.overflow-y-auto > div > :nth-child(3) { grid-column:1 / -1; }
-  body.sf-desk #pantUsuDet .flex-1.overflow-y-auto > div > .grid.grid-cols-2 { grid-column:1 / -1; grid-template-columns:repeat(4,minmax(0,1fr)); }
-  body.sf-desk #pantUsuDet .flex-1.overflow-y-auto > div > .card:not(:first-child) svg { max-height:300px; }
-  body.sf-desk #pantUsuDet .flex-1.overflow-y-auto > div > #uPagos + .grid.grid-cols-2 { grid-column:7 / span 6; grid-template-columns:repeat(2,minmax(0,1fr)); align-self:stretch; }
   /* ---- Configuración ---- */
   body.sf-desk #pantConf .flex-1.overflow-y-auto > div > .dk-cf-c { grid-column:span 6; padding:22px 26px !important; display:flex; flex-direction:column; gap:6px; }
   body.sf-desk #pantConf .flex-1.overflow-y-auto > div > .dk-cf-c > div:first-child { padding:0 !important; margin:0 !important; }
@@ -1282,6 +1275,50 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
   .dk-cf-c > section > button .dk-i { width:16px; height:16px; }
   body.sf-desk #pantConf .flex-1.overflow-y-auto > div { align-items:stretch; }
   .dk-cf-me .dk-av2 { text-transform:uppercase; }
+  /* Detalle de usuario */
+  body.sf-desk #pantUsuDet .flex-1.overflow-y-auto > div > :nth-child(3) { grid-column:1 / span 6; order:1; }
+  body.sf-desk #pantUsuDet .flex-1.overflow-y-auto > div > :nth-child(1) { grid-column:7 / span 6; order:2; }
+  body.sf-desk #pantUsuDet .flex-1.overflow-y-auto > div > :nth-child(4) { grid-column:1 / span 6; order:3; }
+  body.sf-desk #pantUsuDet .flex-1.overflow-y-auto > div > :nth-child(2) { grid-column:7 / span 6; order:4; }
+  body.sf-desk #pantUsuDet .flex-1.overflow-y-auto > div > .grid.grid-cols-2 { grid-column:1 / -1; order:5; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; }
+  body.sf-desk #pantUsuDet .flex-1.overflow-y-auto > div > .grid.grid-cols-2 > .card { padding:.65rem .95rem !important; border-radius:.9rem; }
+  body.sf-desk #pantUsuDet .flex-1.overflow-y-auto > div > .grid.grid-cols-2 > .card p:nth-child(2) { font-size:1.05rem; margin-top:2px; }
+  body.sf-desk #pantUsuDet .flex-1.overflow-y-auto > div > .grid.grid-cols-2 > .card p:nth-child(3) { margin-top:0; }
+  body.sf-desk #pantUsuDet .flex-1.overflow-y-auto > div > .card:last-child { grid-column:1 / span 6; order:6; }
+  body.sf-desk #pantUsuDet .flex-1.overflow-y-auto > div > #uPagos { grid-column:7 / span 6; order:7; }
+  body.sf-desk #pantUsuDet .flex-1.overflow-y-auto > div > .card:nth-last-child(2) { grid-column:1 / span 6; order:8; }
+  body.sf-desk #pantUsuDet .flex-1.overflow-y-auto > div > .card:nth-last-child(3) { grid-column:7 / span 6; order:9; }
+  body.sf-desk #pantUsuDet .flex-1.overflow-y-auto > div > .card:last-child, body.sf-desk #pantUsuDet .flex-1.overflow-y-auto > div > #uPagos, body.sf-desk #pantUsuDet .flex-1.overflow-y-auto > div > .card:nth-last-child(2), body.sf-desk #pantUsuDet .flex-1.overflow-y-auto > div > .card:nth-last-child(3) { height:340px; display:flex; flex-direction:column; overflow:hidden; }
+  body.sf-desk #pantUsuDet .flex-1.overflow-y-auto > div > #uPagos svg, body.sf-desk #pantUsuDet .flex-1.overflow-y-auto > div > .card:nth-last-child(2) svg, body.sf-desk #pantUsuDet .flex-1.overflow-y-auto > div > .card:nth-last-child(3) svg { flex:1; min-height:0; width:100%; height:100%; max-height:none; }
+  body.sf-desk #pantUsuDet .flex-1.overflow-y-auto > div > .card:last-child { overflow:auto; }
+  body.sf-desk #pantUsuDet .dk-sesr { display:grid !important; grid-template-columns:minmax(0,1.3fr) minmax(0,1.2fr) minmax(0,.6fr); gap:10px; align-items:center; }
+  body.sf-desk #pantUsuDet .dk-sesr > :nth-child(2) { text-align:center; }
+  body.sf-desk #pantUsuDet .dk-sesr > :nth-child(3) { text-align:right; }
+  .dk-dev { display:none; color:rgb(var(--s-300)); }
+  body.sf-desk .dk-dev { display:inline; }
+  /* Notificaciones */
+  body.sf-desk #modalAvisos > div { width:480px; border-radius:1.1rem; padding:1.1rem 0 .6rem; overflow-y:auto; }
+  body.sf-desk #modalAvisos > div > div:first-child { padding:0 1.25rem; margin-bottom:.7rem; }
+  body.sf-desk #modalAvisos #avisosTitulo { font-size:1.05rem; }
+  body.sf-desk #modalAvisos #avisosBody { padding:0; }
+  body.sf-desk #modalAvisos #avisosBody > div:first-child { margin:0 1.25rem .7rem !important; }
+  body.sf-desk #modalAvisos #avisosBody > button[data-av="enviar"] { margin:0 1.25rem .8rem; width:calc(100% - 2.5rem); }
+  body.sf-desk #modalAvisos #avisosBody > .grid:not(:first-child) { margin:0 1.25rem .4rem !important; display:inline-flex !important; gap:2px !important; padding:3px; border-radius:.7rem; background:rgb(var(--s-900,0 0 0) / .5); border:1px solid rgb(var(--line)); }
+  body.sf-desk #modalAvisos #avisosBody > .grid:not(:first-child) button { border:0 !important; border-radius:.5rem !important; padding:.3rem .8rem !important; background:transparent; }
+  body.sf-desk #modalAvisos #avisosBody > .grid:not(:first-child) button.text-emerald-400 { background:rgb(var(--acc)) !important; color:rgb(var(--onacc, 255 255 255)) !important; }
+  body.sf-desk #modalAvisos #avisosBody > .space-y-2 { margin-top:.3rem; }
+  body.sf-desk #modalAvisos #avisosBody > .space-y-2 > div { background:transparent !important; border:0 !important; border-top:1px solid rgb(var(--line)) !important; border-radius:0 !important; padding:.85rem 1.25rem !important; }
+  body.sf-desk #modalAvisos #avisosBody > .space-y-2 > div:hover { background:rgb(var(--acc) / .05) !important; }
+  body.sf-desk #modalAvisos #avisosBody > .space-y-2 > div > .flex:first-child { align-items:center; }
+  body.sf-desk #modalAvisos #avisosBody > .space-y-2 > div > p { margin-left:52px; }
+  body.sf-desk #modalAvisos #avisosBody > .space-y-2 > div > .flex:first-child + p { margin-top:-1px; }
+  body.sf-desk #modalAvisos .dk-nic { width:40px; height:40px; border-radius:999px; display:flex; align-items:center; justify-content:center; background:rgb(var(--acc) / .14); color:rgb(var(--acc)); flex-shrink:0; margin-right:2px; }
+  body.sf-desk #modalAvisos .dk-nic svg { width:19px; height:19px; }
+  body.sf-desk #modalAvisos .dk-nic.warn { background:rgb(250 204 21 / .14); color:#facc15; }
+  body.sf-desk #modalAvisos .dk-nic.ok { background:rgb(var(--pos) / .14); color:rgb(var(--pos)); }
+  body.sf-desk #modalAvisos .dk-nic.usr { background:rgb(96 165 250 / .14); color:#60a5fa; }
+  body.sf-desk #modalAvisos #avisosBody > .mt-4 { margin:.6rem 1.25rem 0 !important; }
+  body.sf-desk #modalAvisos .btn-trash { opacity:.55; }
 /*DESK-CSS-END*/
 </style>
 
@@ -7906,9 +7943,18 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
   }
 
   // ---------- Presencia y uso (latidos) ----------
+  // Etiqueta corta del dispositivo (sistema · navegador) para el historial de sesiones
+  function etiquetaDispositivo() {
+    try {
+      const ua = navigator.userAgent || '', so = /Android/i.test(ua) ? 'Android' : /iPhone|iPad|iPod/i.test(ua) ? 'iPhone' : /Windows/i.test(ua) ? 'Windows' : /Mac OS X|Macintosh/i.test(ua) ? 'Mac' : /Linux|CrOS/i.test(ua) ? 'Linux' : 'Otro';
+      const nav = /Edg\//.test(ua) ? 'Edge' : /OPR\/|Opera/.test(ua) ? 'Opera' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\/|CriOS/.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'Navegador';
+      const app = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+      return so + ' · ' + (app ? 'App' : nav);
+    } catch (_) { return ''; }
+  }
   function latir() {
     if (!SF.token || document.hidden) return;
-    gsRunReal.withSuccessHandler(() => {}).withFailureHandler(() => {}).api(SF.token, 'latido', []);
+    gsRunReal.withSuccessHandler(() => {}).withFailureHandler(() => {}).api(SF.token, 'latido', [etiquetaDispositivo()]);
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) latir(); });
 
@@ -8101,7 +8147,7 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
       ${dia ? '' : `<div class="card p-4" style="padding-inline:.9rem"><p class="font-semibold text-slate-100">Horarios de uso</p>
         <p class="text-[11px] text-slate-400 mb-2">${R.pico >= 0 ? 'Franja más activa: ' + rangoHora(R.pico) : 'Todavía no hay datos de uso'}</p>${grafBarras(R.porHora, etqHoras, '#E5B94E', true)}</div>`}
       <div class="card p-4" style="position:relative"><button type="button" data-ses aria-label="Ver historial de inicios de sesión" class="flex items-center justify-center text-slate-200" style="position:absolute;top:10px;right:10px;width:2rem;height:2rem"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></button><p class="font-semibold text-slate-100 mb-1 pr-8">${dia ? 'Sesiones del día' : 'Últimas sesiones'}</p>
-        ${ult.length ? ult.map(s => { const a = new Date(s[0]), b = new Date(s[1] + 60000), z = n => String(n).padStart(2, '0'); return `<div class="flex justify-between text-sm py-2 border-t" style="border-color:rgb(var(--line))"><span class="text-slate-300">${z(a.getDate())}/${z(a.getMonth() + 1)} · ${z(a.getHours())}:${z(a.getMinutes())} a ${z(b.getHours())}:${z(b.getMinutes())}</span><span class="font-semibold text-slate-100">${fmtDur(s[1] + 60000 - s[0])}</span></div>`; }).join('') : '<p class="text-sm text-slate-400 py-2">Sin sesiones en este período.</p>'}</div>`;
+        ${ult.length ? ult.map(s => { const a = new Date(s[0]), b = new Date(s[1] + 60000), z = n => String(n).padStart(2, '0'); return `<div class="flex justify-between text-sm py-2 border-t dk-sesr" style="border-color:rgb(var(--line))"><span class="text-slate-300">${z(a.getDate())}/${z(a.getMonth() + 1)} · ${z(a.getHours())}:${z(a.getMinutes())} a ${z(b.getHours())}:${z(b.getMinutes())}</span><span class="dk-dev">${esc(s[2] || '—')}</span><span class="font-semibold text-slate-100">${fmtDur(s[1] + 60000 - s[0])}</span></div>`; }).join('') : '<p class="text-sm text-slate-400 py-2">Sin sesiones en este período.</p>'}</div>`;
       if (u.rol !== 'admin') cargarPagosU(u.usuario);
     }, e => msgError(c, e));
   }
@@ -9353,9 +9399,24 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
     sync(); setTimeout(sync, 600);
     const bs = sec.querySelectorAll('button'); if (bs[0]) bs[0].textContent = 'Cambiar clave'; if (bs[1]) bs[1].innerHTML = svg('out') + ' Cerrar sesión';
   }
+  // Notificaciones: ícono redondo por tipo en cada tarjeta
+  function avisosDesk() {
+    const b = $('avisosBody'); if (!b || !visible($('modalAvisos'))) return;
+    b.querySelectorAll('.space-y-2 > div').forEach(card => {
+      if (card.dataset.dkN) return; card.dataset.dkN = '1';
+      const row = card.querySelector('.flex'); if (!row) return;
+      const t = ((row.querySelector('p') || {}).textContent || '').toLowerCase();
+      let k = 'usr', ic = 'users';
+      if (/vence|venc|tarjeta|pag/.test(t)) { k = 'warn'; ic = 'wallet'; }
+      else if (/meta|alcanz|invers|cerr/.test(t)) { k = 'ok'; ic = 'target'; }
+      else if (/mes|ahorr|estad/.test(t)) { k = ''; ic = 'stats'; }
+      const d = document.createElement('span'); d.className = 'dk-nic ' + k; d.innerHTML = svg(ic);
+      row.insertBefore(d, row.firstChild);
+    });
+  }
   function paneles() {
     if (!document.body.classList.contains('sf-desk') || document.body.classList.contains('sf-fuera')) return;
-    try { kpisStats(); paneStats(); invStats(); tarjetasDesk(); kpisInv(); kpisMov(); barraMov(); filasMov(); mercadoDesk(); resDesk(); compDesk(); histDesk(); prestDesk(); metasDesk(); reglaDesk(); fijosDesk(); usuDesk(); volverDesk(); confDesk(); espejosInicio(); } catch (e) { /* no frena la app */ }
+    try { kpisStats(); paneStats(); invStats(); tarjetasDesk(); kpisInv(); kpisMov(); barraMov(); filasMov(); mercadoDesk(); resDesk(); compDesk(); histDesk(); prestDesk(); metasDesk(); reglaDesk(); fijosDesk(); usuDesk(); avisosDesk(); volverDesk(); confDesk(); espejosInicio(); } catch (e) { /* no frena la app */ }
   }
 
   function pintarUltimos() {
