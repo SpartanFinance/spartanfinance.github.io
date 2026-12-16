@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v108';
+  window.SF_VERSION = 'v109';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -1379,6 +1379,28 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
   #dkCmpR > .card { column-gap:0 !important; }
   #dkCmpR > .card > svg + div:not(:last-child) { padding-right:32px; }
   #dkCmpR > .card > svg + div + div { padding-left:32px; border-left:1px solid rgb(var(--line)); }
+  /* Nuevo movimiento: asistente + panel Resumen */
+  body.sf-desk #tab-nuevo { max-width:1180px !important; display:grid !important; grid-template-columns:minmax(0,1fr) 340px; gap:20px; align-items:start; padding-top:14px; }
+  body.sf-desk #tab-nuevo.hidden { display:none !important; }
+  body.sf-desk #tab-nuevo > section.card { grid-column:1; padding:28px 32px 30px !important; min-height:420px; }
+  body.sf-desk #tab-nuevo.dk-w0 { grid-template-columns:minmax(0,1fr); max-width:940px !important; }
+  body.sf-desk #tab-nuevo.dk-w0 #dkWizR { display:none; }
+  #dkWizR { grid-column:2; display:flex; flex-direction:column; gap:16px; position:sticky; top:12px; }
+  #dkWizR .card { padding:22px 24px !important; }
+  #dkWizR h4 { font-size:.72rem; letter-spacing:.12em; text-transform:uppercase; color:rgb(var(--s-400)); font-weight:700; }
+  #dkWizR .dk-wz-m { margin-top:10px; font-size:2.1rem; font-weight:800; letter-spacing:-.01em; line-height:1.1; }
+  #dkWizR .dk-wz-m.pos { color:rgb(var(--pos)); } #dkWizR .dk-wz-m.neg { color:rgb(var(--neg)); } #dkWizR .dk-wz-m.nd { color:rgb(var(--s-500)); }
+  #dkWizR .dk-wz-u { margin-top:6px; margin-bottom:14px; font-size:.84rem; color:rgb(var(--s-400)); }
+  #dkWizR .dk-wz-r { display:flex; justify-content:space-between; gap:14px; padding:11px 0; border-top:1px solid rgb(var(--line) / .7); font-size:.9rem; }
+  #dkWizR .dk-wz-r:first-of-type { margin-top:16px; }
+  #dkWizR .dk-wz-r span { color:rgb(var(--s-400)); white-space:nowrap; } #dkWizR .dk-wz-r b { text-align:right; font-weight:700; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+  #dkWizR .dk-wz-c b { display:block; margin-top:8px; font-size:1.5rem; font-weight:800; } #dkWizR .dk-wz-c p { margin-top:6px; font-size:.84rem; color:rgb(var(--s-400)); }
+  #dkWizR .dk-wz-bar { height:6px; border-radius:99px; background:rgb(var(--s-700)); margin-top:12px; overflow:hidden; } #dkWizR .dk-wz-bar i { display:block; height:100%; border-radius:99px; background:rgb(var(--acc)); }
+  body.sf-desk #wizCuerpo h2 { font-size:1.35rem; }
+  body.sf-desk #wizCuerpo #wizIn { height:58px; font-size:1.35rem; font-weight:700; text-align:left; padding-left:1.1rem; }
+  body.sf-desk #wizCuerpo .grid:has(> :nth-child(4):last-child) { grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; }
+  body.sf-desk #wizCuerpo .wiz-tile { padding-top:1.6rem; padding-bottom:1.6rem; border-radius:1.1rem; }
+  body.sf-desk #wizCuerpo .wiz-tile .text-3xl { font-size:1.6rem; }
 }
 /*DESK-CSS-END*/
 </style>
@@ -2587,6 +2609,9 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
   // ----- Nuevo movimiento: asistente paso a paso -----
   const W = { data: {}, i: 0, cats: [], cuentas: [], tarjetas: [], opts: [], sig: null, pick: null, guardando: false };
 
+  // Para el panel "Resumen" de escritorio
+  window.__sfWiz = () => ({ d: W.data, f: flujo(W.data), i: W.i, lab: id => etiqueta(id, W.data), val: id => valorTxt(id, W.data) });
+
   const SUBS = {
     compra:   { t: 'Compra',   e: '🛒' },
     cuota:    { t: 'Cuota',    e: '💳' },
@@ -2897,7 +2922,7 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
     tipo(body) {
       elegir(body, {
         emoji: '✨', titulo: '¿Qué querés registrar?', sel: W.data.tipo, cols: 2,
-        opts: [{ v: 'Ingreso', t: 'Ingreso', e: '💰' }, { v: 'Gasto', t: 'Gasto', e: '💸' }],
+        opts: [{ v: 'Ingreso', t: 'Ingreso', e: '💰', s: 'Sueldo, ventas, otros' }, { v: 'Gasto', t: 'Gasto', e: '💸', s: 'Compras y pagos' }],
         onPick: v => { if (W.data.tipo !== v) W.data = { tipo: v, fecha: W.data.fecha || hoyYMD() }; wizNext(); }
       });
       body.insertAdjacentHTML('afterbegin', '');
@@ -5436,8 +5461,9 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
 
     window.__sfMovTodos = todos;
     window.__sfMovLista = lista; window.__sfMovPeriodo = st.mes === null ? String(st.anio) : MESES_N[st.mes] + ' ' + st.anio;
-    // En inversiones se suma solo el dinero realmente nuevo (lo reinvertido de otra que terminó no se cuenta dos veces)
-    const valorDe = i => (i.kind === 'inv' ? (i.abierta ? i.monto : 0) : i.monto);
+    // En inversiones se suma el capital nuevo de cada una (lo reinvertido de otra que terminó no se cuenta dos veces),
+    // aunque ya haya vencido: así el total del mes refleja lo que se invirtió ese mes.
+    const valorDe = i => (i.kind === 'inv' ? (Number.isFinite(i.neto) ? i.neto : i.monto) : i.monto);
     const sumar = arr => arr.reduce((s, i) => s + valorDe(i), 0);
     const COLT = { ingreso: 'rgb(var(--pos))', gasto: 'rgb(var(--neg))', inversion: 'rgb(var(--acc))' };
     const colorDe = arr => { const t = [...new Set(arr.map(i => i.tipo))]; return t.length === 1 ? COLT[t[0]] : 'rgb(var(--txt))'; };
@@ -5467,6 +5493,7 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
       lista.forEach(i => { sumas[i.tipo] = (sumas[i.tipo] || 0) + valorDe(i); });
       cols = ['ingreso', 'gasto', 'inversion'].filter(t => sumas[t] !== undefined).map(t => ({ label: ETIQ_TIPO[t], val: sumas[t], color: COLT[t] }));
     }
+    window.__sfMovSum = cargando ? null : { n: lista.length, ingreso: sumar(lista.filter(i => i.tipo === 'ingreso')), gasto: sumar(lista.filter(i => i.tipo === 'gasto')), inversion: sumar(lista.filter(i => i.tipo === 'inversion')) };
     const solo = cols.length === 1;
     $('mTotal').innerHTML = cargando ? '' : `<p class="text-sm font-semibold text-slate-200">${lista.length} movimiento${lista.length === 1 ? '' : 's'}</p>` +
       (cols.length ? `<div class="flex items-stretch justify-center mt-2" style="overflow-x:auto">` + cols.map((c, k) =>
@@ -9020,14 +9047,12 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
   }
   function kpisMov() {
     const m = $('mTotal'); if (!m || !visible($('pantMov'))) return;
-    const t = (m.innerText || '').replace(/\s+/g, ' ');
-    const g = (re) => { const r = t.match(re); return r ? r[1] : '$ 0'; };
-    const cant = (t.match(/(\d[\d.]*)\s+movimiento/) || [])[1] || '';
-    const ing = g(/Ingresos\s*(\$\s*[\d.,]+)/), gas = g(/Gastos\s*(\$\s*[\d.,]+)/), inv = g(/Inversiones\s*(\$\s*[\d.,]+)/);
-    const bal = numPesos(ing) - numPesos(gas);
+    const S = window.__sfMovSum; if (!S) return;      // se calcula con los datos reales (no se lee el texto animado)
+    const cant = S.n + (S.n === 1 ? ' movimiento' : ' movimientos');
+    const bal = Math.round(S.ingreso) - Math.round(S.gasto);
     fila('dkMovK', m.parentNode, m,
-      kpi('inv', 'Ingresos', ing, 'Del período', 'pos') + kpi('stats', 'Gastos', gas, cant ? cant + ' movimientos' : '', 'neg') +
-      kpi('card', 'Inversiones', inv, '', '') + kpi('pct', 'Balance', pesos(bal), 'Ingresos − gastos', bal >= 0 ? 'pos' : 'neg'));
+      kpi('inv', 'Ingresos', pesos(S.ingreso), 'Del período', 'pos') + kpi('stats', 'Gastos', pesos(S.gasto), cant, 'neg') +
+      kpi('card', 'Inversiones', pesos(S.inversion), '', '') + kpi('pct', 'Balance', pesos(bal), 'Ingresos − gastos', bal >= 0 ? 'pos' : 'neg'));
   }
   // ---- Espejos para Inicio ----
   const renombrar = h => h.replace(/\bid="([^"]+)"/g, 'id="dk_$1"').replace(/url\(#([^)]+)\)/g, 'url(#dk_$1)').replace(/href="#([^"]+)"/g, 'href="#dk_$1"').replace(/\bfor="([^"]+)"/g, '');
@@ -9554,10 +9579,43 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
     const H = reg ? 'Creá tu cuenta' : sal ? 'Bienvenido de nuevo' : 'Iniciá sesión', S = reg ? 'Pedí tu cuenta y el administrador la aprobará' : sal ? t : 'Ingresá con tu usuario y contraseña';
     const k = H + '|' + S; if (h.dataset.k !== k) { h.dataset.k = k; h.innerHTML = '<h2></h2><p></p>'; h.firstChild.textContent = H; h.lastChild.textContent = S; }
   }
+  // Nuevo movimiento: panel "Resumen" a la derecha, se completa mientras se carga
+  function nuevoDesk() {
+    const t = $('tab-nuevo'); if (!t || !visible(t) || !window.__sfWiz) return;
+    let R = $('dkWizR'); if (!R) { R = document.createElement('div'); R.id = 'dkWizR'; t.appendChild(R); }
+    const W = window.__sfWiz(), d = W.d || {};
+    t.classList.toggle('dk-w0', !d.tipo);
+    const esc = window.sfEsc || (z => String(z)), limpio = s => String(s || '').replace(/^[^\p{L}\p{N}$]+/u, '').trim();
+    const paso = (W.f || [])[W.i], inp = $('wizIn'), vivo = paso === 'monto' && inp && inp.type !== 'date' ? inp.value : null;
+    const key = JSON.stringify([d, W.i, vivo]); if (R.dataset.k === key) return; R.dataset.k = key;
+    if (!d.tipo) { R.innerHTML = ''; return; }
+    const ing = d.tipo === 'Ingreso', usd = d.mon === 'USD';
+    const mraw = vivo !== null && vivo !== '' ? vivo : d.monto, num = mraw ? parseFloat(String(mraw).replace(/\./g, '').replace(',', '.')) : NaN, ok = isFinite(num) && num > 0;
+    const rate = window.sfUsdRate ? window.sfUsdRate() : 0, pe = ok ? (usd ? num * (rate || 0) : num) : 0;
+    const signo = ing ? '+ ' : '- ';
+    const big = ok ? signo + (usd ? 'US$ ' + num.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : pesos(num)) : '$ 0';
+    const sub = !ok ? 'Ingresá el monto para ver el detalle' : usd ? (rate ? 'Se ' + (ing ? 'suma' : 'descuenta') + ' como ' + signo + pesos(pe) + ' de tu saldo' : '') : (rate ? '≈ ' + (window.sfUsdTxt ? window.sfUsdTxt(num) : '') + ' · dólar oficial' : '');
+    const filas = (W.f || []).filter(id => !['tipo', 'monto', 'resumen'].includes(id) && d[id] !== undefined && d[id] !== '' && d[id] !== null).map(id => {
+      let v = limpio(W.val(id)); if (!v || v === '—') return ''; return '<div class="dk-wz-r"><span>' + esc(W.lab(id)) + '</span><b>' + esc(v) + '</b></div>'; }).join('');
+    R.innerHTML = '<div class="card"><h4>Resumen</h4><div class="dk-wz-m ' + (ok ? (ing ? 'pos' : 'neg') : 'nd') + '">' + esc(big) + '</div><div class="dk-wz-u">' + esc(sub) + '</div>' + filas + '</div><div id="dkWizC"></div>';
+    // gasto por categoría: cuánto va este mes contra el promedio mensual del año
+    const cat = !ing && d.cat ? String(d.cat).trim().toLowerCase() : '';
+    if (cat && window.sfGastosVista) {
+      const dest = R, k0 = key;
+      window.sfGastosVista('mes', dm => { window.sfGastosVista('año', da => {
+        if ($('dkWizR') !== dest || dest.dataset.k !== k0) return;
+        const f = (dd) => ((dd && dd.categorias) || []).find(c => String(c.nombre).trim().toLowerCase() === cat);
+        const m = f(dm), a = f(da), mm = m ? Number(m.monto) || 0 : 0, mes = new Date().getMonth() + 1, prom = a ? (Number(a.monto) || 0) / mes : 0;
+        const c = $('dkWizC'); if (!c || (!m && !a)) return;
+        c.innerHTML = '<div class="card dk-wz-c"><h4>Tus gastos en ' + esc(d.cat) + '</h4><p style="margin-top:10px">Este mes llevás gastado</p><b>' + pesos(mm) + '</b>' + (prom > 0 ? '<div class="dk-wz-bar"><i style="width:' + Math.min(100, mm / prom * 100).toFixed(0) + '%"></i></div><p>' + Math.round(mm / prom * 100) + ' % de tu promedio mensual</p>' : '') + '</div>';
+      }); });
+    }
+  }
+  document.addEventListener('input', e => { if (e.target && e.target.id === 'wizIn') { try { nuevoDesk(); } catch (_) {} } });
   function paneles() {
     try { loginDesk(); } catch (e) {}
     if (!document.body.classList.contains('sf-desk') || document.body.classList.contains('sf-fuera')) return;
-    try { kpisStats(); paneStats(); invStats(); tarjetasDesk(); kpisInv(); kpisMov(); barraMov(); filasMov(); mercadoDesk(); resDesk(); compDesk(); histDesk(); prestDesk(); metasDesk(); reglaDesk(); fijosDesk(); usuDesk(); avisosDesk(); loginDesk(); volverDesk(); confDesk(); espejosInicio(); } catch (e) { /* no frena la app */ }
+    try { kpisStats(); paneStats(); invStats(); tarjetasDesk(); kpisInv(); kpisMov(); barraMov(); filasMov(); mercadoDesk(); resDesk(); compDesk(); histDesk(); prestDesk(); metasDesk(); reglaDesk(); fijosDesk(); usuDesk(); avisosDesk(); loginDesk(); nuevoDesk(); volverDesk(); confDesk(); espejosInicio(); } catch (e) { /* no frena la app */ }
   }
 
   function pintarUltimos() {
