@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v99';
+  window.SF_VERSION = 'v100';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -1109,6 +1109,41 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
   body.sf-desk #pantSim .flex-1.overflow-y-auto > div > * { grid-column:1; }
   body.sf-desk #pantSim .flex-1.overflow-y-auto > div > [data-s-res] { grid-column:2; grid-row:1 / span 4; position:sticky; top:0; }
   body.sf-desk #pantSim [data-s-res]:empty { display:none; }
+  /* ---- Metas ---- */
+  #dkMetW { display:flex; flex-direction:column; gap:18px; }
+  #dkMetK { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+  #dkMetK .dk-kpi2 { padding:20px 24px !important; }
+  #dkMetK .dk-kpi2 .dk-kpi-v { margin-top:14px; }
+  #dkMetK .dk-kpi-f { justify-content:flex-start; }
+  #dkMetK .dk-kpi-t { font-size:1.6rem; }
+  .dk-met-g { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; align-items:start; }
+  .dk-met-c { padding:20px 22px 18px !important; display:flex; flex-direction:column; gap:14px; min-width:0; }
+  .dk-met-i { flex:none; width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-style:normal; font-size:1.35rem; background:color-mix(in srgb, var(--mc) 16%, transparent); }
+  .dk-met-p { font-size:1.5rem; font-weight:800; color:var(--mc); }
+  .dk-met-c .dk-bar i { background:var(--mc); }
+  .dk-met-f { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:.82rem; color:rgb(var(--s-400)); }
+  .dk-met-f > span:first-child { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .dk-met-ok { color:#34d399; font-weight:700; }
+  .dk-met-add { display:flex; gap:8px; flex:none; }
+  .dk-met-add .sf-inp { width:104px; height:38px; margin:0 !important; padding:0 10px !important; font-size:.85rem; text-align:left !important; }
+  .dk-met-add button { display:inline-flex; align-items:center; gap:.35rem; height:38px; padding:0 .9rem; border-radius:.7rem; border:1px solid rgb(var(--line)); background:rgb(var(--s-900)); color:rgb(var(--txt)); font-size:.82rem; font-weight:700; cursor:pointer; }
+  .dk-met-add button .dk-i { width:14px; height:14px; }
+  #dkMetT { padding:1.25rem 1.5rem 1rem; }
+  .dk-met-r { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1.3fr) minmax(0,1.5fr) minmax(0,1fr); gap:14px; align-items:center; padding:.85rem .5rem; border-top:1px solid rgb(var(--line) / .7); font-size:.9rem; }
+  .dk-met-r.dk-ult-th { border-top:0; font-size:.7rem; letter-spacing:.07em; text-transform:uppercase; color:rgb(var(--s-400)); padding-bottom:.6rem; }
+  .dk-met-r .r { text-align:right; }
+  .dk-met-r b { color:rgb(var(--txt)); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .dk-met-r .dk-c { color:rgb(var(--s-300)); }
+  .dk-rit { font-weight:600; }
+  .dk-rit small { display:block; font-size:.72rem; font-weight:500; color:rgb(var(--s-400)); }
+  .dk-rit.ok { color:#34d399; } .dk-rit.warn { color:#fbbf24; } .dk-rit.bad { color:#fb7185; } .dk-rit.nd { color:rgb(var(--s-300)); }
+  .dk-met-f { flex-direction:column; align-items:stretch; }
+  .dk-met-f > span:first-child { font-size:.85rem; }
+  .dk-met-add { width:100%; }
+  .dk-met-add .sf-inp { flex:1; width:auto; min-width:0; }
+  .dk-met-ok { text-align:left; }
+  #dkMetT > p { margin-bottom:.9rem; }
+  .dk-met-add .sf-inp { height:38px !important; min-height:0 !important; }
 /*DESK-CSS-END*/
 </style>
 
@@ -7460,6 +7495,7 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
 
   // ---------- Metas ----------
   let metasLista = [];
+  window.__sfMetas = () => metasLista; window.sfEmojiMeta = n => emojiPara(n) || '🎯';
   function abrirMetas() {
     const p = pantalla('pantMetas', 'Metas', true);
     if (!p._ok) {
@@ -8975,9 +9011,47 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
     $('dkSCalc').onclick = calc;
     ['dkSMonto', 'dkSCuotas', 'dkSTna', 'dkSInf'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') calc(); }));
   }
+
+  // Metas: totales, tarjetas por meta y tabla de ritmo
+  function metasDesk() {
+    const p = $('pantMetas'); if (!p || !visible(p) || !window.__sfMetas) return;
+    if (!p.dataset.dkObs) { p.dataset.dkObs = '1'; OBS.observe(p, { childList: true, subtree: true }); }
+    const c = p.querySelector('[data-p="cuerpo"]'); if (!c || $('dkMetW') || !c.querySelector('p.px-1')) return;
+    const M = window.__sfMetas() || [], esc = window.sfEsc || (z => String(z)), COL = ['#3b82f6', '#34d399', '#a78bfa', '#fbbf24', '#fb7185', '#2dd4bf'];
+    const falta = m => Math.max(0, m.objetivo - m.ahorrado), pc = m => m.objetivo > 0 ? Math.min(100, m.ahorrado / m.objetivo * 100) : 0;
+    const tObj = M.reduce((s, m) => s + m.objetivo, 0), tAh = M.reduce((s, m) => s + Math.min(m.ahorrado, m.objetivo), 0), glob = tObj ? tAh / tObj * 100 : 0;
+    const act = M.filter(m => falta(m) > 0), hoy = new Date();
+    const fd = s => { const x = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); return x ? new Date(+x[1], +x[2] - 1, +x[3]) : null; };
+    const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+    const lim = m => { const d = fd(m.limite); return d ? MES[d.getMonth()] + ' ' + d.getFullYear() : '—'; };
+    const prox = act.slice().sort((a, z) => { const da = fd(a.limite), dz = fd(z.limite); return da && dz ? da - dz : da ? -1 : dz ? 1 : pc(z) - pc(a); })[0];
+    const k = (ico, col, tit, v, sub, cls, big) => '<div class="card dk-kpi dk-kpi2"><div class="dk-kpi-h" style="--ic:' + col + '">' + svg(ico) + '<span>' + tit + '</span></div><b class="dk-kpi-v' + (big ? ' dk-kpi-t' : '') + '">' + v + '</b><div class="dk-kpi-f"><small class="' + cls + '">' + sub + '</small></div></div>';
+    const ritmo = m => {
+      if (falta(m) <= 0) return { t: 'Cumplida', c: 'ok', s: '' };
+      const l = fd(m.limite), cr = fd(m.creada); if (!l) return { t: 'Sin fecha', c: 'nd', s: '' };
+      const meses = Math.max(1, (l.getFullYear() - hoy.getFullYear()) * 12 + l.getMonth() - hoy.getMonth() + (l.getDate() >= hoy.getDate() ? 1 : 0)), sug = 'Sugerido ' + pesos(falta(m) / meses) + '/mes';
+      if (l < hoy) return { t: 'Vencida', c: 'bad', s: '' };
+      if (!cr || l <= cr) return { t: 'Con fecha', c: 'nd', s: sug };
+      const esp = Math.min(1, Math.max(0, (hoy - cr) / (l - cr))), real = m.objetivo > 0 ? m.ahorrado / m.objetivo : 0;
+      return real >= esp * .95 ? { t: 'Vas bien', c: 'ok', s: sug } : { t: 'Atrasada', c: 'warn', s: sug };
+    };
+    c.innerHTML = '<div id="dkMetW"><div class="dk-pre-top"><button type="button" id="dkMetNew" class="dk-btn-acc">' + svg('plus') + '<span>Nueva meta</span></button></div>' +
+      '<div id="dkMetK">' + k('wallet', '#60a5fa', 'Ahorrado en metas', pesos(tAh), 'De ' + pesos(tObj) + ' objetivo', '') +
+      k('pct', '#34d399', 'Progreso general', glob.toFixed(0) + ' %', act.length + (act.length === 1 ? ' meta activa' : ' metas activas'), 'text-emerald-400') +
+      k('target', '#fbbf24', 'Próxima meta', prox ? esc(prox.nombre) : '—', prox ? 'Faltan ' + pesos(falta(prox)) : (M.length ? '¡Todas cumplidas!' : 'Creá tu primera meta'), '', true) + '</div>' +
+      (M.length ? '<div class="dk-met-g">' + M.map((m, i) => { const col = COL[i % COL.length], p = pc(m), ok = falta(m) <= 0;
+        return '<div class="card dk-met-c" style="--mc:' + col + '"><div class="dk-pre-h"><i class="dk-met-i">' + (window.sfEmojiMeta ? window.sfEmojiMeta(m.nombre) : '🎯') + '</i><div class="dk-pre-n0"><b>' + esc(m.nombre) + '</b><small>' + (fd(m.limite) ? 'Objetivo: ' + lim(m) : 'Sin fecha límite') + '</small></div>' +
+          '<span class="dk-met-p">' + p.toFixed(0) + ' %</span><button type="button" class="btn-trash dk-pre-del" data-a="del" data-i="' + i + '" aria-label="Eliminar">' + svg('trash') + '</button></div>' +
+          '<div class="dk-bar"><i style="width:' + p.toFixed(1) + '%"></i></div>' +
+          '<div class="dk-met-f"><span>' + pesos(m.ahorrado) + ' de ' + pesos(m.objetivo) + '</span>' + (ok ? '<span class="dk-met-ok">Meta cumplida</span>' : '<div class="dk-met-add"><input class="sf-inp" data-inp="' + i + '" data-miles inputmode="decimal" autocomplete="off" placeholder="Añadir $"><button type="button" data-a="add" data-i="' + i + '">' + svg('plus') + 'Añadir</button></div>') + '</div></div>'; }).join('') + '</div>' +
+      '<section class="card" id="dkMetT"><p class="text-xs uppercase tracking-wider text-slate-400">Resumen de metas</p><div class="dk-ult-t"><div class="dk-met-r dk-ult-th"><span>Meta</span><span>Aportes este mes</span><span>Ritmo</span><span class="r">Faltante</span></div>' +
+      M.map(m => { const r = ritmo(m); return '<div class="dk-met-r"><b>' + esc(m.nombre) + '</b><span class="dk-c">' + pesos(m.aporteMes || 0) + '</span><span class="dk-rit ' + r.c + '">' + r.t + (r.s ? '<small>' + r.s + '</small>' : '') + '</span><span class="dk-m r">' + pesos(falta(m)) + '</span></div>'; }).join('') + '</div></section>'
+      : '<div class="card dk-pre-vacio">Todavía no tenés metas. Tocá “Nueva meta” para crear la primera.</div>') + '</div>';
+    $('dkMetNew').onclick = () => { const m = p.querySelector('[data-p="mas"]'); if (m) m.click(); };
+  }
   function paneles() {
     if (!document.body.classList.contains('sf-desk') || document.body.classList.contains('sf-fuera')) return;
-    try { kpisStats(); paneStats(); invStats(); tarjetasDesk(); kpisInv(); kpisMov(); barraMov(); filasMov(); mercadoDesk(); resDesk(); compDesk(); histDesk(); prestDesk(); espejosInicio(); } catch (e) { /* no frena la app */ }
+    try { kpisStats(); paneStats(); invStats(); tarjetasDesk(); kpisInv(); kpisMov(); barraMov(); filasMov(); mercadoDesk(); resDesk(); compDesk(); histDesk(); prestDesk(); metasDesk(); espejosInicio(); } catch (e) { /* no frena la app */ }
   }
 
   function pintarUltimos() {
