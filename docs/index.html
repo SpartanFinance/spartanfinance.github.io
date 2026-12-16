@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v102';
+  window.SF_VERSION = 'v103';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -1218,6 +1218,45 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
   .dk-fij-n b { display:block; color:rgb(var(--txt)); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .dk-fij-n small { display:block; font-size:.7rem; color:rgb(var(--s-400)); } .dk-fij-n small u { text-decoration:none; color:#fb7185; }
   .dk-fij-r .dk-c { color:rgb(var(--s-300)); }
+  /* ---- Usuarios ---- */
+  #dkUsuW { display:flex; flex-direction:column; gap:18px; }
+  #dkUsuK { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; }
+  #dkUsuK .dk-kpi2 { padding:18px 22px !important; }
+  #dkUsuK .dk-kpi2 .dk-kpi-v { margin-top:12px; height:auto; font-size:1.9rem; }
+  #dkUsuK .dk-kpi-f { justify-content:flex-start; }
+  .dk-usu-reg { display:flex; align-items:center; gap:14px; padding:18px 24px !important; }
+  .dk-usu-reg > div:first-child { flex:1; min-width:0; }
+  .dk-usu-reg b { display:block; font-size:1rem; }
+  .dk-usu-reg small { color:rgb(var(--s-400)); font-size:.82rem; }
+  .dk-sw { flex:none; width:46px; height:26px; border-radius:9999px; background:rgb(var(--s-600)); position:relative; border:0 !important; cursor:pointer; padding:0; }
+  .dk-sw i { position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:9999px; background:#fff; transition:left .15s; }
+  .dk-sw.on { background:#3b82f6; } .dk-sw.on i { left:23px; }
+  .dk-usu-g { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; align-items:stretch; }
+  .dk-usu-c { padding:20px 22px !important; display:flex; flex-direction:column; gap:14px; cursor:pointer; min-width:0; }
+  .dk-usu-c.off { opacity:.7; }
+  .dk-usu-c:hover { border-color:rgb(var(--s-500)); }
+  .dk-av2 { position:relative; background:linear-gradient(135deg,#60a5fa,#a78bfa); color:#fff; }
+  .dk-av2 s { position:absolute; right:-1px; bottom:-1px; width:11px; height:11px; border-radius:9999px; background:#ef4444; border:2px solid rgb(var(--s-800)); }
+  .dk-av2 s.on { background:#22c55e; }
+  .dk-bdg.bad { color:#fb7185; background:rgb(251 113 133 / .10); border-color:rgb(251 113 133 / .30); }
+  .dk-usu-m { display:flex; flex-wrap:wrap; gap:4px 16px; font-size:.78rem; color:rgb(var(--s-400)); }
+  .dk-usu-m b { color:rgb(var(--txt)); } .dk-usu-m u { text-decoration:none; } .dk-usu-m u.ok { color:#34d399; } .dk-usu-m u.vi { color:#a78bfa; } .dk-usu-m u.wa { color:#fbbf24; }
+  .dk-usu-m a { color:rgb(var(--acc)); }
+  .dk-usu-a { display:flex; flex-wrap:wrap; gap:10px; margin-top:auto; }
+  .dk-ub { display:inline-flex; align-items:center; gap:.4rem; height:36px; padding:0 1rem; border-radius:.7rem; border:1px solid rgb(var(--line)); background:rgb(var(--s-900)); color:rgb(var(--txt)); font-size:.82rem; font-weight:700; cursor:pointer; }
+  .dk-ub:hover { background:rgb(var(--s-700)); } .dk-ub .dk-i { width:15px; height:15px; }
+  .dk-ub.pos { color:#34d399; border-color:rgb(52 211 153 / .35); background:rgb(52 211 153 / .08); }
+  .dk-ub.neg { color:#fb7185; border-color:rgb(251 113 133 / .35); background:rgb(251 113 133 / .08); }
+  .dk-volver { margin:10px 0 0 32px; height:34px; padding:0 .9rem; border-radius:9999px; border:1px solid rgb(var(--line)); background:rgb(var(--s-900)); color:rgb(var(--txt)); font-size:.82rem; font-weight:700; cursor:pointer; }
+  .dk-volver:hover { background:rgb(var(--s-700)); }
+  /* Detalle de usuario: dos columnas */
+  body.sf-desk #pantUsuDet .flex-1.overflow-y-auto > div > .card { grid-column:span 6; }
+  body.sf-desk #pantUsuDet .flex-1.overflow-y-auto > div > :nth-child(1) { grid-column:1 / span 6; }
+  body.sf-desk #pantUsuDet .flex-1.overflow-y-auto > div > :nth-child(2) { grid-column:7 / span 6; }
+  body.sf-desk #pantUsuDet .flex-1.overflow-y-auto > div > :nth-child(3) { grid-column:1 / -1; }
+  body.sf-desk #pantUsuDet .flex-1.overflow-y-auto > div > .grid.grid-cols-2 { grid-column:1 / -1; grid-template-columns:repeat(4,minmax(0,1fr)); }
+  body.sf-desk #pantUsuDet .flex-1.overflow-y-auto > div > .card:not(:first-child) svg { max-height:300px; }
+  body.sf-desk #pantUsuDet .flex-1.overflow-y-auto > div > #uPagos + .grid.grid-cols-2 { grid-column:7 / span 6; grid-template-columns:repeat(2,minmax(0,1fr)); align-self:stretch; }
 /*DESK-CSS-END*/
 </style>
 
@@ -8249,7 +8288,7 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
         } else if (a === 'cobrar') {
           formulario('Cobrar · ' + u.usuario, [
             { id: 'monto', label: 'Monto mensual a cobrar ($) · 0 para dejar de cobrar', miles: true, valor: u.cobro && u.cobro.monto ? u.cobro.monto : '' },
-            { id: 'destino', label: 'Alias o CBU donde recibir la transferencia', valor: (u.cobro && u.cobro.destino) || '0000003100055019791869' }],
+            { id: 'destino', label: 'Alias o CBU donde recibir la transferencia', valor: (u.cobro && u.cobro.destino) || '' }],
             (v, ok, ko) => gsRun.withSuccessHandler(() => ok(cargarUsuariosPant)).withFailureHandler(ko).adminCobrar(u.usuario, Number(v.monto) || 0, v.destino));
         } else if (a === 'confirmar') {
           confirmar({ si: 'Sí, confirmar', titulo: '¿Confirmar el pago de ' + u.usuario + '?', texto: 'Se marca la cuota de este mes como pagada y se desbloquea su app.' }, () => {
@@ -8269,6 +8308,7 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
     usuTimer = setInterval(() => { const el = g('pantUsu'); if (!el || el.style.display === 'none') return clearInterval(usuTimer); if (!document.hidden) cargarUsuariosPant(); }, 30000);
   }
   let usuTimer = null;
+  window.__sfUsu = () => ({ lista: usuLista, reg: usuReg, yo: SF.usuario }); window.sfFechaHora = fechaHora;
   function cargarUsuariosPant() {
     const c = cuerpoDe(g('pantUsu'));
     if (!usuLista.length) msgCargando(c);
@@ -9231,9 +9271,49 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
       c.querySelectorAll('.dk-fij-r[data-i]').forEach(r => { r.onclick = () => window.sfFijosEditar(+r.dataset.i); });
     }
   }
+
+  // Usuarios (administrador): totales, registro y tarjetas de cuentas
+  function usuDesk() {
+    const p = $('pantUsu'); if (!p || !visible(p) || !window.__sfUsu) return;
+    if (!p.dataset.dkObs) { p.dataset.dkObs = '1'; OBS.observe(p, { childList: true, subtree: true }); }
+    const c = p.querySelector('[data-p="cuerpo"]'); if (!c || $('dkUsuW') || !c.querySelector('[data-comparar]')) return;
+    const D = window.__sfUsu(), L = D.lista || [], esc = window.sfEsc || (z => String(z));
+    const pend = L.filter(u => u.estado === 'pendiente'), act = L.filter(u => u.activo && u.estado !== 'pendiente'), rev = L.filter(u => u.cobro && u.cobro.estado === 'revision');
+    const ingreso = L.reduce((s, u) => s + (u.cobro && u.cobro.estado === 'pagado' ? Number(u.cobro.monto) || 0 : 0), 0);
+    const k = (ico, col, tit, v, sub, cls) => '<div class="card dk-kpi dk-kpi2"><div class="dk-kpi-h" style="--ic:' + col + '">' + svg(ico) + '<span>' + tit + '</span></div><b class="dk-kpi-v">' + v + '</b><div class="dk-kpi-f"><small class="' + cls + '">' + sub + '</small></div></div>';
+    const rel = ms => { if (!ms) return 'nunca'; const a = new Date(ms), h = new Date(), n = Math.round((new Date(h.getFullYear(), h.getMonth(), h.getDate()) - new Date(a.getFullYear(), a.getMonth(), a.getDate())) / 864e5); return n <= 0 ? 'hoy' : n === 1 ? 'ayer' : 'hace ' + n + ' días'; };
+    const bt = (a, v, i, t, cl) => '<button type="button" class="dk-ub ' + cl + '" data-u-a="' + a + '" data-v="' + v + '" data-i="' + i + '">' + t + '</button>';
+    const card = (u, i) => {
+      const pe = u.estado === 'pendiente', yo = u.usuario === D.yo, re = u.cobro && u.cobro.estado === 'revision', st = pe ? ['Pendiente', 'on'] : !u.activo ? ['Desactivado', 'bad'] : re ? ['Pago a confirmar', 'uva'] : ['Activo', 'ok'];
+      const cob = u.cobro && u.cobro.monto > 0 ? '<span>Cobro mensual <b>$ ' + Number(u.cobro.monto).toLocaleString('es-AR') + '</b> · ' + (u.cobro.estado === 'pagado' ? '<u class="ok">Pagado este mes</u>' : re ? '<u class="vi">Transferencia en revisión</u>' : '<u class="wa">Pendiente de pago</u>') + '</span>' : '';
+      const acc = pe ? bt('resolver', '1', i, 'Aprobar', 'pos') + bt('resolver', '0', i, 'Rechazar', 'neg')
+        : (u.rol !== 'admin' && u.cobro && (u.cobro.estado === 'pendiente' || re) ? bt('confirmar', '', i, 'Confirmar pago', 'pos') : '') + bt('clave', '', i, 'Cambiar clave', '') + (u.rol !== 'admin' ? bt('cobrar', '', i, 'Cobrar', 'pos') : '') + (yo ? '' : bt('estado', u.activo ? '0' : '1', i, u.activo ? 'Desactivar' : 'Activar', u.activo ? 'neg' : 'pos'));
+      return '<div class="card dk-usu-c' + (u.activo || pe ? '' : ' off') + '" data-u-card="' + i + '"><div class="dk-pre-h"><i class="dk-av dk-av2">' + esc(String(u.usuario).charAt(0).toUpperCase()) + '<s class="' + (u.online ? 'on' : '') + '"></s></i>' +
+        '<div class="dk-pre-n0"><b>' + esc(u.usuario) + (yo ? ' <small>(vos)</small>' : '') + '</b><small>' + (u.rol === 'admin' ? 'Administrador' : 'Usuario') + ' · último acceso ' + rel(u.ultimo || u.visto) + '</small></div><em class="dk-bdg ' + st[1] + '">' + st[0] + '</em></div>' +
+        ((u.email || cob || u.planilla) ? '<div class="dk-usu-m">' + (u.email ? '<span>✉️ ' + esc(u.email) + '</span>' : '') + cob + (u.planilla ? '<a href="' + esc(u.planilla) + '" target="_blank" rel="noopener">Abrir su planilla ↗</a>' : '') + '</div>' : '') +
+        '<div class="dk-usu-a">' + acc + '</div></div>';
+    };
+    c.innerHTML = '<div id="dkUsuW"><div class="dk-pre-top"><button type="button" id="dkUsuNew" class="dk-btn-acc">' + svg('plus') + '<span>Nuevo usuario</span></button></div>' +
+      '<div id="dkUsuK">' + k('users', '#60a5fa', 'Usuarios', String(L.length), act.length + (act.length === 1 ? ' activo' : ' activos'), '') + k('bank', '#fbbf24', 'Pendientes', String(pend.length), 'Esperan aprobación', '') +
+      k('dl', '#34d399', 'Pagos a confirmar', String(rev.length), 'Transferencia', '') + k('wallet', '#a78bfa', 'Ingresos por suscripción', pesos(ingreso), 'Este mes', 'text-emerald-400') + '</div>' +
+      '<div class="card dk-usu-reg"><div><b>' + (D.reg ? 'Registro abierto' : 'Registro cerrado') + '</b><small>' + (D.reg ? 'Cualquiera puede pedir una cuenta y vos la aprobás' : 'Solo vos podés crear cuentas') + '</small></div>' +
+      '<button type="button" class="dk-ub" data-comparar>' + svg('stats') + ' Comparar usuarios</button><button type="button" class="dk-sw' + (D.reg ? ' on' : '') + '" data-u-a="registro" data-v="' + (D.reg ? '0' : '1') + '" data-i="0" aria-label="Registro abierto"><i></i></button></div>' +
+      '<div class="dk-usu-g">' + L.map(card).join('') + '</div></div>';
+    $('dkUsuNew').onclick = () => { const m = p.querySelector('[data-p="mas"]'); if (m) m.click(); };
+  }
+
+  // Pantallas de detalle de usuarios: botón Volver (el encabezado con la flecha no se ve en escritorio)
+  function volverDesk() {
+    ['pantUsuDet', 'pantUsuSes', 'pantUsuCmp'].forEach(id => {
+      const p = $(id); if (!p || !visible(p) || p.querySelector('.dk-volver')) return;
+      const sc = p.querySelector('.flex-1.overflow-y-auto'), back = p.querySelector('[data-p="back"]'); if (!sc || !back) return;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'dk-volver'; b.innerHTML = '‹ Volver'; b.onclick = () => back.click();
+      sc.insertBefore(b, sc.firstChild);
+    });
+  }
   function paneles() {
     if (!document.body.classList.contains('sf-desk') || document.body.classList.contains('sf-fuera')) return;
-    try { kpisStats(); paneStats(); invStats(); tarjetasDesk(); kpisInv(); kpisMov(); barraMov(); filasMov(); mercadoDesk(); resDesk(); compDesk(); histDesk(); prestDesk(); metasDesk(); reglaDesk(); fijosDesk(); espejosInicio(); } catch (e) { /* no frena la app */ }
+    try { kpisStats(); paneStats(); invStats(); tarjetasDesk(); kpisInv(); kpisMov(); barraMov(); filasMov(); mercadoDesk(); resDesk(); compDesk(); histDesk(); prestDesk(); metasDesk(); reglaDesk(); fijosDesk(); usuDesk(); volverDesk(); espejosInicio(); } catch (e) { /* no frena la app */ }
   }
 
   function pintarUltimos() {
