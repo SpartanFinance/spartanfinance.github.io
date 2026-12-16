@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v94';
+  window.SF_VERSION = 'v95';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -659,7 +659,7 @@
 @media (min-width: 1024px) {
   body.sf-desk #pantMov #dkMovBar { grid-column:1 / -1; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
   body.sf-desk #pantMov .flex-1.overflow-y-auto > div > div:nth-child(n):not(#dkMovBar):not(#dkMovK):not(#mLista):not(#mTotal) { }
-  body.sf-desk #pantMov #mBuscar, body.sf-desk #pantMov .flex-1.overflow-y-auto > div > div:has(> .relative > #mBuscar) { display:none; }
+  
   body.sf-desk #pantMov #mSug { display:none; }
   #dkMovBar #mTipos { display:inline-flex; gap:2px; padding:3px; border-radius:9999px; background:rgb(var(--s-800)); border:1px solid rgb(var(--line)); width:auto; flex:none; }
   #dkMovBar #mTipos button { flex:none; padding:.4rem .9rem; font-size:.78rem; background:transparent; color:rgb(var(--s-300)); border-radius:9999px; }
@@ -969,6 +969,21 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
   body.sf-desk #pantMercado .card.p-4 > .grid-cols-3 { grid-column:3; grid-row:1; display:inline-flex; margin:0; gap:2px; padding:3px; border-radius:.8rem; background:rgb(var(--s-900) / .6); border:1px solid rgb(var(--line)); }
   body.sf-desk #pantMercado .card.p-4 > .grid-cols-3 > button { padding:.45rem 1rem; border-radius:.6rem; font-size:.78rem; background:transparent; }
   body.sf-desk #pantMercado .card.p-4 > .flex.items-start > [data-mm="mod"] { grid-column:4; grid-row:1; padding:.65rem 1.1rem; border-radius:.8rem; font-size:.82rem; background:rgb(var(--s-900) / .6) !important; border:1px solid rgb(var(--line)); color:rgb(var(--txt)) !important; }
+}
+/* ===== Buscador dentro de Movimientos ===== */
+@media (min-width: 1024px) {
+  #dkMovBar > .dk-bus { flex:1 1 150px; min-width:150px; max-width:320px; }
+  #dkMovBar > .dk-bus > .relative { height:40px; }
+  #dkMovBar > .dk-bus #mBuscar { box-sizing:border-box; height:40px; min-height:0; width:100%; padding:0 .9rem 0 2.4rem !important; border-radius:.8rem; text-align:left !important; font-size:.85rem; background:rgb(var(--s-800)) !important; border:1px solid rgb(var(--line)) !important; }
+  #dkMovBar > .dk-bus #mBuscar::placeholder { text-align:left; }
+  #dkMovBar > .dk-bus .relative > svg { left:.85rem; width:16px; height:16px; }
+  #dkMovBar > .card { width:280px; }
+  #dkMovBar #mTipos button { padding:0 .8rem; }
+  body.sf-desk #pantMov #dkMovBar { gap:8px; flex-wrap:wrap; }
+  #dkMovBar .dk-pill { padding:0 .8rem; }
+  #dkMovBar #mTipos button { padding:0 .62rem; }
+  #dkMovBar .dk-sp2 { min-width:0; flex:0 1 0; }
+  #dkMovBar > .dk-bus { margin-right:auto; }
 }
 /*DESK-CSS-END*/
 </style>
@@ -8146,20 +8161,13 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
     h.insertBefore(t, h.firstChild);
     const sp = document.createElement('div'); sp.className = 'dk-sp'; h.insertBefore(sp, $('btnCampana'));
     const tools = document.createElement('div'); tools.id = 'dkTools';
-    tools.innerHTML = '<label class="dk-buscar">' + svg('search') + '<input id="dkBuscar" type="text" autocomplete="off" placeholder="Buscar movimiento…" aria-label="Buscar movimiento"></label>' +
-      '<button type="button" class="dk-chip" id="dkCsv" title="Descargar los movimientos en CSV">' + svg('dl') + '<span>CSV</span></button>' +
+    tools.innerHTML = '<button type="button" class="dk-chip" id="dkCsv" title="Descargar los movimientos en CSV">' + svg('dl') + '<span>CSV</span></button>' +
       '<div class="dk-tema" role="group" aria-label="Tema"><button type="button" data-tema="dia" aria-label="Modo día" title="Modo día">' + svg('sun') + '</button><button type="button" data-tema="noche" aria-label="Modo noche" title="Modo noche">' + svg('moon') + '</button></div>' +
       '<div class="dk-chip dk-usd" id="dkUsd" title="Dólar oficial (venta)"><span>USD oficial</span><b id="dkUsdV">—</b></div>';
     h.insertBefore(tools, $('btnCampana'));
     const nuevo = document.createElement('button'); nuevo.type = 'button'; nuevo.id = 'dkNuevo'; nuevo.innerHTML = svg('plus') + '<span>Nuevo movimiento</span>';
     h.appendChild(nuevo);
     nuevo.addEventListener('click', () => ir('nuevo', 'tab'));
-    $('dkBuscar').addEventListener('keydown', e => {
-      if (e.key !== 'Enter') return;
-      const q = e.target.value.trim(); cerrarPantallas();
-      if (window.abrirMovimientos) window.abrirMovimientos();
-      setTimeout(() => { const m = $('mBuscar'); if (m) { m.value = q; m.dispatchEvent(new Event('input', { bubbles: true })); } }, 60);
-    });
     tools.querySelector('.dk-tema').addEventListener('click', e => {
       const b = e.target.closest('[data-tema]'); if (!b || !window.sfAplicarTema) return;
       window.sfAplicarTema(b.dataset.tema); pintarTema();
@@ -8604,6 +8612,7 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
       const dd = document.createElement('div'); dd.className = 'dk-dd'; dd.id = 'dkDdCat';
       dd.innerHTML = '<button type="button" class="dk-pill" id="dkCatBtn"><span>Categoría</span>' + CHEV + '</button>';
       dd.appendChild($('mCats')); bar.appendChild(dd); bar.appendChild(anio);
+      const bus = $('mBuscar').closest('.relative').parentNode; bus.classList.add('dk-bus'); $('mBuscar').placeholder = 'Buscar movimiento…'; bar.appendChild(bus);
       const sp = document.createElement('div'); sp.className = 'dk-sp2'; bar.appendChild(sp);
       const sc = document.createElement('button'); sc.type = 'button'; sc.className = 'dk-pill dk-btn2'; sc.innerHTML = svg('scan') + '<span>Escanear ticket</span>'; sc.onclick = () => irAlta('atScan');
       const di = document.createElement('button'); di.type = 'button'; di.className = 'dk-pill dk-btn2'; di.innerHTML = svg('mic') + '<span>Dictar</span>'; di.onclick = () => irAlta('atVoz');
