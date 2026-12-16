@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v97';
+  window.SF_VERSION = 'v98';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -1036,6 +1036,20 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
   body.sf-desk #pantComp svg text { font-size:12px !important; }
   body.sf-desk #pantComp #dkCmpR .text-sm { font-size:.95rem; }
   body.sf-desk #pantComp #dkCmpR .text-\[12px\] { font-size:.82rem; }
+}
+/* ===== Historial de inversiones ===== */
+@media (min-width: 1024px) {
+  body.sf-desk #histBody { display:flex; flex-direction:column; align-items:stretch; gap:18px; padding-top:8px; }
+  #dkHistK { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  #dkHistK .dk-kpi2 { padding:20px 24px !important; }
+  #dkHistK .dk-kpi2 .dk-kpi-v { margin-top:14px; }
+  #dkHistT { padding:1.25rem 1.5rem 1rem; }
+  #dkHistT .dk-inv-r { grid-template-columns:minmax(0,1.6fr) minmax(0,1.1fr) 100px 100px minmax(0,1.1fr) minmax(0,1fr) 96px !important; font-size:.9rem; }
+  #dkHistT .dk-inv-r:not(.dk-ult-th):hover { background:rgb(var(--s-700) / .25); }
+  #dkHistT .dk-ult-th { font-size:.7rem; }
+  #dkHistT .dk-inv-r > :last-child { padding-left:20px; }
+  .dk-est { font-style:normal; display:inline-flex; padding:.2rem .65rem; border-radius:9999px; background:rgb(var(--s-900)); border:1px solid rgb(var(--line)); font-size:.76rem; font-weight:600; color:rgb(var(--s-300)); }
+  .dk-est.on { color:rgb(52 211 153); }
 }
 /*DESK-CSS-END*/
 </style>
@@ -3043,6 +3057,7 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
 
   // Estado de la vista: año > mes > día
   let histRows = [], ganH = [], histVista = null, histAnio = new Date().getFullYear(), histMes = null, histDia = null;
+  window.__sfHist = function () { return { rows: histRows, gan: ganH }; };
   const MES_H = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
   const MES_H_L = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
   const corto = n => { n = Math.round(n); return n >= 1e6 ? (n / 1e6).toFixed(n % 1e5 ? 2 : 1).replace(/\.?0+$/, '') + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : String(n); };
@@ -8777,9 +8792,42 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
     R.appendChild(top); R.appendChild(chart);
     c.innerHTML = ''; c.appendChild(L); c.appendChild(R);
   }
+  // Historial de inversiones: tarjetas de totales y tabla con filtro
+  function histDesk() {
+    const m = $('modalHist'); if (!m || m.classList.contains('hidden') || !window.__sfHist) return;
+    if (!m.dataset.dkObs) { m.dataset.dkObs = '1'; OBS.observe(m, { childList: true, subtree: true }); }
+    const b = $('histBody'); if (!b || !b.querySelector('[data-hv]')) return;
+    const H = window.__sfHist(), esc = window.sfEsc || (z => String(z)), hoy = new Date(), vig = r => window.sfVigenteEn ? window.sfVigenteEn(r, hoy) : !r.finalizada;
+    const nombre = r => (window.sfPartirInst ? window.sfPartirInst(r.instrumento).nombre : r.instrumento) || r.instrumento || '';
+    const usados = new Set();
+    const filas = H.rows.map(r => {
+      const abierta = vig(r); let g = null;
+      if (!abierta) { g = H.gan.find((x, i) => !usados.has(i) && x.instrumento === r.instrumento && x.inicio === r.fecha) || H.gan.find((x, i) => !usados.has(i) && x.instrumento === r.instrumento && x.banco === r.banco); if (g) usados.add(H.gan.indexOf(g)); }
+      return { r, abierta, g: g ? g.monto : null };
+    }).sort((a, z) => (z.abierta ? 1 : 0) - (a.abierta ? 1 : 0));
+    const tInv = filas.reduce((a, f) => a + (f.abierta ? Math.abs(Number(f.r.monto) || 0) : 0), 0);
+    const tGan = H.gan.reduce((a, x) => a + x.monto, 0), cap = H.gan.reduce((a, x) => a + (x.invertido || 0), 0);
+    const usd = window.sfUsdTxt ? window.sfUsdTxt(tInv) : '';
+    const k = (ico, col, tit, v, sub, cls) => '<div class="card dk-kpi dk-kpi2"><div class="dk-kpi-h" style="--ic:' + col + '">' + svg(ico) + '<span>' + tit + '</span></div><b class="dk-kpi-v">' + v + '</b><div class="dk-kpi-f"><small class="' + cls + '">' + sub + '</small></div></div>';
+    b.innerHTML = '<div id="dkHistK">' + k('inv', '#60a5fa', 'Inversiones total', pesos(tInv), usd ? '≈ ' + usd + ' · dólar oficial' : 'En curso', '') +
+      k('card', '#34d399', 'Ganancias', pesos(tGan), cap > 0 ? '+' + (tGan / cap * 100).toFixed(2).replace('.', ',') + ' % sobre capital' : (H.gan.length + (H.gan.length === 1 ? ' cierre' : ' cierres')), 'text-emerald-400') + '</div>' +
+      '<section class="card" id="dkHistT"></section>';
+    const T = $('dkHistT'); window.__dkHistF = window.__dkHistF || 'todas';
+    const pintarT = () => {
+      const fl = window.__dkHistF, lista = filas.filter(f => fl === 'todas' || (fl === 'curso' ? f.abierta : !f.abierta));
+      T.innerHTML = '<div class="dk-ult-h"><p class="text-xs uppercase tracking-wider text-slate-400">Historial de inversiones</p><div class="dk-pill3" id="dkHistSeg">' +
+        [['todas', 'Todas'], ['curso', 'En curso'], ['cerradas', 'Cerradas']].map(x => '<button type="button" data-f="' + x[0] + '" class="' + (x[0] === fl ? 'on' : '') + '">' + x[1] + '</button>').join('') + '</div></div>' +
+        (lista.length ? '<div class="dk-ult-t"><div class="dk-ult-r dk-inv-r dk-ult-th"><span>Nombre</span><span>Entidad</span><span>Inicio</span><span>Fin</span><span class="r">Capital</span><span class="r">Ganado</span><span>Estado</span></div>' + lista.map(f => {
+          const r = f.r;
+          return '<div class="dk-ult-r dk-inv-r card-inv" data-fila="' + r.fila + '" style="cursor:pointer"><b>' + esc(nombre(r)) + '</b><span class="dk-c">' + esc(r.banco || '—') + '</span><span class="dk-c">' + esc(r.fecha || '') + '</span><span class="dk-c">' + esc(r.fechaFin || '—') + '</span><span class="dk-m text-white">' + pesos(Math.abs(Number(r.monto) || 0)) + '</span><span class="dk-m ' + (f.g ? 'text-pos' : '') + '">' + (f.g ? '+' + pesos(f.g) : '—') + '</span><span><i class="dk-est ' + (f.abierta ? 'on' : '') + '">' + (f.abierta ? 'En curso' : 'Cerrada') + '</i></span></div>';
+        }).join('') + '</div>' : '<p class="py-6 text-center text-sm text-slate-400">No hay inversiones en esta vista.</p>');
+      $('dkHistSeg').addEventListener('click', e => { const x = e.target.closest('[data-f]'); if (x) { window.__dkHistF = x.dataset.f; pintarT(); } });
+    };
+    pintarT();
+  }
   function paneles() {
     if (!document.body.classList.contains('sf-desk') || document.body.classList.contains('sf-fuera')) return;
-    try { kpisStats(); paneStats(); invStats(); tarjetasDesk(); kpisInv(); kpisMov(); barraMov(); filasMov(); mercadoDesk(); resDesk(); compDesk(); espejosInicio(); } catch (e) { /* no frena la app */ }
+    try { kpisStats(); paneStats(); invStats(); tarjetasDesk(); kpisInv(); kpisMov(); barraMov(); filasMov(); mercadoDesk(); resDesk(); compDesk(); histDesk(); espejosInicio(); } catch (e) { /* no frena la app */ }
   }
 
   function pintarUltimos() {
