@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v117';
+  window.SF_VERSION = 'v119';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -571,15 +571,15 @@
   body.sf-desk #tab-nuevo { max-width:760px !important; padding-top:12px; }
 
   /* Pantallas que se abren encima: ocupan el área de contenido */
-  body.sf-desk :is(#pantMov,#pantMercado,#pantComp,#pantRegla,#pantRes,#pantFijos,#pantMetas,#pantCap,#pantPrest,#pantSim,#pantUsu,#pantUsuDet,#pantUsuSes,#pantUsuCmp,#pantConf,#pantTarj,#modalHist,#modalRes,#modalInvDet,#modalCuotaDet) {
+  body.sf-desk :is(#pantMov,#pantMercado,#pantComp,#pantRegla,#pantRes,#pantFijos,#pantMetas,#pantCap,#pantUbi,#pantPrest,#pantSim,#pantUsu,#pantUsuDet,#pantUsuSes,#pantUsuCmp,#pantConf,#pantTarj,#modalHist,#modalRes,#modalInvDet,#modalCuotaDet) {
     left:var(--dk-w) !important; top:var(--dk-h) !important; }
-  body.sf-desk :is(#pantMov,#pantMercado,#pantComp,#pantRegla,#pantRes,#pantFijos,#pantMetas,#pantCap,#pantPrest,#pantSim,#pantUsu,#pantUsuDet,#pantUsuSes,#pantUsuCmp,#pantConf,#modalHist,#modalRes) > div:first-child:not(.flex-1) { display:none !important; }
-  body.sf-desk :is(#pantMov,#pantMercado,#pantComp,#pantRegla,#pantRes,#pantFijos,#pantMetas,#pantCap,#pantPrest,#pantSim,#pantUsu,#pantUsuDet,#pantUsuSes,#pantUsuCmp,#pantConf,#modalHist,#modalRes) .max-w-\[440px\] { max-width:1560px !important; padding-left:32px; padding-right:32px; }
+  body.sf-desk :is(#pantMov,#pantMercado,#pantComp,#pantRegla,#pantRes,#pantFijos,#pantMetas,#pantCap,#pantUbi,#pantPrest,#pantSim,#pantUsu,#pantUsuDet,#pantUsuSes,#pantUsuCmp,#pantConf,#modalHist,#modalRes) > div:first-child:not(.flex-1) { display:none !important; }
+  body.sf-desk :is(#pantMov,#pantMercado,#pantComp,#pantRegla,#pantRes,#pantFijos,#pantMetas,#pantCap,#pantUbi,#pantPrest,#pantSim,#pantUsu,#pantUsuDet,#pantUsuSes,#pantUsuCmp,#pantConf,#modalHist,#modalRes) .max-w-\[440px\] { max-width:1560px !important; padding-left:32px; padding-right:32px; }
 
   /* Contenido de cada pantalla: cuadrícula de tarjetas */
-  body.sf-desk :is(#pantMov,#pantMercado,#pantComp,#pantRegla,#pantRes,#pantFijos,#pantMetas,#pantCap,#pantPrest,#pantSim,#pantUsu,#pantUsuDet,#pantUsuSes,#pantUsuCmp,#pantConf) .flex-1.overflow-y-auto > div, body.sf-desk #histBody { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:18px; align-items:start; padding-top:8px; }
-  body.sf-desk :is(#pantMov,#pantMercado,#pantComp,#pantRegla,#pantRes,#pantFijos,#pantMetas,#pantCap,#pantPrest,#pantSim,#pantUsu,#pantUsuDet,#pantUsuSes,#pantUsuCmp,#pantConf) .flex-1.overflow-y-auto > div > *, body.sf-desk #histBody > * { margin:0 !important; grid-column:1 / -1; min-width:0; }
-  body.sf-desk :is(#pantMov,#pantMercado,#pantComp,#pantRegla,#pantRes,#pantFijos,#pantMetas,#pantCap,#pantPrest,#pantSim,#pantUsu,#pantUsuDet,#pantUsuSes,#pantUsuCmp,#pantConf) .flex-1.overflow-y-auto { padding-top:4px; }
+  body.sf-desk :is(#pantMov,#pantMercado,#pantComp,#pantRegla,#pantRes,#pantFijos,#pantMetas,#pantCap,#pantUbi,#pantPrest,#pantSim,#pantUsu,#pantUsuDet,#pantUsuSes,#pantUsuCmp,#pantConf) .flex-1.overflow-y-auto > div, body.sf-desk #histBody { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:18px; align-items:start; padding-top:8px; }
+  body.sf-desk :is(#pantMov,#pantMercado,#pantComp,#pantRegla,#pantRes,#pantFijos,#pantMetas,#pantCap,#pantUbi,#pantPrest,#pantSim,#pantUsu,#pantUsuDet,#pantUsuSes,#pantUsuCmp,#pantConf) .flex-1.overflow-y-auto > div > *, body.sf-desk #histBody > * { margin:0 !important; grid-column:1 / -1; min-width:0; }
+  body.sf-desk :is(#pantMov,#pantMercado,#pantComp,#pantRegla,#pantRes,#pantFijos,#pantMetas,#pantCap,#pantUbi,#pantPrest,#pantSim,#pantUsu,#pantUsuDet,#pantUsuSes,#pantUsuCmp,#pantConf) .flex-1.overflow-y-auto { padding-top:4px; }
   /* tarjetas de a tres */
   body.sf-desk #pantRes .flex-1.overflow-y-auto > div > .card, body.sf-desk #pantPrest .flex-1.overflow-y-auto > div > .card, body.sf-desk #pantMetas .flex-1.overflow-y-auto > div > .card:not(:last-child),
   body.sf-desk #pantUsu .flex-1.overflow-y-auto > div > .card.cursor-pointer { grid-column:span 4; }
@@ -3090,15 +3090,15 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
       grilla.insertAdjacentHTML('beforeend', `
         <button type="button" id="atVoz" class="wiz-tile rounded-2xl border border-slate-600 bg-slate-900 py-4 px-2 flex flex-col items-center gap-1">
           <span class="flex items-center justify-center rounded-full" style="width:36px;height:36px;background:#ef4444"><span class="block rounded-full bg-white" style="width:12px;height:12px"></span></span>
-          <span class="text-sm font-semibold text-white">Grabar voz</span>
-          <span class="text-[11px] text-slate-400">Contalo y se completa</span>
+          <span class="text-sm font-semibold text-white">Asistente de voz</span>
+          <span class="text-[11px] text-slate-400">Te pregunta y vos respondés</span>
         </button>
         <button type="button" id="atScan" class="wiz-tile rounded-2xl border border-slate-600 bg-slate-900 py-4 px-2 flex flex-col items-center gap-1">
           <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="rgb(var(--acc))" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg>
           <span class="text-sm font-semibold text-white">Escanear ticket</span>
           <span class="text-[11px] text-slate-400">Sacale una foto</span>
         </button>`);
-      body.querySelector('#atVoz').addEventListener('click', () => { if (activarAtajos()) window.SFX_atajos.voz(); });
+      body.querySelector('#atVoz').addEventListener('click', () => { if (activarAtajos()) window.SFX_atajos.guiada(); });
       body.querySelector('#atScan').addEventListener('click', () => { if (activarAtajos()) window.SFX_atajos.scan(); });
     },
 
@@ -5299,7 +5299,194 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
     }
   }
 
-  window.SFX_atajos = { voz: atajoVoz, scan: atajoScan };
+  // ---- Asistente de voz guiado: una voz de mujer pregunta paso a paso, vos respondés y al final confirma ----
+  let vozMujerCache = null;
+  function vozMujer() {
+    if (vozMujerCache) return vozMujerCache;
+    const ss = window.speechSynthesis; if (!ss) return null;
+    const vs = ss.getVoices().filter(v => /^es/i.test(v.lang)); if (!vs.length) return null;
+    const FEM = /paulina|monica|m[oó]nica|helena|sabina|elena|dalia|salom[eé]|luc[ií]a|marisol|camila|paloma|elvira|laura|esperanza|female|mujer|google espa|google us espa|sofia|sof[ií]a|valentina|catalina|ximena/i;
+    const MASC = /jorge|diego|pablo|raul|ra[uú]l|juan|carlos|enrique|\bmale\b|alvaro|[aá]lvaro|jaime|andres|andr[eé]s|tomas|tom[aá]s|gonzalo|miguel|antonio/i;
+    const pts = v => (/es-AR/i.test(v.lang) ? 4 : /es-(MX|US|419)/i.test(v.lang) ? 3 : /es-ES/i.test(v.lang) ? 2 : 1) + (FEM.test(v.name) ? 5 : 0) - (MASC.test(v.name) ? 10 : 0) + (v.localService ? 0 : .5);
+    vs.sort((a, b) => pts(b) - pts(a));
+    return (vozMujerCache = vs[0]);
+  }
+  try { if (window.speechSynthesis) speechSynthesis.addEventListener('voiceschanged', () => { vozMujerCache = null; }); } catch (_) { }
+
+  function atajoVozGuiada() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const root = ventanaAtajo('Asistente de voz');
+    const cuerpo = root;
+    let d = { tipo: '', monto: 0, desc: '', cat: '', pago: '', fecha: '' }, paso = 'tipo', vivo = true, mudo = false, rec2 = null, intentos = 0, micOk = null;
+    const ss = window.speechSynthesis;
+    const N = ['tipo', 'monto', 'desc', 'cat', 'pago', 'fecha', 'ok'];
+    const $c = s => cuerpo.querySelector(s);
+    const dinero = n => '$ ' + Math.round(n).toLocaleString('es-AR');
+    const yes = t => /\b(si|dale|ok|okey|correcto|confirmo|confirmalo|exacto|perfecto|claro|esa|ese|listo|de una|afirmativo|bueno)\b/.test(normTxt(t));
+    const no = t => /\b(no|nop|cambiar|corregir|otra|otro|mal|incorrecto|negativo)\b/.test(normTxt(t));
+    const medios = () => [...new Set(['Efectivo', ...cuentasSinTarjeta(), ...W.tarjetas.map(t => t.nombre)].filter(Boolean))];
+    const cats = () => [...new Set(catConocidas().values())];
+    const bonito = f => f === hoyYMD() ? 'hoy' : f === restarDias(hoyYMD(), 1) ? 'ayer' : f.split('-').reverse().join('/');
+
+    cuerpo.innerHTML = `<div class="text-center space-y-3">
+        <div class="flex items-center justify-between"><div id="avPasos" class="flex gap-1.5"></div>
+          <button type="button" id="avMudo" class="text-xs text-slate-400 px-2 py-1 rounded-full border border-slate-600">🔊 Voz</button></div>
+        <div id="avOrbe" class="mx-auto flex items-center justify-center rounded-full" style="width:84px;height:84px;background:linear-gradient(140deg,#f472b6,#a78bfa);font-size:2.2rem;transition:box-shadow .3s">🎙️</div>
+        <p id="avPreg" class="text-base font-bold text-white" style="min-height:3.2rem"></p>
+        <p id="avOye" class="text-xs text-slate-400 italic" style="min-height:1rem"></p>
+        <div id="avChips" class="flex flex-wrap justify-center gap-2"></div>
+        <div class="flex gap-2"><input id="avTxt" class="flex-1 rounded-xl border border-slate-600 bg-slate-900 px-3 py-2.5 text-white text-sm" placeholder="O escribí tu respuesta" autocomplete="off">
+          <button type="button" id="avEnv" class="px-4 rounded-xl bg-emerald-400 text-onacc font-bold">OK</button></div>
+        <div class="flex gap-2"><button type="button" id="avHab" class="flex-1 py-2.5 rounded-xl border border-slate-600 text-slate-200 text-sm font-semibold">🎙️ Hablar</button>
+          <button type="button" id="avJunto" class="flex-1 py-2.5 rounded-xl border border-slate-600 text-slate-300 text-xs">Decirlo todo junto</button></div>
+      </div>`;
+    const orbe = (modo) => { const o = $c('#avOrbe'); if (!o) return; o.style.boxShadow = modo === 'habla' ? '0 0 0 10px rgb(167 139 250 / .35)' : modo === 'oye' ? '0 0 0 12px rgb(239 68 68 / .45)' : 'none'; o.textContent = modo === 'oye' ? '👂' : '🎙️'; };
+    const pasos = () => { $c('#avPasos').innerHTML = N.map(p => `<span style="width:9px;height:9px;border-radius:50%;background:${N.indexOf(p) < N.indexOf(paso) ? 'rgb(var(--pos))' : p === paso ? 'rgb(var(--acc))' : 'rgb(var(--s-600))'}"></span>`).join(''); };
+
+    function hablar(txt, fin) {
+      $c('#avPreg').textContent = txt;
+      let hecho = false; const listo = () => { if (hecho) return; hecho = true; orbe(''); if (vivo && fin) fin(); };
+      if (mudo || !ss || !vivo) return setTimeout(listo, 250);
+      try {
+        ss.cancel();
+        const u = new SpeechSynthesisUtterance(txt), v = vozMujer();
+        if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'es-AR';
+        u.rate = 1.03; u.pitch = 1.12;
+        u.onstart = () => orbe('habla'); u.onend = listo; u.onerror = listo;
+        ss.speak(u);
+        setTimeout(listo, Math.max(4000, txt.length * 110));        // por si el navegador no avisa el final
+      } catch (_) { setTimeout(listo, 250); }
+    }
+    function pedirMic() {
+      if (micOk !== null) return Promise.resolve(micOk);
+      const md = navigator.mediaDevices; if (!md || !md.getUserMedia) return Promise.resolve((micOk = true));
+      return md.getUserMedia({ audio: true }).then(s => { try { s.getTracks().forEach(t => t.stop()); } catch (_) { } return (micOk = true); }).catch(() => (micOk = false));
+    }
+    function escuchar() {
+      if (!vivo) return;
+      if (!SR) { $c('#avOye').textContent = 'Tu navegador no reconoce voz: escribí la respuesta abajo.'; return; }
+      pedirMic().then(ok => {
+        if (!vivo) return;
+        if (!ok) { $c('#avOye').textContent = 'No tengo permiso para el micrófono. Podés escribir o tocar una opción.'; return; }
+        try { if (rec2) { rec2.onend = null; rec2.abort(); } } catch (_) { }
+        rec2 = new SR(); rec2.lang = 'es-AR'; rec2.interimResults = true; rec2.continuous = false;
+        let fin = '', entregado = false;
+        rec2.onresult = e => { let p = ''; for (let i = e.resultIndex; i < e.results.length; i++) { if (e.results[i].isFinal) fin += e.results[i][0].transcript + ' '; else p += e.results[i][0].transcript; } $c('#avOye').textContent = '“' + (fin + p).trim() + '”'; };
+        rec2.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { micOk = false; $c('#avOye').textContent = 'Sin permiso de micrófono: escribí o tocá una opción.'; } };
+        rec2.onend = () => { orbe(''); if (!vivo || entregado) return; entregado = true; const t = fin.trim(); if (t) procesar(t); else reintentar(); };
+        try { rec2.start(); orbe('oye'); $c('#avOye').textContent = 'Te escucho…'; } catch (_) { }
+      });
+    }
+    function reintentar() {
+      intentos++;
+      if (intentos >= 3) { $c('#avOye').textContent = 'No logro escucharte. Escribí la respuesta o tocá una opción.'; return; }
+      hablar('No te escuché bien. ' + PREG[paso](), escuchar);
+    }
+    const PREG = {
+      tipo: () => '¿Es un gasto o un ingreso?',
+      monto: () => '¿De cuánto fue?',
+      desc: () => d.tipo === 'Ingreso' ? '¿De qué fue ese ingreso?' : '¿En qué lo gastaste?',
+      cat: () => '¿La categoría es ' + d.cat + '? Decime sí, o decime otra categoría.',
+      pago: () => d.tipo === 'Ingreso' ? '¿En qué cuenta entró?' : '¿Con qué lo pagaste?',
+      fecha: () => '¿Fue hoy? Si no, decime ayer o la fecha.',
+      ok: () => (d.tipo === 'Ingreso' ? 'Ingreso' : 'Gasto') + ' de ' + Math.round(d.monto).toLocaleString('es-AR') + ' pesos, ' + d.desc + ', categoría ' + d.cat + ', ' + (d.pago === 'Efectivo' ? 'en efectivo' : 'con ' + d.pago) + ', ' + bonito(d.fecha) + '. ¿Lo confirmo?'
+    };
+    const CHIPS = {
+      tipo: () => ['Gasto', 'Ingreso'],
+      monto: () => [], desc: () => [],
+      cat: () => ['Sí, esa', ...cats().filter(c => c !== d.cat).slice(0, 8)],
+      pago: () => medios().slice(0, 8),
+      fecha: () => ['Hoy', 'Ayer', 'Anteayer'],
+      ok: () => ['Sí, guardar', 'No, corregir']
+    };
+    function chips() {
+      $c('#avChips').innerHTML = CHIPS[paso]().map(c => `<button type="button" data-c="${esc(c)}" class="px-3 py-1.5 rounded-full border border-slate-600 text-sm text-slate-100">${esc(c)}</button>`).join('');
+      pasos();
+    }
+    function preguntar(prefijo) {
+      intentos = 0; $c('#avTxt').value = ''; chips();
+      hablar((prefijo ? prefijo + ' ' : '') + PREG[paso](), escuchar);
+    }
+    function avanzar(sig, dicho) { paso = sig; preguntar(dicho); }
+    function noEntendi(msg) { intentos++; if (intentos >= 3) { $c('#avOye').textContent = 'Escribí la respuesta o tocá una opción.'; hablar(msg, null); return; } hablar(msg + ' ' + PREG[paso](), escuchar); }
+
+    function procesar(t) {
+      if (!vivo) return;
+      const n = normTxt(t); $c('#avOye').textContent = '“' + t + '”';
+      if (paso === 'tipo') {
+        if (/ingres|cobr|sueldo|me pagaron|deposit|entro|entr[oó]|vend/.test(n)) { d.tipo = 'Ingreso'; return avanzar('monto', 'Un ingreso.'); }
+        if (/gast|compr|pagu|egres|salid|pago/.test(n)) { d.tipo = 'Gasto'; return avanzar('monto', 'Un gasto.'); }
+        return noEntendi('Perdón, no te entendí.');
+      }
+      if (paso === 'monto') {
+        const m = montoDeTexto(t);
+        if (!(m > 0)) return noEntendi('No pude entender el monto.');
+        d.monto = m; return avanzar('desc', Math.round(m).toLocaleString('es-AR') + ' pesos.');
+      }
+      if (paso === 'desc') {
+        const r = interpretarVoz((d.tipo === 'Ingreso' ? 'cobré ' : 'compré ') + t);
+        d.desc = mayus(t.trim().replace(/^(en|de|por|para|un|una|el|la)\s+/i, '')) || r.desc;
+        d.cat = d.tipo === 'Ingreso' && /sueldo|aguinaldo/.test(n) ? 'Sueldo' : categoriaPara(t);
+        return avanzar('cat', 'Anotado.');
+      }
+      if (paso === 'cat') {
+        if (yes(t) && !/\b(otra|otro)\b/.test(n)) return avanzar('pago', 'Perfecto.');
+        const hit = cats().find(c => n.includes(normTxt(c)) || normTxt(c).split(/\s+/).some(w => w.length >= 4 && n.includes(w)));
+        if (hit) { d.cat = hit; return avanzar('pago', hit + '.'); }
+        if (no(t)) return noEntendi('Decime qué categoría querés.');
+        const lib = mayus(t.trim()); if (lib.length >= 3 && intentos >= 1) { d.cat = lib; return avanzar('pago', lib + '.'); }
+        return noEntendi('No encontré esa categoría. Las opciones son: ' + cats().slice(0, 6).join(', ') + '.');
+      }
+      if (paso === 'pago') {
+        const lista = medios();
+        let hit = lista.find(c => n.includes(normTxt(c)));
+        if (!hit) hit = lista.find(c => normTxt(c).split(/\s+/).some(w => w.length >= 4 && n.includes(w)));
+        if (!hit && /efectivo|cash|plata/.test(n)) hit = 'Efectivo';
+        if (!hit) return noEntendi('No reconocí ese medio de pago. Las opciones son: ' + lista.slice(0, 5).join(', ') + '.');
+        d.pago = hit; return avanzar('fecha', hit + '.');
+      }
+      if (paso === 'fecha') {
+        const f = fechaDeTexto(t), explicito = /ayer|anteayer|antes de ayer|\d/.test(n);
+        if (/\bhoy\b/.test(n) || (yes(t) && !explicito)) { d.fecha = hoyYMD(); return avanzar('ok', ''); }
+        if (explicito && f) { d.fecha = f; return avanzar('ok', ''); }
+        return noEntendi('No entendí la fecha.');
+      }
+      if (paso === 'ok') {
+        if (/\b(no|cambiar|corregir)\b/.test(n)) return abrirEdicion();
+        if (yes(t)) return guardar();
+        return noEntendi('Decime sí para guardar o no para corregir.');
+      }
+    }
+    function abrirEdicion() {
+      vivo = false; try { ss && ss.cancel(); rec2 && rec2.abort(); } catch (_) { }
+      confirmarAtajo({ tipo: d.tipo, monto: d.monto, desc: d.desc, cat: d.cat, fecha: d.fecha, pago: d.pago, lugar: '' }, '', atajoVozGuiada);
+    }
+    function guardar() {
+      const ing = d.tipo === 'Ingreso'; $c('#avChips').innerHTML = '<p class="text-sm text-slate-300">Guardando…</p>';
+      X.gsRun.withSuccessHandler(() => {
+        vivo = false; try { rec2 && rec2.abort(); } catch (_) { }
+        const msg = 'Listo, ' + (ing ? 'ingreso' : 'gasto') + ' guardado.';
+        if (!mudo && ss) { try { ss.cancel(); const u = new SpeechSynthesisUtterance(msg), v = vozMujer(); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'es-AR'; u.pitch = 1.12; ss.speak(u); } catch (_) { } }
+        cerrarAtajo(); W.data = { fecha: hoyYMD() }; W.i = 0; X.wizExito(ing ? 'Ingreso guardado' : 'Gasto guardado'); X.refrescar(); X.wizCargarOpciones();
+      }).withFailureHandler(err => { chips(); hablar('No pude guardar: ' + err.message, null); })
+        .guardarMovimiento({ monto: String(d.monto).replace('.', ','), fecha: d.fecha, tipo: ing ? 'Ingreso' : 'Egreso', categoria: d.cat, ciudad: '', lugar: '', cuenta: d.pago, descripcion: d.desc });
+    }
+
+    cuerpo.addEventListener('click', e => {
+      const c = e.target.closest('[data-c]');
+      if (c) { try { ss && ss.cancel(); rec2 && (rec2.onend = null, rec2.abort()); } catch (_) { } const v = c.dataset.c; return procesar(/^S[ií], guardar$/.test(v) ? 'sí' : /^No, corregir$/.test(v) ? 'no' : /^S[ií], esa$/.test(v) ? 'sí' : v); }
+      if (e.target.closest('#avEnv')) { const t = $c('#avTxt').value.trim(); if (t) { try { ss && ss.cancel(); rec2 && (rec2.onend = null, rec2.abort()); } catch (_) { } procesar(t); } return; }
+      if (e.target.closest('#avHab')) { try { ss && ss.cancel(); } catch (_) { } intentos = 0; return escuchar(); }
+      if (e.target.closest('#avMudo')) { mudo = !mudo; e.target.closest('#avMudo').textContent = mudo ? '🔇 Sin voz' : '🔊 Voz'; if (mudo) try { ss && ss.cancel(); } catch (_) { } return; }
+      if (e.target.closest('#avJunto')) { vivo = false; try { ss && ss.cancel(); rec2 && rec2.abort(); } catch (_) { } return atajoVoz(); }
+    });
+    $c('#avTxt').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $c('#avEnv').click(); } });
+    // al cerrar la ventana, se corta la voz y el micrófono
+    const guardia = setInterval(() => { if (!document.body.contains(cuerpo)) { vivo = false; clearInterval(guardia); try { ss && ss.cancel(); rec2 && rec2.abort(); } catch (_) { } } }, 400);
+    preguntar('Hola, te voy a ayudar a cargarlo.');
+  }
+
+  window.SFX_atajos = { voz: atajoVoz, guiada: atajoVozGuiada, scan: atajoScan };
   } catch (e) { console.error('Módulo voz/escáner:', e); }
 })();
 </textarea>
@@ -6468,6 +6655,14 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
               </div></div>
             </div>
             <div>
+              <div class="flex items-center justify-between px-1 mb-2"><p class="cf-lbl">Alertas y privacidad</p></div>
+              <section class="card p-4 space-y-3">
+              <button type="button" data-cf="alerta" id="cfAlerta" class="w-full py-3 rounded-xl border border-slate-600 text-slate-100 font-semibold"></button>
+              <button type="button" data-cf="geo" id="cfGeo" class="w-full py-3 rounded-xl border border-slate-600 text-slate-100 font-semibold"></button>
+              <p class="text-[11px] text-slate-500">La ubicación guarda solo la ciudad aproximada, para saber desde dónde se usa la app.</p>
+              </section>
+            </div>
+            <div>
               <div class="flex items-center justify-between px-1 mb-2"><p class="cf-lbl">Cuenta</p><p id="cfCuentaVal" class="text-xs font-semibold text-emerald-400 truncate max-w-[60%]"></p></div>
               <section class="card p-4 space-y-3">
               <button type="button" data-cf="cuenta" class="w-full py-3 rounded-xl border border-slate-600 text-slate-100 font-semibold">Mi cuenta y contraseña</button>
@@ -6487,13 +6682,21 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
         if (fu) { aplicarFuente(fu.dataset.fuenteOp); return marcarTema(); }
         const c = e.target.closest('[data-cf]');
         if (!c) return;
+        if (c.dataset.cf === 'alerta') { try { localStorage.getItem('sf_alerta') === 'off' ? localStorage.removeItem('sf_alerta') : localStorage.setItem('sf_alerta', 'off'); } catch (_) { } marcarAlertas(); if (localStorage.getItem('sf_alerta') !== 'off') { sfAlertaT = 0; window.sfAlerta(); } return; }
+        if (c.dataset.cf === 'geo') { window.sfGeoCambiar(window.sfGeoEstado() !== 'si'); marcarAlertas(); return; }
         if (c.dataset.cf === 'cuenta') return abrirCuenta();
         if (c.dataset.cf === 'salir') return cerrarSesion();
       });
     }
     cargarFuentes();
     p.style.display = 'flex';
-    marcarTema();
+    marcarTema(); marcarAlertas();
+  }
+  function marcarAlertas() {
+    const a = g('cfAlerta'), l = g('cfGeo'); if (!a || !l) return;
+    let off = false; try { off = localStorage.getItem('sf_alerta') === 'off'; } catch (_) { }
+    a.textContent = off ? '🔕 Sonido y confeti: apagados' : '🔔 Sonido y confeti: activos';
+    l.textContent = window.sfGeoEstado() === 'si' ? '📍 Ubicación aproximada: activada' : '📍 Ubicación aproximada: desactivada';
   }
   function marcarTema() {
     const t = temaGuardado();
@@ -6542,11 +6745,117 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
   }
   function desmorph() { cerrarMorph(true); }
 
+  // ----- Alerta de notificación nueva: confeti + sonido + vibración -----
+  let sfAudioCtx = null;
+  function sfAudio() {
+    try { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; if (!sfAudioCtx) sfAudioCtx = new AC(); if (sfAudioCtx.state === 'suspended') sfAudioCtx.resume(); return sfAudioCtx; } catch (_) { return null; }
+  }
+  // El navegador solo deja sonar después de un toque: lo "despertamos" con el primero
+  ['pointerdown', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, () => { sfAudio(); }, { once: true, passive: true }));
+  function sfSonido() {
+    const a = sfAudio(); if (!a || a.state !== 'running') return;
+    const t0 = a.currentTime;
+    [[880, 0, .16], [1318.5, .14, .16], [1760, .28, .34]].forEach(n => {
+      const o = a.createOscillator(), v = a.createGain();
+      o.type = 'sine'; o.frequency.value = n[0];
+      v.gain.setValueAtTime(0.0001, t0 + n[1]); v.gain.exponentialRampToValueAtTime(0.22, t0 + n[1] + .02); v.gain.exponentialRampToValueAtTime(0.0001, t0 + n[1] + n[2]);
+      o.connect(v); v.connect(a.destination); o.start(t0 + n[1]); o.stop(t0 + n[1] + n[2] + .05);
+    });
+  }
+  function sfConfeti() {
+    try {
+      if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const c = document.createElement('canvas'), W = innerWidth, H = innerHeight, dpr = Math.min(2, devicePixelRatio || 1);
+      c.width = W * dpr; c.height = H * dpr; c.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:300';
+      document.body.appendChild(c);
+      const x = c.getContext('2d'); x.scale(dpr, dpr);
+      const cols = ['#34d399', '#f5b83d', '#60a5fa', '#fb7185', '#c084fc', '#f97316'], N = W < 600 ? 70 : 120;
+      const P = Array.from({ length: N }, () => ({ x: W / 2 + (Math.random() - .5) * W * .3, y: H * .28, vx: (Math.random() - .5) * 11, vy: -Math.random() * 10 - 3, w: 5 + Math.random() * 6, h: 3 + Math.random() * 5, r: Math.random() * 6, vr: (Math.random() - .5) * .4, c: cols[(Math.random() * cols.length) | 0] }));
+      const ini = performance.now();
+      (function paso(t) {
+        const e = t - ini; x.clearRect(0, 0, W, H);
+        P.forEach(p => { p.vy += .28; p.vx *= .992; p.x += p.vx; p.y += p.vy; p.r += p.vr; x.save(); x.globalAlpha = Math.max(0, 1 - e / 2600); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); x.restore(); });
+        if (e < 2600) requestAnimationFrame(paso); else c.remove();
+      })(ini);
+    } catch (_) { }
+  }
+  let sfAlertaT = 0;
+  window.sfAlerta = function (silencio) {
+    if (document.hidden || Date.now() - sfAlertaT < 4000) return;       // una sola vez por tanda de avisos
+    sfAlertaT = Date.now();
+    try { if (localStorage.getItem('sf_alerta') === 'off') return; } catch (_) { }
+    sfConfeti(); sfSonido();
+    try { navigator.vibrate && navigator.vibrate([140, 70, 140, 70, 220]); } catch (_) { }
+  };
+  let campanaPrev = null;
+
+  // ----- Ubicación aproximada (solo con permiso; se guarda la ciudad) -----
+  const geoEst = () => { try { return localStorage.getItem('sf_geo'); } catch (_) { return null; } };
+  const geoSet = v => { try { v ? localStorage.setItem('sf_geo', v) : localStorage.removeItem('sf_geo'); } catch (_) { } };
+  function geoEnviar() {
+    if (!navigator.geolocation || geoEst() !== 'si') return;
+    let t = 0; try { t = Number(localStorage.getItem('sf_geo_t') || 0); } catch (_) { }
+    if (Date.now() - t < 6 * 3600 * 1000) return;
+    try { localStorage.setItem('sf_geo_t', String(Date.now())); } catch (_) { }
+    navigator.geolocation.getCurrentPosition(pos => {
+      gsRunReal.withSuccessHandler(() => {}).withFailureHandler(() => {}).api(SF.token, 'ubicacion', [pos.coords.latitude, pos.coords.longitude, etiquetaDispositivo()]);
+    }, err => {
+      if (err && err.code === 1) { geoSet('no'); }                    // el navegador le negó el permiso: no insistimos
+      else { try { localStorage.removeItem('sf_geo_t'); } catch (_) { } }
+    }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 3600000 });
+  }
+  function geoPreguntar() {
+    if (geoEst() || !navigator.geolocation || document.getElementById('sfGeoAv')) return;
+    const b = document.createElement('div'); b.id = 'sfGeoAv';
+    b.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:84px;width:min(92vw,420px);z-index:118';
+    b.innerHTML = `<div class="card p-4 space-y-3" style="box-shadow:0 12px 40px rgb(0 0 0 / .5)">
+      <p class="font-semibold text-white">📍 ¿Compartís tu ubicación aproximada?</p>
+      <p class="text-xs text-slate-300">Solo guardamos la ciudad desde donde usás la app, para saber dónde se usa más. No se comparte con nadie y la podés apagar cuando quieras en Configuración.</p>
+      <div class="flex gap-2"><button type="button" data-g="no" class="flex-1 py-2.5 rounded-xl border border-slate-600 text-slate-200 text-sm font-semibold">No, gracias</button>
+      <button type="button" data-g="si" class="flex-1 py-2.5 rounded-xl bg-emerald-400 text-onacc text-sm font-bold">Permitir</button></div></div>`;
+    b.addEventListener('click', e => {
+      const x = e.target.closest('[data-g]'); if (!x) return;
+      geoSet(x.dataset.g); b.remove(); if (x.dataset.g === 'si') geoEnviar();
+    });
+    document.body.appendChild(b);
+  }
+  function geoTick() {
+    if (!SF.token) return;
+    if (geoEst() === 'si') geoEnviar(); else if (!geoEst()) geoPreguntar();
+  }
+  window.sfGeoEstado = geoEst;
+  window.sfGeoCambiar = on => {
+    if (on) { geoSet('si'); try { localStorage.removeItem('sf_geo_t'); } catch (_) { } geoEnviar(); }
+    else { geoSet('no'); gsRunReal.withSuccessHandler(() => {}).withFailureHandler(() => {}).api(SF.token, 'ubicacionBorrar', []); }
+  };
+  // Panel del administrador: desde dónde se usa la app
+  function abrirUbicaciones() {
+    const p = pantalla('pantUbi', 'Dónde se usa la app', false), c = cuerpoDe(p);
+    msgCargando(c);
+    gsRun.withSuccessHandler(r => {
+      const L = (r && r.ciudades) || [], U = (r && r.usuarios) || [], max = Math.max(1, ...L.map(x => x.visitas));
+      if (!L.length) { c.innerHTML = '<div class="card p-6 text-center space-y-2"><p class="text-white font-semibold">Todavía no hay ubicaciones</p><p class="text-xs text-slate-400">Aparecen cuando los usuarios aceptan compartir su ubicación aproximada.</p></div>'; return; }
+      const fechaU = f => String(f || '').split(' ')[0].split('-').reverse().join('/');
+      c.innerHTML = `<div class="ubi-wrap" style="display:flex;flex-direction:column;gap:.9rem;padding-bottom:2rem">
+        <div class="card p-4 text-center"><p class="text-[11px] text-slate-400">Últimos ${r.dias} días</p>
+          <p class="text-2xl font-extrabold text-white">${L.length} ${L.length === 1 ? 'ciudad' : 'ciudades'}</p>
+          <p class="text-xs text-slate-400">${U.length} ${U.length === 1 ? 'usuario' : 'usuarios'} con ubicación</p></div>
+        <div class="card p-4 space-y-3"><p class="text-xs uppercase tracking-wider text-slate-400">Dónde más se usa</p>
+          ${L.map(x => `<div><div class="flex justify-between gap-2 text-sm"><span class="font-semibold text-white truncate">${esc(x.ciudad)}${x.provincia ? ' <span class="text-slate-400 font-normal">· ' + esc(x.provincia) + '</span>' : ''}</span><span class="text-slate-300 whitespace-nowrap">${x.visitas} ${x.visitas === 1 ? 'ingreso' : 'ingresos'}</span></div>
+            <div style="height:7px;border-radius:9px;background:rgb(var(--s-700));margin-top:.35rem"><div style="height:100%;width:${Math.max(4, Math.round(x.visitas / max * 100))}%;border-radius:9px;background:rgb(var(--acc))"></div></div>
+            <p class="text-[11px] text-slate-400 mt-1">${x.usuarios.map(esc).join(', ')} · último: ${fechaU(x.ultima)}</p></div>`).join('')}</div>
+        <div class="card p-4 space-y-2"><p class="text-xs uppercase tracking-wider text-slate-400">Última ubicación por usuario</p>
+          ${U.map(x => `<div class="flex justify-between gap-2 text-sm"><span class="font-semibold text-white">${esc(x.usuario)}</span><span class="text-slate-300 text-right">${esc(x.ciudad)} · ${fechaU(x.fecha)}</span></div>`).join('')}</div></div>`;
+    }).withFailureHandler(e => msgError(c, e)).adminUbicaciones(90);
+  }
+  document.addEventListener('click', e => { if (e.target.closest('[data-ubi]') && SF.rol === 'admin') abrirUbicaciones(); });
   // ----- Notificaciones (campanita) -----
   const modalAv = g('modalAvisos'), avBody = g('avisosBody'), avTitulo = g('avisosTitulo');
   const fechaCorta = f => esc(f || '');
 
   function pintarCampana(n) {
+    if (campanaPrev !== null && n > campanaPrev) window.sfAlerta();
+    campanaPrev = n;
     const b = g('campanaN');
     b.textContent = n > 9 ? '9+' : String(n);
     b.classList.toggle('hidden', !(n > 0));
@@ -8082,7 +8391,7 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
   let capLista = [], capOpc = { categorias: [], cuentas: [] }, capCfg = null, capClaveNueva = '', capProb = null;
   const CAP_FLAG = 'sf_cap';
   function capBadge() {
-    const n = capLista.length; window.__sfCapN = n;
+    const n = capLista.length; if (window.__sfCapN !== undefined && n > window.__sfCapN && window.sfAlerta) window.sfAlerta(); window.__sfCapN = n;
     document.querySelectorAll('[data-drawer="capturas"] .cap-n').forEach(b => { b.textContent = n; b.style.display = n ? '' : 'none'; });
   }
   function capRefrescar(silencio) {
@@ -8161,6 +8470,7 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
       <p class="cap-p">Cuando tu banco o tarjeta te avise una compra, el aviso llega acá como <b>pendiente</b>. Vos lo confirmás con un toque y se carga como movimiento.</p>
       ${capClaveNueva ? `<div class="cap-clave"><p>Tu clave (guardala ahora, no se vuelve a mostrar):</p><code class="cap-code" data-a="copiar" data-t="${esc(capClaveNueva)}">${esc(capClaveNueva)}</code></div>` : ''}
       <div class="cap-bt"><button type="button" data-a="gen" class="cap-sec">${tiene ? 'Generar clave nueva' : 'Generar mi clave'}</button>${tiene ? '<button type="button" data-a="rev" class="cap-sec cap-rojo">Desconectar</button>' : ''}</div>
+      <div class="cap-bt"><button type="button" data-a="alerta" class="cap-sec">🔔 Probar alerta</button><button type="button" data-a="alertaSw" class="cap-sec">${(() => { try { return localStorage.getItem('sf_alerta') === 'off' ? '🔕 Alertas: apagadas' : '🔔 Alertas: activas'; } catch (_) { return ''; } })()}</button></div>
       <details class="cap-det"><summary>Probar cómo se lee un aviso</summary><textarea id="capProbTxt" class="sf-inp" rows="3" placeholder="Pegá acá el texto de un aviso real"></textarea>
         <div class="cap-bt"><button type="button" data-a="probar" class="cap-ok">Probar</button></div><div id="capProbRes">${capProb ? capProbHtml(capProb) : ''}</div></details>
     </div>`;
@@ -8179,6 +8489,8 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
     const b = e.target.closest('[data-a]'); if (!b) return;
     const a = b.dataset.a, card = b.closest('.cap-it'), it = card ? capLista[+card.dataset.i] : null;
     if (a === 'copiar') { try { navigator.clipboard.writeText(b.dataset.t); toast('Copiado'); } catch (_) { } return; }
+    if (a === 'alerta') { sfAlertaT = 0; window.sfAlerta(); try { if (localStorage.getItem('sf_alerta') === 'off') toast('Las alertas están apagadas', false); } catch (_) { } return; }
+    if (a === 'alertaSw') { try { const off = localStorage.getItem('sf_alerta') === 'off'; if (off) localStorage.removeItem('sf_alerta'); else localStorage.setItem('sf_alerta', 'off'); } catch (_) { } capPintar(); return; }
     if (a === 'tipo') { card.querySelectorAll('.cap-tipo button').forEach(x => x.classList.toggle('on', x === b)); return; }
     if (a === 'gen') {
       gsRun.withSuccessHandler(r => { capCfg = r; capClaveNueva = r.clave || ''; try { localStorage.setItem(CAP_FLAG, '1'); } catch (_) { } capPintar(); })
@@ -8494,6 +8806,7 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
   function latir() {
     if (!SF.token || document.hidden) return;
     gsRunReal.withSuccessHandler(() => {}).withFailureHandler(() => {}).api(SF.token, 'latido', [etiquetaDispositivo()]);
+    try { geoTick(); } catch (_) { }
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) latir(); });
 
@@ -8926,7 +9239,11 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
       usuLista = res.usuarios || []; usuReg = !!res.registroAbierto;
       const btn = (a, v, i, t, estilo) => `<button type="button" data-u-a="${a}" data-v="${v}" data-i="${i}" class="px-3 py-1.5 rounded-lg text-xs font-semibold" style="${estilo}">${t}</button>`;
       const neutro = 'background:rgb(var(--s-700));color:rgb(var(--s-100))', rojo = 'background:rgb(var(--neg) / .18);color:rgb(var(--neg))', verde = 'background:rgb(var(--pos));color:#fff';
-      c.innerHTML = `<button type="button" data-comparar class="card p-4 w-full flex items-center gap-3 text-left" style="padding-inline:1rem">
+      c.innerHTML = `<button type="button" data-ubi class="card p-4 w-full flex items-center gap-3 text-left" style="padding-inline:1rem">
+          <span class="shrink-0 flex items-center justify-center rounded-xl text-xl" style="width:2.6rem;height:2.6rem;background:rgb(var(--acc) / .18)">📍</span>
+          <span class="min-w-0 flex-1"><span class="block font-semibold text-white">Dónde se usa la app</span><span class="block text-[11px] text-slate-400">Ciudades desde las que ingresan los usuarios</span></span>
+          <span class="text-slate-400 text-xl">›</span></button>
+        <button type="button" data-comparar class="card p-4 w-full flex items-center gap-3 text-left" style="padding-inline:1rem">
           <span class="shrink-0 flex items-center justify-center rounded-xl text-xl" style="width:2.6rem;height:2.6rem;background:rgb(var(--acc) / .18)">📊</span>
           <span class="min-w-0 flex-1"><span class="block font-semibold text-white">Comparar usuarios</span><span class="block text-[11px] text-slate-400">Tiempo de uso y horarios entre los usuarios que elijas</span></span>
           <span class="text-slate-400 text-xl">›</span></button>
@@ -9026,6 +9343,7 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
   const MQ = window.matchMedia('(min-width: 1024px)');
   const $ = id => document.getElementById(id);
   const ICO = {
+    pin: '<path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
     scan: '<path d="M4 8V6a2 2 0 012-2h2M16 4h2a2 2 0 012 2v2M20 16v2a2 2 0 01-2 2h-2M8 20H6a2 2 0 01-2-2v-2M7 12h10"/>', mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>',
     home: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>', stats: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', inv: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
     card: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>', list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
@@ -9053,7 +9371,7 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
 
   // Pantallas que se abren encima (de la más específica a la más general)
   const PANTALLAS = [
-    ['pantUsuCmp', 'usuarios'], ['pantUsuSes', 'usuarios'], ['pantUsuDet', 'usuarios'], ['pantUsu', 'usuarios'], ['pantSim', 'prestamos'], ['pantPrest', 'prestamos'], ['pantMetas', 'metas'], ['pantCap', 'capturas'],
+    ['pantUsuCmp', 'usuarios'], ['pantUbi', 'usuarios'], ['pantUsuSes', 'usuarios'], ['pantUsuDet', 'usuarios'], ['pantUsu', 'usuarios'], ['pantSim', 'prestamos'], ['pantPrest', 'prestamos'], ['pantMetas', 'metas'], ['pantCap', 'capturas'],
     ['pantFijos', 'fijos'], ['pantRegla', 'regla'], ['modalRes', 'cuotas'], ['pantRes', 'resumenes'], ['pantComp', 'comparativas'], ['pantMercado', 'mercado'], ['pantMov', 'movimientos'],
     ['modalHist', 'historial'], ['pantConf', 'configuracion'], ['pantTarj', 'cuotas']
   ];
@@ -9904,14 +10222,14 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
       '<div id="dkUsuK">' + k('users', '#60a5fa', 'Usuarios', String(L.length), act.length + (act.length === 1 ? ' activo' : ' activos'), '') + k('bank', '#fbbf24', 'Pendientes', String(pend.length), 'Esperan aprobación', '') +
       k('dl', '#34d399', 'Pagos a confirmar', String(rev.length), 'Transferencia', '') + k('wallet', '#a78bfa', 'Ingresos por suscripción', pesos(ingreso), 'Este mes', 'text-emerald-400') + '</div>' +
       '<div class="card dk-usu-reg"><div><b>' + (D.reg ? 'Registro abierto' : 'Registro cerrado') + '</b><small>' + (D.reg ? 'Cualquiera puede pedir una cuenta y vos la aprobás' : 'Solo vos podés crear cuentas') + '</small></div>' +
-      '<div class="dk-usu-bt"><button type="button" id="dkUsuNew" class="dk-ub">' + svg('plus') + ' Nuevo usuario</button><button type="button" class="dk-ub" data-comparar>' + svg('stats') + ' Comparar usuarios</button></div><button type="button" class="dk-sw' + (D.reg ? ' on' : '') + '" data-u-a="registro" data-v="' + (D.reg ? '0' : '1') + '" data-i="0" aria-label="Registro abierto"><i></i></button></div>' +
+      '<div class="dk-usu-bt"><button type="button" id="dkUsuNew" class="dk-ub">' + svg('plus') + ' Nuevo usuario</button><button type="button" class="dk-ub" data-comparar>' + svg('stats') + ' Comparar usuarios</button><button type="button" class="dk-ub" data-ubi>' + svg('pin') + ' Dónde se usa</button></div><button type="button" class="dk-sw' + (D.reg ? ' on' : '') + '" data-u-a="registro" data-v="' + (D.reg ? '0' : '1') + '" data-i="0" aria-label="Registro abierto"><i></i></button></div>' +
       '<div class="dk-usu-g">' + L.map(card).join('') + '</div></div>';
     $('dkUsuNew').onclick = () => { const m = p.querySelector('[data-p="mas"]'); if (m) m.click(); };
   }
 
   // Pantallas de detalle de usuarios: botón Volver (el encabezado con la flecha no se ve en escritorio)
   function volverDesk() {
-    ['pantUsuDet', 'pantUsuSes', 'pantUsuCmp', 'pantSim'].forEach(id => {
+    ['pantUsuDet', 'pantUsuSes', 'pantUsuCmp', 'pantUbi', 'pantSim'].forEach(id => {
       const p = $(id); if (!p || !visible(p) || p.querySelector('.dk-volver')) return;
       const sc = p.querySelector('.flex-1.overflow-y-auto'), back = p.querySelector('[data-p="back"]'); if (!sc || !back) return;
       const b = document.createElement('button'); b.type = 'button'; b.className = 'dk-volver'; b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg><span>Volver</span>'; b.onclick = () => back.click();
