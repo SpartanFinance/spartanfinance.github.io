@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v114';
+  window.SF_VERSION = 'v115';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -410,6 +410,26 @@
   #drawerFondo.abierto { opacity:1; pointer-events:auto; }
   #drawer { transform:translateX(-102%); transition:transform .28s cubic-bezier(.3,.8,.3,1); }
   #drawer.abierto { transform:none; }
+
+  /* ---- Gastos pendientes ---- */
+  .cap-wrap { display:flex; flex-direction:column; gap:.9rem; padding-bottom:2rem; }
+  .cap-cfg { padding:1rem 1.1rem; } .cap-h { display:flex; justify-content:space-between; align-items:center; font-weight:700; cursor:pointer; list-style:none; } .cap-h span { font-size:.75rem; font-weight:500; color:rgb(var(--s-400)); }
+  .cap-p { font-size:.85rem; color:rgb(var(--s-300)); margin:.7rem 0; } .cap-grid { display:flex; flex-direction:column; gap:.9rem; }
+  .cap-it { padding:1rem 1.1rem; display:flex; flex-direction:column; gap:.65rem; }
+  .cap-top { display:flex; align-items:center; justify-content:space-between; gap:.5rem; } .cap-cuando { font-size:.72rem; color:rgb(var(--s-400)); }
+  .cap-tipo { display:inline-flex; border-radius:9999px; background:rgb(var(--s-700) / .6); padding:3px; } .cap-tipo button { padding:.3rem .85rem; border-radius:9999px; font-size:.8rem; font-weight:600; color:rgb(var(--s-300)); } .cap-tipo button.on { background:rgb(var(--acc)); color:rgb(var(--onacc)); }
+  .cap-l { display:flex; flex-direction:column; gap:.25rem; flex:1; min-width:0; } .cap-l > span { font-size:.72rem; color:rgb(var(--s-400)); } .cap-l small { font-size:.7rem; color:rgb(var(--s-400)); }
+  .cap-dos { display:flex; gap:.6rem; } .cap-av { font-size:.78rem; color:#f5a524; font-weight:600; } .cap-rojo { color:#f43f5e; }
+  .cap-bt { display:flex; gap:.6rem; margin-top:.4rem; } .cap-bt button { flex:1; padding:.65rem; border-radius:.8rem; font-weight:700; font-size:.88rem; }
+  .cap-ok { background:rgb(var(--pos)); color:#fff; } .cap-sec { background:rgb(var(--s-700)); color:rgb(var(--s-100)); } .cap-bt button:disabled { opacity:.5; }
+  .cap-det { margin-top:.7rem; font-size:.82rem; } .cap-det summary { cursor:pointer; font-weight:600; color:rgb(var(--s-200)); } .cap-det p { margin-top:.4rem; color:rgb(var(--s-400)); word-break:break-word; white-space:pre-wrap; }
+  .cap-ol { margin:.5rem 0 0 1.1rem; list-style:decimal; display:flex; flex-direction:column; gap:.4rem; color:rgb(var(--s-300)); }
+  .cap-code { display:inline-block; max-width:100%; padding:.15rem .45rem; border-radius:.45rem; background:rgb(var(--s-700)); font-family:ui-monospace,monospace; font-size:.76rem; word-break:break-all; cursor:pointer; }
+  .cap-clave { margin:.6rem 0; padding:.7rem; border-radius:.8rem; background:rgb(var(--pos) / .12); } .cap-clave p { font-size:.78rem; margin-bottom:.35rem; }
+  .cap-pf { display:flex; justify-content:space-between; padding:.35rem 0; border-bottom:1px solid rgb(var(--s-700)); font-size:.84rem; } .cap-pf span { color:rgb(var(--s-400)); }
+  .cap-vacio { padding:2rem 1rem; text-align:center; } .cap-vacio small { color:rgb(var(--s-400)); }
+  #capProbTxt { margin-top:.5rem; }
+  body.sf-desk .cap-wrap { max-width:1100px; margin:0 auto; } body.sf-desk .cap-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
   .drawer-item { display:flex; align-items:center; gap:.85rem; width:100%; padding:.8rem 1rem; border-radius:.9rem; font-weight:600; font-size:.95rem; text-align:left; color:rgb(var(--s-100)); }
   .drawer-icon { width:2.6rem; height:2.6rem; flex-shrink:0; display:flex; align-items:center; justify-content:center; border-radius:9999px; background:rgb(var(--s-700) / .6); color:rgb(var(--s-100)); }
   .drawer-icon:active { background:rgb(var(--acc) / .2); color:rgb(var(--acc)); }
@@ -541,15 +561,15 @@
   body.sf-desk #tab-nuevo { max-width:760px !important; padding-top:12px; }
 
   /* Pantallas que se abren encima: ocupan el área de contenido */
-  body.sf-desk :is(#pantMov,#pantMercado,#pantComp,#pantRegla,#pantRes,#pantFijos,#pantMetas,#pantPrest,#pantSim,#pantUsu,#pantUsuDet,#pantUsuSes,#pantUsuCmp,#pantConf,#pantTarj,#modalHist,#modalRes,#modalInvDet,#modalCuotaDet) {
+  body.sf-desk :is(#pantMov,#pantMercado,#pantComp,#pantRegla,#pantRes,#pantFijos,#pantMetas,#pantCap,#pantPrest,#pantSim,#pantUsu,#pantUsuDet,#pantUsuSes,#pantUsuCmp,#pantConf,#pantTarj,#modalHist,#modalRes,#modalInvDet,#modalCuotaDet) {
     left:var(--dk-w) !important; top:var(--dk-h) !important; }
-  body.sf-desk :is(#pantMov,#pantMercado,#pantComp,#pantRegla,#pantRes,#pantFijos,#pantMetas,#pantPrest,#pantSim,#pantUsu,#pantUsuDet,#pantUsuSes,#pantUsuCmp,#pantConf,#modalHist,#modalRes) > div:first-child:not(.flex-1) { display:none !important; }
-  body.sf-desk :is(#pantMov,#pantMercado,#pantComp,#pantRegla,#pantRes,#pantFijos,#pantMetas,#pantPrest,#pantSim,#pantUsu,#pantUsuDet,#pantUsuSes,#pantUsuCmp,#pantConf,#modalHist,#modalRes) .max-w-\[440px\] { max-width:1560px !important; padding-left:32px; padding-right:32px; }
+  body.sf-desk :is(#pantMov,#pantMercado,#pantComp,#pantRegla,#pantRes,#pantFijos,#pantMetas,#pantCap,#pantPrest,#pantSim,#pantUsu,#pantUsuDet,#pantUsuSes,#pantUsuCmp,#pantConf,#modalHist,#modalRes) > div:first-child:not(.flex-1) { display:none !important; }
+  body.sf-desk :is(#pantMov,#pantMercado,#pantComp,#pantRegla,#pantRes,#pantFijos,#pantMetas,#pantCap,#pantPrest,#pantSim,#pantUsu,#pantUsuDet,#pantUsuSes,#pantUsuCmp,#pantConf,#modalHist,#modalRes) .max-w-\[440px\] { max-width:1560px !important; padding-left:32px; padding-right:32px; }
 
   /* Contenido de cada pantalla: cuadrícula de tarjetas */
-  body.sf-desk :is(#pantMov,#pantMercado,#pantComp,#pantRegla,#pantRes,#pantFijos,#pantMetas,#pantPrest,#pantSim,#pantUsu,#pantUsuDet,#pantUsuSes,#pantUsuCmp,#pantConf) .flex-1.overflow-y-auto > div, body.sf-desk #histBody { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:18px; align-items:start; padding-top:8px; }
-  body.sf-desk :is(#pantMov,#pantMercado,#pantComp,#pantRegla,#pantRes,#pantFijos,#pantMetas,#pantPrest,#pantSim,#pantUsu,#pantUsuDet,#pantUsuSes,#pantUsuCmp,#pantConf) .flex-1.overflow-y-auto > div > *, body.sf-desk #histBody > * { margin:0 !important; grid-column:1 / -1; min-width:0; }
-  body.sf-desk :is(#pantMov,#pantMercado,#pantComp,#pantRegla,#pantRes,#pantFijos,#pantMetas,#pantPrest,#pantSim,#pantUsu,#pantUsuDet,#pantUsuSes,#pantUsuCmp,#pantConf) .flex-1.overflow-y-auto { padding-top:4px; }
+  body.sf-desk :is(#pantMov,#pantMercado,#pantComp,#pantRegla,#pantRes,#pantFijos,#pantMetas,#pantCap,#pantPrest,#pantSim,#pantUsu,#pantUsuDet,#pantUsuSes,#pantUsuCmp,#pantConf) .flex-1.overflow-y-auto > div, body.sf-desk #histBody { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:18px; align-items:start; padding-top:8px; }
+  body.sf-desk :is(#pantMov,#pantMercado,#pantComp,#pantRegla,#pantRes,#pantFijos,#pantMetas,#pantCap,#pantPrest,#pantSim,#pantUsu,#pantUsuDet,#pantUsuSes,#pantUsuCmp,#pantConf) .flex-1.overflow-y-auto > div > *, body.sf-desk #histBody > * { margin:0 !important; grid-column:1 / -1; min-width:0; }
+  body.sf-desk :is(#pantMov,#pantMercado,#pantComp,#pantRegla,#pantRes,#pantFijos,#pantMetas,#pantCap,#pantPrest,#pantSim,#pantUsu,#pantUsuDet,#pantUsuSes,#pantUsuCmp,#pantConf) .flex-1.overflow-y-auto { padding-top:4px; }
   /* tarjetas de a tres */
   body.sf-desk #pantRes .flex-1.overflow-y-auto > div > .card, body.sf-desk #pantPrest .flex-1.overflow-y-auto > div > .card, body.sf-desk #pantMetas .flex-1.overflow-y-auto > div > .card:not(:last-child),
   body.sf-desk #pantUsu .flex-1.overflow-y-auto > div > .card.cursor-pointer { grid-column:span 4; }
@@ -1495,7 +1515,7 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
   // Cualquier escritura (guardar, editar, eliminar, pagar…) borra la caché para no mostrar datos viejos.
   const SWR_LEE = new Set(['getDashboardData', 'getRetiros', 'getHistorialRetiros', 'getDetalleGastos', 'getDetalleCuentas', 'getPendientes', 'getResumenMensual', 'getAhorros', 'getHistorialAhorros', 'getIngresosInversiones', 'getMetas', 'getPrestamos', 'getEvolucionAhorros', 'getGananciasPeriodo', 'getGastosFijos', 'getDetalleInversion', 'getResumenMes', 'getGastosVista', 'getIngresosVista', 'getHomeAnio', 'getInversionesVista', 'getEvolucionMensual', 'getMovimientosLista', 'getTarjetas', 'getOpciones', 'getDolarOficial', 'getMercado', 'getUVAActual']);
   const SWR_VOL = new Set(['getDolarOficial', 'getMercado', 'getUVAActual']);
-  const SWR_NOINV = /^(latido|avisos|admin|estadoPago|verificarPago|pagarMP|avisarTransferencia|avisoResumen|cambiarMiClave|compartirMiPlanilla|getPrecioActual|getVistaFinalizar)/;
+  const SWR_NOINV = /^(capturas|latido|avisos|admin|estadoPago|verificarPago|pagarMP|avisarTransferencia|avisoResumen|cambiarMiClave|compartirMiPlanilla|getPrecioActual|getVistaFinalizar)/;
   const SWR_FRESCO = 15000, SWR_FRESCO_VOL = 60000, SWR_MAX = 3 * 864e5, SWR_P = 'sf_c1:';
   const swrMem = new Map(), swrVuelo = new Map(), swrLat = [];
   const swrKey = (n, a) => String(SF.token || '?').slice(-12) + '|' + n + '|' + JSON.stringify(a);
@@ -1678,6 +1698,10 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
     <button type="button" data-drawer="prestamos" class="drawer-item">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
       Préstamos
+    </button>
+    <button type="button" data-drawer="capturas" class="drawer-item">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 002 2h16a2 2 0 002-2v-6l-3.45-6.89A2 2 0 0016.76 4H7.24a2 2 0 00-1.79 1.11z"/></svg>
+      Gastos pendientes <span class="cap-n" style="display:none;margin-left:auto;min-width:1.4rem;height:1.4rem;padding:0 .4rem;border-radius:9999px;background:rgb(var(--acc));color:rgb(var(--onacc));font-size:.72rem;font-weight:700;align-items:center;justify-content:center"></span>
     </button>
     <button type="button" data-drawer="metas" class="drawer-item">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>
@@ -6267,6 +6291,7 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
       case 'comparativas': return abrirComparativas();
       case 'prestamos': return abrirPrestamos();
       case 'metas': return abrirMetas();
+      case 'capturas': return abrirCapturas();
       case 'regla': return abrirRegla();
       case 'fijos': return abrirFijos();
       case 'historial': return abrirHist(false);
@@ -7925,6 +7950,130 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
   // ---------- Metas ----------
   let metasLista = [];
   window.__sfMetas = () => metasLista; window.sfEmojiMeta = n => emojiPara(n) || '🎯';
+
+  // ===== Gastos pendientes (captura automática de avisos del banco) =====
+  let capLista = [], capOpc = { categorias: [], cuentas: [] }, capCfg = null, capClaveNueva = '', capProb = null;
+  const CAP_FLAG = 'sf_cap';
+  function capBadge() {
+    const n = capLista.length; window.__sfCapN = n;
+    document.querySelectorAll('[data-drawer="capturas"] .cap-n').forEach(b => { b.textContent = n; b.style.display = n ? '' : 'none'; });
+  }
+  function capRefrescar(silencio) {
+    gsRun.withSuccessHandler(r => { capLista = r || []; capBadge(); if (!silencio) capPintar(); else if (g('pantCap') && g('pantCap').style.display === 'flex') capPintar(); })
+      .withFailureHandler(e => { if (!silencio) msgError(cuerpoDe(g('pantCap')), e); }).capturasListar();
+  }
+  function abrirCapturas() {
+    const p = pantalla('pantCap', 'Gastos pendientes', false);
+    if (!p._ok) {
+      p._ok = true;
+      const c = cuerpoDe(p);
+      c.addEventListener('click', capClick);
+      c.addEventListener('input', e => { if (e.target.id === 'capProbTxt') capProb = null; });
+    }
+    const c = cuerpoDe(p);
+    if (!capLista.length) msgCargando(c);
+    gsRun.withSuccessHandler(o => { capOpc = o || capOpc; }).getOpciones();
+    gsRun.withSuccessHandler(r => { capCfg = r; capRefrescar(false); }).withFailureHandler(e => msgError(c, e)).capturasClave('estado');
+  }
+  const capF = n => Number.isFinite(n) ? n.toLocaleString('es-AR', { maximumFractionDigits: 2 }) : '';
+  function capItem(it, i) {
+    const usd = it.moneda === 'USD', rate = usd ? (usdRate() || 0) : 0;
+    const monto = usd ? (rate ? Math.round(it.monto * rate) : '') : (it.monto || '');
+    const cats = [...new Set([...(capOpc.categorias || []).map(x => typeof x === 'string' ? x : (x && x.nombre) || ''), it.categoria].filter(Boolean))];
+    const ctas = (capOpc.cuentas || []).map(x => typeof x === 'string' ? x : (x && x.nombre) || '').filter(Boolean);
+    let ult = ''; try { ult = localStorage.getItem('sf_cap_cta') || ''; } catch (_) { }
+    const sel = (cls, arr, v, vacio) => `<select class="sf-inp ${cls}" data-f="${cls}"><option value="">${vacio}</option>${arr.map(o => `<option value="${esc(o)}" ${o === v ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+    return `<div class="card cap-it" data-i="${i}">
+      <div class="cap-top"><div class="cap-tipo"><button type="button" data-a="tipo" data-v="Egreso" class="${it.tipo === 'Egreso' ? 'on' : ''}">Gasto</button><button type="button" data-a="tipo" data-v="Ingreso" class="${it.tipo === 'Ingreso' ? 'on' : ''}">Ingreso</button></div>
+        <span class="cap-cuando">${esc(it.recibido)}${it.origen ? ' · ' + esc(it.origen) : ''}</span></div>
+      ${it.dup ? '<p class="cap-av">⚠ Parece que este gasto ya está cargado</p>' : ''}
+      ${!it.monto ? '<p class="cap-av cap-rojo">No pude leer el monto: completalo para confirmar</p>' : ''}
+      <label class="cap-l"><span>Monto ($)</span><input class="sf-inp" data-f="monto" inputmode="decimal" value="${monto === '' ? '' : esc(capF(monto))}" placeholder="0">${usd ? `<small>El aviso decía USD ${capF(it.monto)}${rate ? ' · convertido al dólar oficial' : ' · ingresá el monto en pesos'}</small>` : ''}</label>
+      <label class="cap-l"><span>Comercio</span><input class="sf-inp" data-f="comercio" maxlength="60" value="${esc(it.comercio)}" placeholder="¿Dónde fue?"></label>
+      <div class="cap-dos"><label class="cap-l"><span>Categoría</span>${sel('categoria', cats, it.categoria, 'Elegí…')}</label><label class="cap-l"><span>Cuenta / medio</span>${sel('cuenta', ctas, ult, 'Elegí…')}</label></div>
+      <label class="cap-l"><span>Fecha</span><input class="sf-inp" type="date" data-f="fecha" value="${esc(it.fecha)}"></label>
+      ${it.texto ? `<details class="cap-det"><summary>Ver aviso original</summary><p>${esc(it.texto)}</p></details>` : ''}
+      <div class="cap-bt"><button type="button" data-a="desc" class="cap-sec">Descartar</button><button type="button" data-a="ok" class="cap-ok">Confirmar</button></div></div>`;
+  }
+  function capPasos() {
+    const url = (capCfg && capCfg.url) || '', clave = capClaveNueva || 'TU_CLAVE';
+    const cp = t => `<code class="cap-code" data-a="copiar" data-t="${esc(t)}" title="Tocá para copiar">${esc(t)}</code>`;
+    return `<details class="cap-det"><summary>Android · MacroDroid (gratis)</summary><ol class="cap-ol">
+      <li>Instalá <b>MacroDroid</b> desde Play Store y dale acceso a las notificaciones.</li>
+      <li>Nueva macro → Disparador: <b>Notificación recibida</b> → elegí las apps de tu banco o tarjeta.</li>
+      <li>Acción: <b>Solicitud HTTP</b> → Método <b>POST</b> → URL: ${cp(url)} → Tipo de contenido <b>text/plain</b>.</li>
+      <li>Cuerpo: en la primera línea tu clave ${cp(clave)}, y en la segunda, con el botón <b>{ }</b>, el <b>título</b> y el <b>texto de la notificación</b>.</li>
+      <li>Excluí a MacroDroid del ahorro de batería para que no se frene.</li></ol></details>
+      <details class="cap-det"><summary>iPhone · Atajos</summary><ol class="cap-ol">
+      <li>Atajos → <b>Automatización</b> → Nueva → <b>Mensaje</b> (SMS de tu banco) → Ejecutar inmediatamente.</li>
+      <li>Acción <b>Obtener contenido de URL</b> → URL: ${cp(url)} → Método <b>POST</b> → Cuerpo <b>JSON</b>.</li>
+      <li>Agregá dos campos de texto: <b>clave</b> = ${cp(clave)} y <b>texto</b> = la variable <b>Entrada del atajo</b> (el mensaje).</li>
+      <li>Para otros avisos (mail, push): creá un atajo para el menú <b>Compartir</b> con las mismas acciones y usalo sobre el texto que quieras mandar.</li></ol></details>`;
+  }
+  function capConexion() {
+    const tiene = !!(capCfg && capCfg.tiene);
+    return `<div class="card cap-cfg"><details ${tiene && capLista.length ? '' : 'open'}><summary class="cap-h">${tiene ? '✅ Celular conectado' : 'Conectar tu celular'}<span>Cómo funciona</span></summary>
+      <p class="cap-p">Cuando tu banco o tarjeta te avise una compra, el aviso llega acá como <b>pendiente</b>. Vos lo confirmás con un toque y se carga como movimiento.</p>
+      ${capClaveNueva ? `<div class="cap-clave"><p>Tu clave (guardala ahora, no se vuelve a mostrar):</p><code class="cap-code" data-a="copiar" data-t="${esc(capClaveNueva)}">${esc(capClaveNueva)}</code></div>` : ''}
+      <div class="cap-bt"><button type="button" data-a="gen" class="cap-sec">${tiene ? 'Generar clave nueva' : 'Generar mi clave'}</button>${tiene ? '<button type="button" data-a="rev" class="cap-sec cap-rojo">Desconectar</button>' : ''}</div>
+      ${(tiene || capClaveNueva) ? capPasos() : ''}
+      <details class="cap-det"><summary>Probar cómo se lee un aviso</summary><textarea id="capProbTxt" class="sf-inp" rows="3" placeholder="Pegá acá el texto de un aviso real"></textarea>
+        <div class="cap-bt"><button type="button" data-a="probar" class="cap-ok">Probar</button></div><div id="capProbRes">${capProb ? capProbHtml(capProb) : ''}</div></details>
+    </details></div>`;
+  }
+  function capProbHtml(r) {
+    const fila = (k, v) => `<div class="cap-pf"><span>${k}</span><b>${v ? esc(v) : '—'}</b></div>`;
+    return fila('Monto', r.monto ? (r.moneda === 'USD' ? 'USD ' : '$ ') + capF(r.monto) : '') + fila('Tipo', r.tipo === 'Ingreso' ? 'Ingreso' : 'Gasto') + fila('Comercio', r.comercio) + fila('Categoría', r.categoria) + fila('Tarjeta', r.tarjeta && '···· ' + r.tarjeta) + fila('Cuotas', r.cuotas && String(r.cuotas)) + fila('Fecha', r.fecha);
+  }
+  function capPintar() {
+    const c = cuerpoDe(g('pantCap'));
+    c.innerHTML = '<div class="cap-wrap">' + capConexion() + (capLista.length
+      ? '<div class="cap-grid">' + capLista.map(capItem).join('') + '</div>'
+      : '<div class="card cap-vacio"><p>No tenés gastos pendientes 🎉</p><small>Los avisos que lleguen desde tu celular aparecen acá para confirmar.</small></div>') + '</div>';
+  }
+  function capClick(e) {
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    const a = b.dataset.a, card = b.closest('.cap-it'), it = card ? capLista[+card.dataset.i] : null;
+    if (a === 'copiar') { try { navigator.clipboard.writeText(b.dataset.t); toast('Copiado'); } catch (_) { } return; }
+    if (a === 'tipo') { card.querySelectorAll('.cap-tipo button').forEach(x => x.classList.toggle('on', x === b)); return; }
+    if (a === 'gen') {
+      gsRun.withSuccessHandler(r => { capCfg = r; capClaveNueva = r.clave || ''; try { localStorage.setItem(CAP_FLAG, '1'); } catch (_) { } capPintar(); })
+        .withFailureHandler(er => toast((er && er.message) || 'No se pudo generar', false)).capturasClave('generar'); return;
+    }
+    if (a === 'rev') {
+      confirmar({ titulo: '¿Desconectar tu celular?', texto: 'La clave actual deja de funcionar. Los avisos pendientes se conservan.' }, () =>
+        gsRun.withSuccessHandler(r => { capCfg = r; capClaveNueva = ''; try { localStorage.removeItem(CAP_FLAG); } catch (_) { } capPintar(); }).capturasClave('revocar')); return;
+    }
+    if (a === 'probar') {
+      const t = (g('capProbTxt').value || '').trim(); if (!t) { toast('Pegá el texto de un aviso', false); return; }
+      gsRun.withSuccessHandler(r => { capProb = r; g('capProbRes').innerHTML = capProbHtml(r); }).withFailureHandler(er => toast((er && er.message) || 'No se pudo probar', false)).capturasProbar(t); return;
+    }
+    if (!it) return;
+    if (a === 'desc') {
+      b.disabled = true;
+      gsRun.withSuccessHandler(() => { capLista = capLista.filter(x => x !== it); capBadge(); capPintar(); toast('Descartado'); }).withFailureHandler(er => { b.disabled = false; toast((er && er.message) || 'No se pudo descartar', false); }).capturasDescartar([it.id]); return;
+    }
+    if (a === 'ok') {
+      const v = k => { const el = card.querySelector('[data-f="' + k + '"]'); return el ? el.value.trim() : ''; };
+      const monto = parseNum(v('monto'), true);
+      if (!(monto > 0)) { toast('Ingresá el monto', false); return; }
+      if (!v('fecha')) { toast('Falta la fecha', false); return; }
+      if (!v('categoria')) { toast('Elegí una categoría', false); return; }
+      const tipo = (card.querySelector('.cap-tipo .on') || {}).dataset ? card.querySelector('.cap-tipo .on').dataset.v : 'Egreso';
+      const extra = it.moneda === 'USD' ? ' (USD ' + capF(it.monto) + ')' : '';
+      b.disabled = true;
+      gsRun.withSuccessHandler(() => {
+        try { if (v('cuenta')) localStorage.setItem('sf_cap_cta', v('cuenta')); } catch (_) { }
+        capLista = capLista.filter(x => x !== it); capBadge(); capPintar(); toast('Cargado ✓');
+      }).withFailureHandler(er => { b.disabled = false; toast((er && er.message) || 'No se pudo confirmar', false); })
+        .capturasConfirmar(it.id, { fecha: v('fecha'), tipo: tipo, categoria: v('categoria'), comercio: v('comercio'), descripcion: ((v('comercio') || (tipo === 'Ingreso' ? 'Ingreso' : 'Compra')) + extra).slice(0, 80), monto: monto, cuenta: v('cuenta') });
+    }
+  }
+  window.abrirCapturas = abrirCapturas;
+  // Cuenta de pendientes en el menú: solo para quien ya conectó su celular
+  setInterval(() => { try { if (localStorage.getItem(CAP_FLAG) && !document.body.classList.contains('sf-fuera') && !document.hidden) capRefrescar(true); } catch (_) { } }, 120000);
+  setTimeout(() => { try { if (localStorage.getItem(CAP_FLAG) && !document.body.classList.contains('sf-fuera')) capRefrescar(true); } catch (_) { } }, 6000);
+
   function abrirMetas() {
     const p = pantalla('pantMetas', 'Metas', true);
     if (!p._ok) {
@@ -8691,7 +8840,7 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
     }
   };
   window.sfCerrarPantallasNuevas = function () {
-    ['pantComp', 'pantRes', 'pantRegla', 'pantFijos', 'pantMercado', 'pantMetas', 'pantPrest', 'pantSim', 'pantUsu', 'pantUsuDet', 'pantUsuSes', 'pantUsuCmp'].forEach(id => { const el = g(id); if (el) el.style.display = 'none'; });
+    ['pantComp', 'pantRes', 'pantRegla', 'pantFijos', 'pantMercado', 'pantMetas', 'pantCap', 'pantPrest', 'pantSim', 'pantUsu', 'pantUsuDet', 'pantUsuSes', 'pantUsuCmp'].forEach(id => { const el = g(id); if (el) el.style.display = 'none'; });
     document.querySelectorAll('#sfConfirm').forEach(x => x.remove());
     metasLista = []; prestLista = []; usuLista = []; Object.keys(pagosCache).forEach(k => delete pagosCache[k]); clearInterval(usuTimer); Object.keys(usoCache).forEach(k => delete usoCache[k]); compMov = compInv = null;
   };
@@ -8703,7 +8852,7 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
 <script>
 (function () {
   const K = 'sf_nav';
-  const DR = { pantMercado: 'mercado', pantComp: 'comparativas', pantRegla: 'regla', pantRes: 'resumenes', pantFijos: 'fijos', pantMetas: 'metas', pantPrest: 'prestamos', pantUsu: 'usuarios', pantMov: 'movimientos' };
+  const DR = { pantMercado: 'mercado', pantComp: 'comparativas', pantRegla: 'regla', pantRes: 'resumenes', pantFijos: 'fijos', pantMetas: 'metas', pantCap: 'capturas', pantPrest: 'prestamos', pantUsu: 'usuarios', pantMov: 'movimientos' };
   const leer = () => { try { return JSON.parse(sessionStorage.getItem(K) || 'null'); } catch (_) { return null; } };
   function visible(id) { const e = document.getElementById(id); return !!e && e.style.display === 'flex'; }
   function guardar() {
@@ -8737,6 +8886,7 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
     home: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>', stats: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', inv: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
     card: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>', list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
     globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/>', file: '<path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
+    inbox: '<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11L2 12v6a2 2 0 002 2h16a2 2 0 002-2v-6l-3.45-6.89A2 2 0 0016.76 4H7.24a2 2 0 00-1.79 1.11z"/>',
     scale: '<path d="M12 3v18M5 7h14M5 7l-3 8a4 4 0 006 0zM19 7l-3 8a4 4 0 006 0z"/>', bank: '<path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/>',
     target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>', pct: '<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>',
     repeat: '<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 013-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 01-3 3H3"/>', users: '<circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0114 0M16 4.5a3.5 3.5 0 010 7M22 20a7 7 0 00-4-6.3"/>',
@@ -8750,7 +8900,7 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
   // [clave, texto, ícono, tipo]
   const GRUPOS = [
     ['PRINCIPAL', [['home', 'Inicio', 'home', 'tab', 'Tus finanzas de un vistazo'], ['stats', 'Estadísticas', 'stats', 'tab', 'Ingresos y gastos'], ['invest', 'Inversiones', 'inv', 'tab', 'Seguimiento de tu cartera'], ['cuotas', 'Tarjetas de crédito', 'card', 'tab', 'Gastos, cuotas y disponible']]],
-    ['GESTIÓN', [['movimientos', 'Movimientos', 'list', 'drawer', 'Todos tus ingresos, gastos e inversiones'], ['mercado', 'Mercado', 'globe', 'drawer', 'Tus cotizaciones y activos'], ['resumenes', 'Resúmenes', 'file', 'drawer', 'Lo que pasó cada mes, explicado'], ['comparativas', 'Comparativas', 'scale', 'drawer', 'Compará tus números mes a mes y año a año'], ['historial', 'Historial de inversiones', 'hist', 'drawer', 'Todas tus inversiones, en curso y cerradas']]],
+    ['GESTIÓN', [['movimientos', 'Movimientos', 'list', 'drawer', 'Todos tus ingresos, gastos e inversiones'], ['mercado', 'Mercado', 'globe', 'drawer', 'Tus cotizaciones y activos'], ['resumenes', 'Resúmenes', 'file', 'drawer', 'Lo que pasó cada mes, explicado'], ['comparativas', 'Comparativas', 'scale', 'drawer', 'Compará tus números mes a mes y año a año'], ['historial', 'Historial de inversiones', 'hist', 'drawer', 'Todas tus inversiones, en curso y cerradas'], ['capturas', 'Pendientes', 'inbox', 'drawer', 'Gastos detectados por confirmar']]],
     ['PLANIFICACIÓN', [['prestamos', 'Préstamos', 'bank', 'drawer', 'Lo que te deben y lo que debés'], ['metas', 'Metas', 'target', 'drawer', 'Tus objetivos de ahorro'], ['regla', 'Regla 50/30/20', 'pct', 'drawer', 'Cómo repartís tus ingresos'], ['fijos', 'Gastos fijos', 'repeat', 'drawer', 'Alquiler, servicios y suscripciones']]],
     ['ADMINISTRACIÓN', [['usuarios', 'Usuarios', 'users', 'drawer', 'Administración de cuentas']]]
   ];
@@ -8759,7 +8909,7 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
 
   // Pantallas que se abren encima (de la más específica a la más general)
   const PANTALLAS = [
-    ['pantUsuCmp', 'usuarios'], ['pantUsuSes', 'usuarios'], ['pantUsuDet', 'usuarios'], ['pantUsu', 'usuarios'], ['pantSim', 'prestamos'], ['pantPrest', 'prestamos'], ['pantMetas', 'metas'],
+    ['pantUsuCmp', 'usuarios'], ['pantUsuSes', 'usuarios'], ['pantUsuDet', 'usuarios'], ['pantUsu', 'usuarios'], ['pantSim', 'prestamos'], ['pantPrest', 'prestamos'], ['pantMetas', 'metas'], ['pantCap', 'capturas'],
     ['pantFijos', 'fijos'], ['pantRegla', 'regla'], ['modalRes', 'cuotas'], ['pantRes', 'resumenes'], ['pantComp', 'comparativas'], ['pantMercado', 'mercado'], ['pantMov', 'movimientos'],
     ['modalHist', 'historial'], ['pantConf', 'configuracion'], ['pantTarj', 'cuotas']
   ];
