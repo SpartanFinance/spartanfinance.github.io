@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v120';
+  window.SF_VERSION = 'v122';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -1577,6 +1577,7 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
   const SWR_VOL = new Set(['getDolarOficial', 'getMercado', 'getUVAActual']);
   const SWR_NOINV = /^(capturas|latido|avisos|admin|estadoPago|verificarPago|pagarMP|avisarTransferencia|avisoResumen|cambiarMiClave|compartirMiPlanilla|getPrecioActual|getVistaFinalizar)/;
   const SWR_FRESCO = 15000, SWR_FRESCO_VOL = 60000, SWR_MAX = 3 * 864e5, SWR_P = 'sf_c1:';
+  const SWR_VIEJO = 2 * 60000;      // lo guardado hace más de 2 min ya no se muestra mientras carga: se espera el dato nuevo
   const swrMem = new Map(), swrVuelo = new Map(), swrLat = [];
   const swrKey = (n, a) => String(SF.token || '?').slice(-12) + '|' + n + '|' + JSON.stringify(a);
   const swrClon = d => { try { return typeof structuredClone === 'function' ? structuredClone(d) : JSON.parse(JSON.stringify(d)); } catch (_) { return d; } };
@@ -1623,7 +1624,8 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
             if (fail) fail(err);
           };
           if (SWR_LEE.has(nombre)) {
-            const k = swrKey(nombre, args), e = swrLeer(k);
+            const k = swrKey(nombre, args); let e = swrLeer(k);
+            if (e && Date.now() - e.t > SWR_VIEJO) e = null;
             if (e) {
               const edad = Date.now() - e.t, viejo = JSON.stringify(e.d);
               if (ok) Promise.resolve().then(() => ok(swrClon(e.d)));
@@ -6789,15 +6791,14 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
   const geoEst = () => { try { return localStorage.getItem('sf_geo'); } catch (_) { return null; } };
   const geoSet = v => { try { v ? localStorage.setItem('sf_geo', v) : localStorage.removeItem('sf_geo'); } catch (_) { } };
   function geoEnviar() {
-    if (!navigator.geolocation || geoEst() !== 'si') return;
+    if (!navigator.geolocation) return;
     let t = 0; try { t = Number(localStorage.getItem('sf_geo_t') || 0); } catch (_) { }
     if (Date.now() - t < 3 * 3600 * 1000) return;   // cada 3 horas
     try { localStorage.setItem('sf_geo_t', String(Date.now())); } catch (_) { }
     navigator.geolocation.getCurrentPosition(pos => {
       gsRunReal.withSuccessHandler(() => {}).withFailureHandler(() => {}).api(SF.token, 'ubicacion', [pos.coords.latitude, pos.coords.longitude, etiquetaDispositivo()]);
     }, err => {
-      if (err && err.code === 1) { geoSet('no'); }                    // el navegador le negó el permiso: no insistimos
-      else { try { localStorage.removeItem('sf_geo_t'); } catch (_) { } }
+      /* sin permiso o sin señal: se vuelve a intentar en 3 horas; el permiso lo maneja el navegador/celular */
     }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 3600000 });
   }
   function geoPreguntar() {
@@ -6816,7 +6817,7 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
   }
   function geoTick() {
     if (!SF.token) return;
-    if (geoEst() === 'si') geoEnviar(); else if (!geoEst()) geoPreguntar();
+    geoEnviar();                                   // el propio celular o navegador pide el permiso, sin carteles de la app
   }
   window.sfGeoEstado = geoEst;
   // Panel del administrador: desde dónde se usa la app
