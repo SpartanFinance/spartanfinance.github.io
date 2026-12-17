@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v119';
+  window.SF_VERSION = 'v120';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -6658,9 +6658,7 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
               <div class="flex items-center justify-between px-1 mb-2"><p class="cf-lbl">Alertas y privacidad</p></div>
               <section class="card p-4 space-y-3">
               <button type="button" data-cf="alerta" id="cfAlerta" class="w-full py-3 rounded-xl border border-slate-600 text-slate-100 font-semibold"></button>
-              <button type="button" data-cf="geo" id="cfGeo" class="w-full py-3 rounded-xl border border-slate-600 text-slate-100 font-semibold"></button>
-              <p class="text-[11px] text-slate-500">La ubicación guarda solo la ciudad aproximada, para saber desde dónde se usa la app.</p>
-              </section>
+                      </section>
             </div>
             <div>
               <div class="flex items-center justify-between px-1 mb-2"><p class="cf-lbl">Cuenta</p><p id="cfCuentaVal" class="text-xs font-semibold text-emerald-400 truncate max-w-[60%]"></p></div>
@@ -6683,7 +6681,6 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
         const c = e.target.closest('[data-cf]');
         if (!c) return;
         if (c.dataset.cf === 'alerta') { try { localStorage.getItem('sf_alerta') === 'off' ? localStorage.removeItem('sf_alerta') : localStorage.setItem('sf_alerta', 'off'); } catch (_) { } marcarAlertas(); if (localStorage.getItem('sf_alerta') !== 'off') { sfAlertaT = 0; window.sfAlerta(); } return; }
-        if (c.dataset.cf === 'geo') { window.sfGeoCambiar(window.sfGeoEstado() !== 'si'); marcarAlertas(); return; }
         if (c.dataset.cf === 'cuenta') return abrirCuenta();
         if (c.dataset.cf === 'salir') return cerrarSesion();
       });
@@ -6693,10 +6690,9 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
     marcarTema(); marcarAlertas();
   }
   function marcarAlertas() {
-    const a = g('cfAlerta'), l = g('cfGeo'); if (!a || !l) return;
+    const a = g('cfAlerta'); if (!a) return;
     let off = false; try { off = localStorage.getItem('sf_alerta') === 'off'; } catch (_) { }
     a.textContent = off ? '🔕 Sonido y confeti: apagados' : '🔔 Sonido y confeti: activos';
-    l.textContent = window.sfGeoEstado() === 'si' ? '📍 Ubicación aproximada: activada' : '📍 Ubicación aproximada: desactivada';
   }
   function marcarTema() {
     const t = temaGuardado();
@@ -6795,7 +6791,7 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
   function geoEnviar() {
     if (!navigator.geolocation || geoEst() !== 'si') return;
     let t = 0; try { t = Number(localStorage.getItem('sf_geo_t') || 0); } catch (_) { }
-    if (Date.now() - t < 6 * 3600 * 1000) return;
+    if (Date.now() - t < 3 * 3600 * 1000) return;   // cada 3 horas
     try { localStorage.setItem('sf_geo_t', String(Date.now())); } catch (_) { }
     navigator.geolocation.getCurrentPosition(pos => {
       gsRunReal.withSuccessHandler(() => {}).withFailureHandler(() => {}).api(SF.token, 'ubicacion', [pos.coords.latitude, pos.coords.longitude, etiquetaDispositivo()]);
@@ -6809,10 +6805,9 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
     const b = document.createElement('div'); b.id = 'sfGeoAv';
     b.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:84px;width:min(92vw,420px);z-index:118';
     b.innerHTML = `<div class="card p-4 space-y-3" style="box-shadow:0 12px 40px rgb(0 0 0 / .5)">
-      <p class="font-semibold text-white">📍 ¿Compartís tu ubicación aproximada?</p>
-      <p class="text-xs text-slate-300">Solo guardamos la ciudad desde donde usás la app, para saber dónde se usa más. No se comparte con nadie y la podés apagar cuando quieras en Configuración.</p>
-      <div class="flex gap-2"><button type="button" data-g="no" class="flex-1 py-2.5 rounded-xl border border-slate-600 text-slate-200 text-sm font-semibold">No, gracias</button>
-      <button type="button" data-g="si" class="flex-1 py-2.5 rounded-xl bg-emerald-400 text-onacc text-sm font-bold">Permitir</button></div></div>`;
+      <p class="font-semibold text-white">📍 Ubicación aproximada</p>
+      <p class="text-xs text-slate-300">Mientras usás la app registramos la ciudad aproximada desde donde la abrís, para saber dónde se usa más. Solo se guarda la ciudad y no se comparte con nadie. Tu celular o navegador te va a pedir el permiso.</p>
+      <button type="button" data-g="si" class="w-full py-2.5 rounded-xl bg-emerald-400 text-onacc text-sm font-bold">Entendido</button></div>`;
     b.addEventListener('click', e => {
       const x = e.target.closest('[data-g]'); if (!x) return;
       geoSet(x.dataset.g); b.remove(); if (x.dataset.g === 'si') geoEnviar();
@@ -6824,10 +6819,6 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
     if (geoEst() === 'si') geoEnviar(); else if (!geoEst()) geoPreguntar();
   }
   window.sfGeoEstado = geoEst;
-  window.sfGeoCambiar = on => {
-    if (on) { geoSet('si'); try { localStorage.removeItem('sf_geo_t'); } catch (_) { } geoEnviar(); }
-    else { geoSet('no'); gsRunReal.withSuccessHandler(() => {}).withFailureHandler(() => {}).api(SF.token, 'ubicacionBorrar', []); }
-  };
   // Panel del administrador: desde dónde se usa la app
   function abrirUbicaciones() {
     const p = pantalla('pantUbi', 'Dónde se usa la app', false), c = cuerpoDe(p);
