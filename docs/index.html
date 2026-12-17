@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v116';
+  window.SF_VERSION = 'v117';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -1071,7 +1071,7 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
 /* ===== Historial de inversiones ===== */
 @media (min-width: 1024px) {
   body.sf-desk #histBody { display:flex; flex-direction:column; align-items:stretch; gap:18px; padding-top:8px; }
-  #dkHistK { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  #dkHistK { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; }
   #dkHistK .dk-kpi2 { padding:20px 24px !important; }
   #dkHistK .dk-kpi2 .dk-kpi-v { margin-top:14px; }
   #dkHistT { padding:1.25rem 1.5rem 1rem; }
@@ -3619,12 +3619,12 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
 
   // ----- Historial de inversiones (pantalla) -----
   function abrirHist(mantener) {
-    if (mantener !== true) { histVista = null; histAnio = new Date().getFullYear(); histMes = null; histDia = null; }
+    if (mantener !== true) { histVista = null; histAnio = new Date().getFullYear(); histMes = null; histDia = null; histGV = {}; }
     $('modalHist').classList.remove('hidden');
     $('modalInvDet').classList.add('hidden');
     $('histBody').innerHTML = sfCarga();
     let inv = null, gan = null;
-    const listo = () => { if (inv && gan) { histRows = inv; ganH = gan.map(gananciaAFila); renderHist(); } };
+    const listo = () => { if (inv && gan) { histRows = inv; ganH = gan.map(gananciaAFila); renderHist(); cargarGanAct(); } };
     gsRun.withSuccessHandler(r => { gan = r || []; listo(); }).withFailureHandler(() => { gan = []; listo(); }).getIngresosInversiones();
     gsRun.withSuccessHandler(r => { inv = r || []; listo(); }).withFailureHandler(err => toast(err.message, false)).getHistorialAhorros();
   }
@@ -3632,7 +3632,27 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
   // Estado de la vista: año > mes > día
   let histRows = [], ganH = [], histVista = null, histAnio = new Date().getFullYear(), histMes = null, histDia = null;
   window.__sfHist = function () { return { rows: histRows, gan: ganH }; };
-  window.sfDetInv = function (fila, ok) { gsRun.withSuccessHandler(ok).withFailureHandler(() => {}).getDetalleInversion(fila); };
+  window.sfDetInv = function (fila, ok) { gsRun.withSuccessHandler(ok).withFailureHandler(() => { try { ok(null); } catch (_) { } }).getDetalleInversion(fila); };
+  // Inversiones en curso y lo que van ganando hoy (se pide el detalle de cada una)
+  let histGV = {}, histGVt = 0;
+  const abiertaH = r => !r._gan && !r.finalizada && window.sfVigenteEn(r, new Date());
+  const dmyD = s => { const m = /^(\d{2})\/(\d{2})\/(\d{4})/.exec(String(s || '')); return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null; };
+  function cargarGanAct() {
+    histRows.filter(abiertaH).forEach(r => {
+      if (histGV[r.fila] !== undefined) return;
+      histGV[r.fila] = null;
+      window.sfDetInv(r.fila, d => {
+        histGV[r.fila] = d && typeof d.ganancia === 'number' ? { g: d.ganancia, v: d.valor } : { g: 0, v: Math.abs(Number(r.monto) || 0), err: true };
+        clearTimeout(histGVt);
+        histGVt = setTimeout(() => { if (!$('modalHist').classList.contains('hidden') && (histVista === null || histVista === 'act')) renderHist(); }, 250);
+      });
+    });
+  }
+  function totGanAct() {
+    const ab = histRows.filter(abiertaH); let t = 0, falta = 0;
+    ab.forEach(r => { const x = histGV[r.fila]; if (x) t += x.g; else falta++; });
+    return { n: ab.length, t: t, falta: falta };
+  }
   const MES_H = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
   const MES_H_L = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
   const corto = n => { n = Math.round(n); return n >= 1e6 ? (n / 1e6).toFixed(n % 1e5 ? 2 : 1).replace(/\.?0+$/, '') + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : String(n); };
@@ -3686,14 +3706,15 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
 
   const SVG_CHANCHO = '<svg viewBox="0 0 130 100" width="124" height="96" aria-hidden="true"><ellipse cx="66" cy="96" rx="42" ry="4" fill="#000" opacity=".25"/><circle cx="92" cy="22" r="11" fill="#f5b83d"/><circle cx="92" cy="22" r="7.5" fill="none" stroke="#fff3c2" stroke-width="1.6"/><path d="M42 40c-2-9 3-15 11-14l4 6" fill="#8b5cf6"/><ellipse cx="62" cy="62" rx="40" ry="29" fill="#7c4dff"/><ellipse cx="62" cy="60" rx="34" ry="23" fill="#9b72ff" opacity=".55"/><ellipse cx="98" cy="64" rx="12" ry="10" fill="#6a3df0"/><ellipse cx="103" cy="64" rx="3" ry="4.5" fill="#3b1d9e"/><circle cx="92" cy="50" r="3" fill="#1b1040"/><rect x="40" y="82" width="11" height="13" rx="4" fill="#6a3df0"/><rect x="74" y="82" width="11" height="13" rx="4" fill="#6a3df0"/><rect x="54" y="38" width="26" height="5" rx="2.5" fill="#3b1d9e"/></svg>';
   const SVG_PLANTA = '<svg viewBox="0 0 130 100" width="124" height="96" aria-hidden="true"><ellipse cx="66" cy="96" rx="42" ry="4" fill="#000" opacity=".25"/><path d="M64 70V34" stroke="#3ddc84" stroke-width="4" stroke-linecap="round"/><path d="M64 44c-16 1-24-8-24-18 14-1 24 6 24 18z" fill="#34d399"/><path d="M64 36c14 0 22-8 22-18-13 0-22 7-22 18z" fill="#22c55e"/><ellipse cx="46" cy="88" rx="24" ry="8" fill="#e0a21b"/><ellipse cx="46" cy="83" rx="24" ry="8" fill="#f5b83d"/><ellipse cx="46" cy="83" rx="15" ry="4.6" fill="none" stroke="#fff3c2" stroke-width="1.4"/><ellipse cx="86" cy="88" rx="24" ry="8" fill="#e0a21b"/><ellipse cx="86" cy="83" rx="24" ry="8" fill="#f5b83d"/><ellipse cx="86" cy="76" rx="24" ry="8" fill="#e0a21b"/><ellipse cx="86" cy="71" rx="24" ry="8" fill="#f5b83d"/><ellipse cx="86" cy="71" rx="15" ry="4.6" fill="none" stroke="#fff3c2" stroke-width="1.4"/></svg>';
+  const SVG_GRAF = '<svg viewBox="0 0 130 100" width="124" height="96" aria-hidden="true"><ellipse cx="66" cy="96" rx="42" ry="4" fill="#000" opacity=".25"/><rect x="30" y="58" width="14" height="34" rx="3" fill="#34d399" opacity=".55"/><rect x="52" y="44" width="14" height="48" rx="3" fill="#34d399" opacity=".75"/><rect x="74" y="30" width="14" height="62" rx="3" fill="#34d399"/><path d="M28 48l24-14 22-4 28-18" fill="none" stroke="#f5b83d" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M92 8h9v9" fill="none" stroke="#f5b83d" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function landingHist() {
     const hoyV = new Date(), tInv = histRows.reduce((s, r) => s + (window.sfVigenteEn(r, hoyV) ? Math.abs(Number(r.monto) || 0) : 0), 0);
-    const tGan = ganH.reduce((s, r) => s + r.monto, 0);
+    const tGan = ganH.reduce((s, r) => s + r.monto, 0), ga = totGanAct();
     const tarj = (k, titulo, sub, monto, pie, svg) => `<button type="button" data-hv="${k}" class="card w-full text-left overflow-hidden" style="display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;padding:1.15rem;background:linear-gradient(140deg,rgb(var(--s-800)),rgb(var(--s-900)))">
         <p class="text-lg font-extrabold text-white">${titulo}</p>
         <div class="text-center mt-1">
           <p class="text-[11px] text-slate-400">${sub}</p>
-          <p class="text-2xl font-extrabold mt-0.5" style="color:${k === 'gan' ? 'rgb(var(--pos))' : 'rgb(var(--acc))'}">${monto}</p>
+          <p class="text-2xl font-extrabold mt-0.5" style="color:${k !== 'inv' ? 'rgb(var(--pos))' : 'rgb(var(--acc))'}">${monto}</p>
           <p class="text-[11px] text-slate-400">${pie}</p>
         </div>
         <div class="flex items-end justify-between" style="margin-top:.4rem">
@@ -3702,20 +3723,65 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
         </div>
       </button>`;
     $('histBody').innerHTML = tarj('inv', 'Inversiones', 'Total invertido', money(tInv), histRows.length + ' inversión' + (histRows.length === 1 ? '' : 'es'), SVG_CHANCHO) +
-      tarj('gan', 'Ganancias', 'Total ganado', money(tGan), ganH.length + ' cierre' + (ganH.length === 1 ? '' : 's'), SVG_PLANTA);
+      tarj('gan', 'Ganancias', 'Total ganado', money(tGan), ganH.length + ' cierre' + (ganH.length === 1 ? '' : 's'), SVG_PLANTA) +
+      (ga.n ? tarj('act', 'Ganancias activas', 'Total ganado', ga.falta ? 'Calculando…' : money(ga.t), ga.n + ' en curso', SVG_GRAF) : '');
+  }
+  function vistaGanAct() {
+    const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+    const ab = histRows.filter(abiertaH).map(r => ({ r, fin: dmyD(r.fechaFin), x: histGV[r.fila] }))
+      .sort((a, b) => (a.fin ? a.fin.getTime() : 9e15) - (b.fin ? b.fin.getTime() : 9e15));
+    const ga = totGanAct();
+    if (!ab.length) { $('histBody').innerHTML = '<p class="text-sm text-slate-400 text-center py-6">No tenés inversiones en curso</p>'; return; }
+    const prox = ab.find(o => o.fin && o.fin >= hoy);
+    const dias = o => Math.round((o.fin - hoy) / 864e5);
+    const nom = r => (window.sfPartirInst ? window.sfPartirInst(r.instrumento).nombre : r.instrumento) || r.instrumento;
+    let html = `<div class="card text-center" style="padding:1rem 1rem 1.1rem;background:linear-gradient(140deg,rgb(var(--s-800)),rgb(var(--s-900)))">
+        <p class="text-[11px] text-slate-400">Total ganado en curso</p>
+        <p class="text-2xl font-extrabold" style="color:rgb(var(--pos))">${ga.falta ? 'Calculando…' : money(ga.t)}</p>
+        <p class="text-[11px] text-slate-400">${ga.n} en curso</p></div>`;
+    if (prox) {
+      const v = prox.x ? prox.x.v : Math.abs(Number(prox.r.monto) || 0), d = dias(prox);
+      html += `<div class="card card-inv cursor-pointer" data-fila="${prox.r.fila}" style="padding:1rem 1.1rem;border:1px solid rgb(var(--acc) / .5)">
+        <p class="text-[11px] uppercase tracking-wider text-slate-400">Próximo vencimiento</p>
+        <div class="flex items-center justify-between gap-2 mt-1"><span class="font-bold text-white truncate">${icoInvH(prox.r)} ${esc(nom(prox.r))}</span><span class="font-extrabold whitespace-nowrap" style="color:rgb(var(--acc))">${money(v)}</span></div>
+        <p class="text-xs text-slate-400 mt-0.5">${esc(prox.r.banco || '')}</p>
+        <p class="text-sm font-semibold text-slate-200 mt-1">${prox.r.fechaFin} · ${d <= 0 ? 'vence hoy' : d === 1 ? 'mañana' : 'faltan ' + d + ' días'}</p></div>`;
+    }
+    let mesAct = '';
+    ab.forEach(o => {
+      const r = o.r, clave = o.fin ? MES_H_L[o.fin.getMonth()] + ' ' + o.fin.getFullYear() : 'Sin fecha de vencimiento';
+      if (clave !== mesAct) { mesAct = clave; html += `<div class="pt-2"><p class="text-sm font-bold text-white">${clave}</p><div style="height:1px;background:rgb(var(--s-600) / .7);margin-top:.35rem"></div></div>`; }
+      const inv = Math.abs(Number(r.monto) || 0), g = o.x ? o.x.g : null, v = o.x ? o.x.v : null, d = o.fin ? dias(o) : null;
+      const fila = (a, b, c) => `<div class="flex justify-between gap-2 text-[12px]"><span class="text-slate-400">${a}</span><span class="font-semibold ${c || 'text-slate-100'}">${b}</span></div>`;
+      html += `<div class="card card-inv p-4 space-y-2 cursor-pointer" data-fila="${r.fila}">
+        <div class="flex justify-between items-center gap-2">
+          <span class="flex items-center gap-2.5 min-w-0"><span class="flex items-center justify-center rounded-xl text-xl shrink-0" style="width:2.4rem;height:2.4rem;background:rgb(var(--s-700) / .6)">${icoInvH(r)}</span><span class="font-semibold text-slate-100 truncate">${esc(nom(r))}</span></span>
+          <span class="font-bold whitespace-nowrap text-pos">${g === null ? '…' : '+' + money(g)}</span></div>
+        <p class="text-xs text-slate-400 truncate">${esc(r.banco || 'Sin banco')}${window.sfPartirInst && window.sfPartirInst(r.instrumento).detalle ? ' · ' + esc(window.sfPartirInst(r.instrumento).detalle) : ''}</p>
+        <div class="space-y-1 pt-1" style="border-top:1px solid rgb(var(--s-700) / .7)">
+          ${fila('Capital invertido', money(inv))}
+          ${fila('Valor hoy', v === null ? '…' : money(v))}
+          ${fila('Rendimiento', g === null || !inv ? '…' : '+' + (g / inv * 100).toFixed(2).replace('.', ',') + ' %', 'text-pos')}
+          ${r.pct ? fila('TNA', Number((r.pct * 100).toFixed(2)).toLocaleString('es-AR') + ' %') : ''}
+          ${fila('Inicio', r.fecha)}
+          ${fila('Vencimiento', r.fechaFin ? r.fechaFin + (d !== null ? ' · ' + (d <= 0 ? 'hoy' : d + ' d') : '') : '—')}
+        </div></div>`;
+    });
+    $('histBody').innerHTML = html;
   }
   function renderHist(rows) {
     if (rows) histRows = rows;
-    $('histTitulo').textContent = histVista === 'gan' ? 'Ganancias de inversiones' : 'Historial de inversiones';
+    $('histTitulo').textContent = histVista === 'gan' ? 'Ganancias de inversiones' : histVista === 'act' ? 'Ganancias activas' : 'Historial de inversiones';
     if (histVista === null) { if (!histRows.length && !ganH.length) { $('histBody').innerHTML = '<p class="text-sm text-slate-400 text-center py-6">Todavía no hay inversiones cargadas</p>'; return; } return landingHist(); }
+    if (histVista === 'act') return vistaGanAct();
     const esGan = histVista === 'gan', fuente = esGan ? ganH : histRows;
     if (!fuente.length) { $('histBody').innerHTML = '<p class="text-sm text-slate-400 text-center py-6">' + (esGan ? 'Todavía no hay ganancias: aparecen cuando una inversión se cierra' : 'Todavía no hay inversiones cargadas') + '</p>'; return; }
     const uni = n => esGan ? (n === 1 ? 'cierre' : 'cierres') : (n === 1 ? 'inversión' : 'inversiones');
     const anios = [...new Set(fuente.map(r => (fechaH(r) || {}).y).filter(Boolean).concat(new Date().getFullYear()))].sort((a, b) => a - b);
     const minA = anios[0], maxA = anios[anios.length - 1];
     const delAnio = fuente.filter(r => { const f = fechaH(r); return f && f.y === histAnio; });
-    const meses = Array.from({ length: 12 }, () => ({ total: 0, n: 0 }));
-    delAnio.forEach(r => { const f = fechaH(r); meses[f.m].total += valH(r); meses[f.m].n++; });
+    const meses = Array.from({ length: 12 }, () => ({ total: 0, n: 0, ab: 0 }));
+    delAnio.forEach(r => { const f = fechaH(r); meses[f.m].total += valH(r); meses[f.m].n++; if (abiertaH(r)) meses[f.m].ab++; });
     // Inversiones: capital realmente invertido (vigente) al cierre del año o a hoy; Ganancias: lo ganado en el año
     const Efin = new Date(Math.min(Date.now(), new Date(histAnio, 11, 31, 23, 59).getTime()));
     const totAnio = esGan ? delAnio.reduce((s, r) => s + valH(r), 0) : fuente.reduce((s, r) => s + (window.sfVigenteEn(r, Efin) ? valH(r) : 0), 0);
@@ -3728,7 +3794,7 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
         <p class="absolute text-[10px] text-slate-400" style="right:.9rem;bottom:.55rem">${delAnio.length} ${uni(delAnio.length)}</p>
       </div>
       <div class="grid grid-cols-3 gap-2">${meses.map((m, i) => `
-        <button type="button" data-hm="${i}" class="card p-3 text-left ${m.n ? '' : 'opacity-50'}" style="${histMes === i ? 'outline:2px solid rgb(var(--acc));outline-offset:-2px' : ''}">
+        <button type="button" data-hm="${i}" class="card p-3 text-left ${m.n ? '' : 'opacity-50'}" style="${!esGan && m.n && !m.ab ? 'background:rgb(244 63 94 / .12);border:1px solid rgb(244 63 94 / .4);' : ''}${histMes === i ? 'outline:2px solid rgb(var(--acc));outline-offset:-2px' : ''}">
           <p class="text-xs font-semibold text-slate-300">${MES_H[i]}</p>
           <p class="mt-1 text-[13px] font-bold text-white whitespace-nowrap">${m.total >= 1e6 ? '$ ' + corto(m.total) : money(m.total)}</p>
           <p class="text-[10px] text-slate-400">${m.n} ${uni(m.n)}</p>
@@ -3737,17 +3803,18 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
     if (histMes !== null) {
       const delMes = delAnio.filter(r => fechaH(r).m === histMes);
       const dias = {};
-      delMes.forEach(r => { const d = fechaH(r).d; (dias[d] = dias[d] || { total: 0, n: 0 }); dias[d].total += valH(r); dias[d].n++; });
+      delMes.forEach(r => { const d = fechaH(r).d; (dias[d] = dias[d] || { total: 0, n: 0, ab: 0 }); dias[d].total += valH(r); dias[d].n++; if (abiertaH(r)) dias[d].ab++; });
       const totMes = delMes.reduce((s, r) => s + valH(r), 0), nuevoMes = delMes.reduce((s, r) => s + nuevoH(r), 0);
       const nDias = new Date(histAnio, histMes + 1, 0).getDate();
       const vacio = (new Date(histAnio, histMes, 1).getDay() + 6) % 7;     // semana desde el lunes
       const celdas = Array.from({ length: vacio }, () => '<div></div>');
       for (let d = 1; d <= nDias; d++) {
         const x = dias[d], sel = histDia === d;
+        const rojo = !esGan && x && !x.ab;
         celdas.push(x
-          ? `<button type="button" data-hd="${d}" class="rounded-lg text-center" style="padding:5px 1px;background:rgb(var(--pos) / .14);border:1px solid rgb(var(--pos) / .45);${sel ? 'outline:2px solid rgb(var(--acc));outline-offset:1px' : ''}">
+          ? `<button type="button" data-hd="${d}" class="rounded-lg text-center" style="padding:5px 1px;${rojo ? 'background:rgb(244 63 94 / .13);border:1px solid rgb(244 63 94 / .45);' : 'background:rgb(var(--pos) / .14);border:1px solid rgb(var(--pos) / .45);'}${sel ? 'outline:2px solid rgb(var(--acc));outline-offset:1px' : ''}">
               <span class="block text-[10px] text-slate-300">${d}</span>
-              <span class="block text-[10px] font-bold leading-tight" style="color:rgb(var(--pos))">${corto(x.total)}</span>
+              <span class="block text-[10px] font-bold leading-tight" style="color:${rojo ? '#fb7185' : 'rgb(var(--pos))'}">${corto(x.total)}</span>
               <span class="block text-[8px] text-slate-400 leading-tight">${x.n} ${esGan ? 'cierre' : 'inv'}</span></button>`
           : `<div class="rounded-lg text-center" style="padding:5px 1px;opacity:.4"><span class="block text-[10px] text-slate-400">${d}</span><span class="block text-[10px]">&nbsp;</span><span class="block text-[8px]">&nbsp;</span></div>`);
       }
@@ -9608,8 +9675,15 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
     const usd = window.sfUsdTxt ? window.sfUsdTxt(tInv) : '';
     const k = (ico, col, tit, v, sub, cls) => '<div class="card dk-kpi dk-kpi2"><div class="dk-kpi-h" style="--ic:' + col + '">' + svg(ico) + '<span>' + tit + '</span></div><b class="dk-kpi-v">' + v + '</b><div class="dk-kpi-f"><small class="' + cls + '">' + sub + '</small></div></div>';
     b.innerHTML = '<div id="dkHistK">' + k('inv', '#60a5fa', 'Total inversiones', pesos(tInv), usd ? '≈ ' + usd + ' · dólar oficial' : 'En curso', '') +
-      k('card', '#34d399', 'Ganancias', pesos(tGan), cap > 0 ? '+' + (tGan / cap * 100).toFixed(2).replace('.', ',') + ' % sobre capital' : (H.gan.length + (H.gan.length === 1 ? ' cierre' : ' cierres')), 'text-emerald-400') + '</div>' +
+      k('card', '#34d399', 'Ganancias', pesos(tGan), cap > 0 ? '+' + (tGan / cap * 100).toFixed(2).replace('.', ',') + ' % sobre capital' : (H.gan.length + (H.gan.length === 1 ? ' cierre' : ' cierres')), 'text-emerald-400') +
+      k('inv', '#34d399', 'Ganancias activas', '…', filas.filter(f => f.abierta).length + ' en curso', 'text-emerald-400').replace('class="dk-kpi-v"', 'id="dkHistAct" class="dk-kpi-v"') + '</div>' +
       '<section class="card" id="dkHistT"></section>';
+    const pintarAct = () => {
+      const el = $('dkHistAct'); if (!el) return;
+      const ab = filas.filter(f => f.abierta); let t = 0, falta = 0;
+      ab.forEach(f => { const v = (window.__dkHistGV || {})[f.r.fila]; if (typeof v === 'number') t += v; else falta++; });
+      el.textContent = falta ? (ab.length ? 'Calculando…' : pesos(0)) : pesos(t);
+    };
     const T = $('dkHistT'); window.__dkHistF = window.__dkHistF || 'todas';
     const GV = window.__dkHistGV = window.__dkHistGV || {};
     const pintarT = () => {
@@ -9623,7 +9697,8 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
       $('dkHistSeg').addEventListener('click', e => { const x = e.target.closest('[data-f]'); if (x) { window.__dkHistF = x.dataset.f; pintarT(); } });
     };
     pintarT();
-    if (window.sfDetInv) filas.forEach(f => { if (f.abierta || f.g === null) window.sfDetInv(f.r.fila, d => { if (d && typeof d.ganancia === 'number') { GV[f.r.fila] = d.ganancia; if ($('dkHistT') === T) pintarT(); } }); });
+    if (window.sfDetInv) filas.forEach(f => { if (f.abierta || f.g === null) window.sfDetInv(f.r.fila, d => { if (d && typeof d.ganancia === 'number') { GV[f.r.fila] = d.ganancia; if ($('dkHistT') === T) { pintarT(); pintarAct(); } } else if (f.abierta) { GV[f.r.fila] = 0; pintarAct(); } }); });
+    pintarAct();
   }
 
   // Préstamos: totales, lista en tarjetas con filtro y simulador rápido
