@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v115';
+  window.SF_VERSION = 'v116';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -412,6 +412,16 @@
   #drawer.abierto { transform:none; }
 
   /* ---- Gastos pendientes ---- */
+  .cap-gt { font-size:1.05rem; font-weight:800; margin-bottom:.9rem; } .cap-os { margin-bottom:1.6rem; } .cap-os:last-child { margin-bottom:0; }
+  .cap-os h3 { font-size:1rem; font-weight:800; display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; } .cap-os h3 small { font-size:.74rem; font-weight:500; color:rgb(var(--s-400)); }
+  .cap-dl { display:flex; align-items:center; justify-content:center; margin:.7rem 0; padding:.8rem; border-radius:.9rem; background:rgb(var(--acc)); color:rgb(var(--onacc)); font-weight:800; font-size:.92rem; text-decoration:none; }
+  .cap-nota { font-size:.82rem; color:rgb(var(--s-300)); margin-bottom:.6rem; }
+  .cap-ol2 { list-style:none; margin:.8rem 0 0; padding:0; display:flex; flex-direction:column; gap:.8rem; }
+  .cap-st { display:flex; gap:.75rem; align-items:flex-start; padding:.85rem .9rem; border-radius:1rem; background:rgb(var(--s-700) / .35); }
+  .cap-n1 { flex:none; width:1.7rem; height:1.7rem; border-radius:9999px; background:rgb(var(--acc)); color:rgb(var(--onacc)); display:flex; align-items:center; justify-content:center; font-size:.85rem; font-weight:800; }
+  .cap-st h4 { font-weight:700; font-size:.92rem; margin-bottom:.25rem; } .cap-st p { font-size:.84rem; color:rgb(var(--s-300)); line-height:1.45; } .cap-st p + p, .cap-tb { margin-top:.4rem; } .cap-st > div { min-width:0; flex:1; }
+  .cap-tb { padding:.6rem .7rem; border-radius:.75rem; background:rgb(var(--s-900)); display:flex; flex-direction:column; gap:.3rem; }
+  .cap-cp { display:flex; align-items:center; gap:.5rem; width:100%; padding:.5rem .6rem; border-radius:.6rem; background:rgb(var(--s-700)); text-align:left; } .cap-cp span { font-size:.7rem; color:rgb(var(--s-400)); flex:none; } .cap-cp code { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; font-size:.74rem; } .cap-cp i { flex:none; font-style:normal; font-size:.72rem; font-weight:800; color:rgb(var(--acc)); }
   .cap-wrap { display:flex; flex-direction:column; gap:.9rem; padding-bottom:2rem; }
   .cap-cfg { padding:1rem 1.1rem; } .cap-h { display:flex; justify-content:space-between; align-items:center; font-weight:700; cursor:pointer; list-style:none; } .cap-h span { font-size:.75rem; font-weight:500; color:rgb(var(--s-400)); }
   .cap-p { font-size:.85rem; color:rgb(var(--s-300)); margin:.7rem 0; } .cap-grid { display:flex; flex-direction:column; gap:.9rem; }
@@ -1498,6 +1508,56 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
   #dkCobro .dk-cb-t em { display:flex; flex-direction:column; align-items:center; text-align:center; }
   #dkCobro .dk-cb-d { margin-top:2px; font-size:.95rem; color:rgb(var(--txt)); letter-spacing:.04em; }
 }
+
+/* ===== Contador de cobro en el Home del celular (reemplaza al título) ===== */
+  .dk-fl { position:relative; display:block; width:40px; height:46px; perspective:260px; font-variant-numeric:tabular-nums; }
+  .dk-fl > span { position:absolute; left:0; right:0; height:50%; overflow:hidden; display:block; background:linear-gradient(180deg, rgb(var(--acc)), rgb(var(--acc) / .86)); backface-visibility:hidden; -webkit-backface-visibility:hidden; }
+  .dk-fl > .t { top:0; border-radius:8px 8px 0 0; box-shadow:inset 0 1px 0 rgb(255 255 255 / .28); }
+  .dk-fl > .b { bottom:0; border-radius:0 0 8px 8px; background:linear-gradient(180deg, rgb(var(--acc) / .8), rgb(var(--acc) / .68)); box-shadow:inset 0 -2px 0 rgb(0 0 0 / .16); }
+  .dk-fl > span b { position:absolute; left:0; right:0; display:block; height:46px; line-height:46px; text-align:center; font-size:25px; font-weight:800; letter-spacing:-.01em; color:#fff; text-shadow:0 1px 2px rgb(0 0 0 / .25); }
+  .dk-fl > .t b { top:0; } .dk-fl > .b b { bottom:0; }
+  .dk-fl > .a { z-index:1; } .dk-fl > .f { z-index:2; }
+  .dk-fl > .f.t { transform-origin:50% 100%; }
+  .dk-fl > .f.b { transform-origin:50% 0; transform:rotateX(90deg); }
+  .dk-fl.go > .f.t { animation:dkFlT .26s cubic-bezier(.5,0,.9,.6) forwards; }
+  .dk-fl.go > .f.b { animation:dkFlB .3s .26s cubic-bezier(.2,.7,.3,1) forwards; }
+  @keyframes dkFlT { from { transform:rotateX(0); filter:brightness(1); } to { transform:rotateX(-90deg); filter:brightness(.7); } }
+  @keyframes dkFlB { from { transform:rotateX(90deg); } to { transform:rotateX(0); } }
+  .dk-fl::after { content:''; position:absolute; left:0; right:0; top:calc(50% - 1px); height:2px; background:rgb(0 0 0 / .45); z-index:5; }
+  @keyframes dkLat { 50% { filter:drop-shadow(0 0 10px rgb(var(--acc) / .7)); } }
+  #dkCobDlg { position:fixed; inset:0; z-index:140; display:flex; align-items:center; justify-content:center; background:rgb(0 0 0 / .62); backdrop-filter:blur(3px); }
+  .dk-cb-card { width:480px; max-width:92vw; padding:26px 28px 24px !important; display:flex; flex-direction:column; gap:16px; }
+  .dk-cb-card h3 { font-size:1.25rem; font-weight:800; color:rgb(var(--txt)); }
+  .dk-cb-sub { margin-top:-10px; font-size:.86rem; color:rgb(var(--s-400)); }
+  .dk-cb-f { display:flex; flex-direction:column; gap:6px; min-width:0; flex:1; }
+  .dk-cb-f > span { font-size:.76rem; font-weight:600; color:rgb(var(--s-400)); }
+  .dk-cb-card .sf-inp { height:44px; margin:0 !important; text-align:left !important; width:100%; }
+  .dk-cb-seg { display:flex; gap:4px; padding:3px; border-radius:12px; background:rgb(var(--s-900)); border:1px solid rgb(var(--line)); }
+  .dk-cb-seg button { flex:1; height:38px; border-radius:9px; font-size:.82rem; font-weight:600; color:rgb(var(--s-300)); background:transparent; }
+  .dk-cb-seg button.on { background:rgb(var(--acc)); color:rgb(var(--onacc)); }
+  .dk-cb-row { display:flex; gap:12px; }
+  .dk-cb-hm { display:flex; align-items:center; gap:6px; } .dk-cb-hm b { color:rgb(var(--s-400)); }
+  .dk-cb-nota { font-size:.76rem; color:rgb(var(--s-500)); margin-top:-4px; }
+  .dk-cb-btn { display:flex; align-items:center; gap:10px; margin-top:4px; } .dk-cb-btn > span { flex:1; }
+  .dk-cb-sec { height:42px; padding:0 1.1rem; border-radius:.8rem; font-size:.86rem; font-weight:600; background:rgb(var(--s-700) / .7); color:rgb(var(--s-100)); }
+  .dk-btn-acc { display:inline-flex; align-items:center; gap:.5rem; height:40px; padding:0 1.1rem; border-radius:.8rem; background:rgb(var(--acc)); color:rgb(var(--onacc)); font-size:.85rem; font-weight:700; justify-self:start; }
+  .dk-btn-acc svg { flex:none; }
+#mbCobro { display:none; }
+body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #mbCobro { display:flex; align-items:center; justify-content:center; gap:10px; flex:1; min-width:0; background:none; border:0; padding:0; color:rgb(var(--s-300)); font-family:inherit; cursor:pointer; }
+body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
+#mbCobro .dk-cb-t { display:flex; align-items:center; font-size:.6rem; font-weight:700; letter-spacing:.05em; text-transform:uppercase; line-height:1.25; text-align:center; max-width:74px; }
+#mbCobro .dk-cb-t svg { display:none; }
+#mbCobro .dk-cb-t em { font-style:normal; display:flex; flex-direction:column; align-items:center; }
+#mbCobro .dk-cb-d { margin-top:2px; font-size:.8rem; color:rgb(var(--txt)); }
+#mbCobro .dk-cb-r { display:flex; gap:5px; }
+#mbCobro .dk-cb-u { display:flex; flex-direction:column; align-items:center; gap:3px; }
+#mbCobro .dk-cb-u small { font-size:.5rem; font-weight:700; letter-spacing:.07em; text-transform:uppercase; color:rgb(var(--s-400)); }
+#mbCobro .dk-fl { width:30px; height:36px; }
+#mbCobro .dk-fl > span b { height:36px; line-height:36px; font-size:19px; }
+#mbCobro.dk-cb-off .dk-fl > span { background:rgb(var(--s-700)); box-shadow:none; }
+#mbCobro.dk-cb-off .dk-fl > span b { color:rgb(var(--s-500)); text-shadow:none; }
+#mbCobro.dk-cb-hoy .dk-fl { animation:dkLat 1.4s ease-in-out infinite; }
+@media (max-width:1023px) { .dk-cb-card { padding:20px 18px !important; } .dk-cb-row { flex-wrap:wrap; } .dk-cb-btn { flex-wrap:wrap; } }
 /*DESK-CSS-END*/
 </style>
 
@@ -7997,29 +8057,46 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
   }
   function capPasos() {
     const url = (capCfg && capCfg.url) || '', clave = capClaveNueva || 'TU_CLAVE';
-    const cp = t => `<code class="cap-code" data-a="copiar" data-t="${esc(t)}" title="Tocá para copiar">${esc(t)}</code>`;
-    return `<details class="cap-det"><summary>Android · MacroDroid (gratis)</summary><ol class="cap-ol">
-      <li>Instalá <b>MacroDroid</b> desde Play Store y dale acceso a las notificaciones.</li>
-      <li>Nueva macro → Disparador: <b>Notificación recibida</b> → elegí las apps de tu banco o tarjeta.</li>
-      <li>Acción: <b>Solicitud HTTP</b> → Método <b>POST</b> → URL: ${cp(url)} → Tipo de contenido <b>text/plain</b>.</li>
-      <li>Cuerpo: en la primera línea tu clave ${cp(clave)}, y en la segunda, con el botón <b>{ }</b>, el <b>título</b> y el <b>texto de la notificación</b>.</li>
-      <li>Excluí a MacroDroid del ahorro de batería para que no se frene.</li></ol></details>
-      <details class="cap-det"><summary>iPhone · Atajos</summary><ol class="cap-ol">
-      <li>Atajos → <b>Automatización</b> → Nueva → <b>Mensaje</b> (SMS de tu banco) → Ejecutar inmediatamente.</li>
-      <li>Acción <b>Obtener contenido de URL</b> → URL: ${cp(url)} → Método <b>POST</b> → Cuerpo <b>JSON</b>.</li>
-      <li>Agregá dos campos de texto: <b>clave</b> = ${cp(clave)} y <b>texto</b> = la variable <b>Entrada del atajo</b> (el mensaje).</li>
-      <li>Para otros avisos (mail, push): creá un atajo para el menú <b>Compartir</b> con las mismas acciones y usalo sobre el texto que quieras mandar.</li></ol></details>`;
+    const tieneClave = !!capClaveNueva;
+    const cp = (t, et) => `<button type="button" class="cap-cp" data-a="copiar" data-t="${esc(t)}"><span>${esc(et)}</span><code>${esc(t.length > 34 ? t.slice(0, 30) + '…' : t)}</code><i>Copiar</i></button>`;
+    const paso = (n, tit, cuerpo) => `<li class="cap-st"><b class="cap-n1">${n}</b><div><h4>${tit}</h4>${cuerpo}</div></li>`;
+    const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const aviso = tieneClave ? '' : '<p class="cap-av">Primero tocá “Generar mi clave” (arriba). Después volvé a esta guía: la clave aparece lista para copiar.</p>';
+    const android = `<section class="cap-os" id="capAnd"><h3><span>🤖</span> Android <small>con la app MacroDroid (gratis)</small></h3>
+      <a class="cap-dl" href="https://play.google.com/store/apps/details?id=com.arlosoft.macrodroid" target="_blank" rel="noopener">⬇ Descargar MacroDroid en Google Play</a>
+      ${aviso}<ol class="cap-ol2">
+      ${paso(1, 'Instalá y abrí MacroDroid', '<p>Tocá el botón de arriba, instalá la app y abrila. Aceptá los permisos que te pida, sobre todo el de <b>acceso a notificaciones</b>: sin eso no puede leer los avisos.</p>')}
+      ${paso(2, 'Creá una macro nueva', '<p>Tocá <b>Agregar macro</b> (el botón <b>+</b>). Una macro es una regla: “cuando pase X, hacé Y”.</p>')}
+      ${paso(3, 'Elegí el disparador (cuándo)', '<p>Tocá el <b>+</b> de <b>Disparadores</b> → <b>Eventos del dispositivo</b> → <b>Notificación</b> → <b>Notificación recibida</b>. Elegí <b>Seleccionar aplicación(es)</b> y marcá las apps de tu banco y de tus tarjetas (Galicia, Santander, Mercado Pago, Naranja X…).</p>')}
+      ${paso(4, 'Elegí la acción (qué hace)', '<p>Tocá el <b>+</b> de <b>Acciones</b> → <b>Conectividad</b> → <b>Solicitud HTTP</b>. Completá así:</p><div class="cap-tb"><p><b>Método:</b> POST</p><p><b>URL:</b></p>' + cp(url, 'Dirección') + '<p><b>Tipo de contenido:</b> text/plain</p></div>')}
+      ${paso(5, 'Armá el cuerpo del mensaje', '<p>En <b>Cuerpo</b> escribí en la <b>primera línea tu clave</b> y en la <b>segunda línea</b> el texto de la notificación:</p><div class="cap-tb">' + cp(clave, 'Tu clave') + '<p>Para la segunda línea tocá el botón <b>{ }</b> (texto mágico), y elegí <b>Notificación → Título</b> y luego <b>Notificación → Texto</b>.</p></div>')}
+      ${paso(6, 'Guardá y evitá que se frene', '<p>Poné un nombre (ej. “Gastos Spartan”) y guardá. Después, en los ajustes del celular, sacá a MacroDroid del <b>ahorro de batería</b> (Batería → Sin restricciones), así funciona con la pantalla apagada.</p>')}
+      ${paso(7, 'Probalo', '<p>Hacé una compra chica o mandate un aviso. En un minuto tiene que aparecer en <b>Gastos pendientes</b>. Si no aparece, revisá que la clave esté completa y que MacroDroid tenga acceso a notificaciones.</p>')}
+      </ol></section>`;
+    const iph = `<section class="cap-os" id="capIos"><h3><span>🍎</span> iPhone <small>con la app Atajos (ya viene instalada)</small></h3>
+      <a class="cap-dl" href="https://apps.apple.com/app/shortcuts/id915249334" target="_blank" rel="noopener">⬇ Abrir Atajos en la App Store</a>
+      <p class="cap-nota">Si el banco te manda un <b>SMS</b>, el iPhone lo manda solo. Si el aviso es de una app o un mail, lo mandás vos con un toque (paso 8).</p>
+      ${aviso}<ol class="cap-ol2">
+      ${paso(1, 'Abrí la app Atajos', '<p>Buscala en tu iPhone (ícono violeta y rosa). Si la borraste, usá el botón de arriba para bajarla.</p>')}
+      ${paso(2, 'Creá la automatización', '<p>Tocá la pestaña <b>Automatización</b> → <b>+</b> → <b>Mensaje</b>. En <b>Remitente</b> elegí el número o contacto de tu banco (o dejalo vacío). Marcá <b>Ejecutar inmediatamente</b> y tocá <b>Siguiente</b>.</p>')}
+      ${paso(3, 'Agregá la acción', '<p>Tocá <b>Nuevo atajo en blanco</b> → <b>Agregar acción</b>, buscá <b>Obtener contenido de URL</b> y elegila.</p>')}
+      ${paso(4, 'Poné la dirección', '<p>Tocá donde dice <b>URL</b> y pegá:</p><div class="cap-tb">' + cp(url, 'Dirección') + '</div>')}
+      ${paso(5, 'Configurá el envío', '<p>Tocá la flechita para abrir las opciones. <b>Método:</b> POST. <b>Cuerpo de la solicitud:</b> Formulario. Tocá <b>Agregar nuevo campo</b> → <b>Texto</b> dos veces:</p><div class="cap-tb"><p>Campo 1 → nombre: <b>clave</b> · valor:</p>' + cp(clave, 'Tu clave') + '<p>Campo 2 → nombre: <b>texto</b> · valor: tocá y elegí la variable <b>Entrada del atajo</b> (es el mensaje recibido).</p></div>')}
+      ${paso(6, 'Guardá', '<p>Tocá <b>Listo</b>. Desde ahora cada SMS de ese remitente llega solo a Gastos pendientes, sin que toques nada.</p>')}
+      ${paso(7, 'Probalo', '<p>Pedile a alguien que te mande un SMS parecido, o usá el paso 8 con un texto de prueba. Tiene que aparecer en <b>Gastos pendientes</b>.</p>')}
+      ${paso(8, 'Para avisos que no son SMS (opcional)', '<p>En la pestaña <b>Atajos</b> tocá <b>+</b>, agregá <b>Obtener contenido de URL</b> con los mismos datos del 4 y el 5, pero con el campo <b>texto</b> = <b>Entrada del atajo</b>. Tocá el <b>(i)</b> del atajo y activá <b>Mostrar en la hoja para compartir</b> (tipos: Texto). Después, desde cualquier mail o notificación, tocá <b>Compartir</b> → tu atajo.</p>')}
+      </ol></section>`;
+    return `<div class="cap-guia"><h3 class="cap-gt">Paso a paso para conectar tu celular</h3>${ios ? iph + android : android + iph}</div>`;
   }
   function capConexion() {
     const tiene = !!(capCfg && capCfg.tiene);
-    return `<div class="card cap-cfg"><details ${tiene && capLista.length ? '' : 'open'}><summary class="cap-h">${tiene ? '✅ Celular conectado' : 'Conectar tu celular'}<span>Cómo funciona</span></summary>
+    return `<div class="card cap-cfg"><p class="cap-h">${tiene ? '✅ Celular conectado' : 'Conectar tu celular'}</p>
       <p class="cap-p">Cuando tu banco o tarjeta te avise una compra, el aviso llega acá como <b>pendiente</b>. Vos lo confirmás con un toque y se carga como movimiento.</p>
       ${capClaveNueva ? `<div class="cap-clave"><p>Tu clave (guardala ahora, no se vuelve a mostrar):</p><code class="cap-code" data-a="copiar" data-t="${esc(capClaveNueva)}">${esc(capClaveNueva)}</code></div>` : ''}
       <div class="cap-bt"><button type="button" data-a="gen" class="cap-sec">${tiene ? 'Generar clave nueva' : 'Generar mi clave'}</button>${tiene ? '<button type="button" data-a="rev" class="cap-sec cap-rojo">Desconectar</button>' : ''}</div>
-      ${(tiene || capClaveNueva) ? capPasos() : ''}
       <details class="cap-det"><summary>Probar cómo se lee un aviso</summary><textarea id="capProbTxt" class="sf-inp" rows="3" placeholder="Pegá acá el texto de un aviso real"></textarea>
         <div class="cap-bt"><button type="button" data-a="probar" class="cap-ok">Probar</button></div><div id="capProbRes">${capProb ? capProbHtml(capProb) : ''}</div></details>
-    </details></div>`;
+    </div>`;
   }
   function capProbHtml(r) {
     const fila = (k, v) => `<div class="cap-pf"><span>${k}</span><b>${v ? esc(v) : '—'}</b></div>`;
@@ -8029,7 +8106,7 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
     const c = cuerpoDe(g('pantCap'));
     c.innerHTML = '<div class="cap-wrap">' + capConexion() + (capLista.length
       ? '<div class="cap-grid">' + capLista.map(capItem).join('') + '</div>'
-      : '<div class="card cap-vacio"><p>No tenés gastos pendientes 🎉</p><small>Los avisos que lleguen desde tu celular aparecen acá para confirmar.</small></div>') + '</div>';
+      : '<div class="card cap-vacio"><p>No tenés gastos pendientes 🎉</p><small>Los avisos que lleguen desde tu celular aparecen acá para confirmar.</small></div>') + '<div class="card cap-cfg">' + capPasos() + '</div></div>';
   }
   function capClick(e) {
     const b = e.target.closest('[data-a]'); if (!b) return;
@@ -9850,7 +9927,7 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
   document.addEventListener('input', e => { if (e.target && e.target.id === 'wizIn') { try { nuevoDesk(); } catch (_) {} } });
   // ---- Cuenta regresiva al próximo cobro (encabezado) ----
   const COB_UN = [['d', 'Días'], ['h', 'Horas'], ['m', 'Min'], ['s', 'Seg']];
-  const cobKey = () => 'sf_cobro:' + ((($('dkUser') && $('dkUser').textContent) || '').trim().toLowerCase() || 'u');
+  const cobKey = () => 'sf_cobro:' + ((($('dkUser') && $('dkUser').textContent) || ($('drawerUsuario') && $('drawerUsuario').textContent) || '').trim().toLowerCase() || 'u');
   const cobLeer = () => { try { return JSON.parse(localStorage.getItem(cobKey()) || 'null'); } catch (_) { return null; } };
   const cobGuardar = c => { try { c ? localStorage.setItem(cobKey(), JSON.stringify(c)) : localStorage.removeItem(cobKey()); } catch (_) { } };
   const MESL = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -9883,11 +9960,20 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
   }
   function cobArmar() {
     const h = document.querySelector('main > header'), t = $('dkTitulos'); if (!h || !t || $('dkCobro')) return;
-    const w = document.createElement('button'); w.type = 'button'; w.id = 'dkCobro'; w.setAttribute('aria-label', 'Próximo cobro');
+    const w = cobCrear('dkCobro'); t.after(w);
+    cobTick(true); if (!window.__cobInt) window.__cobInt = setInterval(cobTick, 1000);
+  }
+  function cobArmarMb() {
+    const h = document.querySelector('main > header'), t = $('titulo'); if (!h || !t || $('mbCobro')) return;
+    const w = cobCrear('mbCobro'); t.after(w);
+    cobTick(true); if (!window.__cobInt) window.__cobInt = setInterval(cobTick, 1000);
+  }
+  function cobCrear(id) {
+    const w = document.createElement('button'); w.type = 'button'; w.id = id; w.setAttribute('aria-label', 'Próximo cobro');
     w.innerHTML = '<span class="dk-cb-t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><em id="dkCbTxt">Próximo cobro</em></span><span class="dk-cb-r">' +
       COB_UN.map(u => '<span class="dk-cb-u"><span class="dk-fl" data-u="' + u[0] + '"><span class="a t"><b>--</b></span><span class="a b"><b>--</b></span><span class="f t"><b>--</b></span><span class="f b"><b>--</b></span></span><small>' + u[1] + '</small></span>').join('') + '</span>';
-    t.after(w); w.addEventListener('click', cobDialogo);
-    cobTick(true); setInterval(cobTick, 1000);
+    w.addEventListener('click', cobDialogo);
+    return w;
   }
   function cobFlip(el, nv, anim) {
     if (el.dataset.v === nv) return;
@@ -9898,11 +9984,14 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
     clearTimeout(el._t); el._t = setTimeout(() => { ['.a.b', '.f.t'].forEach(c => q(c).textContent = nv); el.classList.remove('go'); }, 560);
   }
   function cobTick(primera) {
-    const w = $('dkCobro'); if (!w) return;
     const c = cobLeer(), p = c && c.on ? cobPartes(c) : null, anim = !primera && !document.hidden;
+    ['dkCobro', 'mbCobro'].forEach(id => cobPintar($(id), c, p, anim));
+  }
+  function cobPintar(w, c, p, anim) {
+    if (!w) return;
     w.classList.toggle('dk-cb-off', !p); w.classList.toggle('dk-cb-hoy', !!(p && p.hoy));
     COB_UN.forEach(u => { const el = w.querySelector('.dk-fl[data-u="' + u[0] + '"]'); if (el) cobFlip(el, p ? p[u[0]] : '--', anim); });
-    const tx = $('dkCbTxt'); if (!tx) return;
+    const tx = w.querySelector('.dk-cb-t em'); if (!tx) return;
     const nom = c && c.nom ? c.nom : 'cobro';
     tx.innerHTML = !p ? '<span>Configurar</span><span>cobro</span>' : p.hoy ? '<span>¡Hoy</span><span>cobrás!</span>' : '<span>Próximo ' + nom.toLowerCase().replace(/</g, '') + '</span><span class="dk-cb-d">' + p.f.getDate() + ' ' + MESL[p.f.getMonth()].slice(0, 3) + '</span>';
     w.title = p ? 'Próximo ' + nom.toLowerCase() + ': ' + p.f.getDate() + ' de ' + MESL[p.f.getMonth()] + (c.hora || c.min ? ' a las ' + dos(c.hora) + ':' + dos(c.min) : '') + ' · Tocá para configurar' : 'Tocá para configurar tu próximo cobro';
@@ -9945,6 +10034,7 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
   });
   function paneles() {
     try { loginDesk(); } catch (e) {}
+    try { cobArmarMb(); const th = $('tab-home'); document.body.classList.toggle('sf-mb-home', !!th && !th.classList.contains('hidden')); } catch (e) {}
     if (!document.body.classList.contains('sf-desk') || document.body.classList.contains('sf-fuera')) return;
     try { kpisStats(); paneStats(); invStats(); tarjetasDesk(); kpisInv(); kpisMov(); barraMov(); filasMov(); mercadoDesk(); resDesk(); compDesk(); histDesk(); prestDesk(); metasDesk(); reglaDesk(); fijosDesk(); usuDesk(); avisosDesk(); loginDesk(); nuevoDesk(); volverDesk(); confDesk(); espejosInicio(); } catch (e) { /* no frena la app */ }
   }
