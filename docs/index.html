@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v146';
+  window.SF_VERSION = 'v147';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -7506,6 +7506,8 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     if (Notification.permission === 'denied') throw new Error('Las notificaciones están bloqueadas para esta app. Activalas en los ajustes del celular (Notificaciones de la app).');
     if (Notification.permission !== 'granted' && (await Notification.requestPermission()) !== 'granted') throw new Error('No diste el permiso de notificaciones');
     await pushTokenNuevo();
+    const est = await pushApi('pushEstado');
+    if (!est || !(est.dispositivos > 0)) throw new Error('El servidor no registró este dispositivo. Probá de nuevo.');
   }
   async function pushDesactivar() {
     const t = pushTok();
@@ -7539,7 +7541,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
       else if (a === 'off') { await pushDesactivar(); pushMsg = 'Notificaciones desactivadas en este dispositivo.'; }
       else if (a === 'probar') {
         const r = await pushApi('pushProbar');
-        pushMsg = r && r.sinConfig ? 'Falta cargar la clave de Firebase (FCM_SERVICE_ACCOUNT) en Apps Script.' : r && r.ok > 0 ? 'Prueba enviada: debería llegarte en unos segundos.' : 'No se pudo enviar. Probá desactivar y volver a activar.';
+        pushMsg = r && r.ok > 0 ? 'Prueba enviada (' + r.ok + (r.ok === 1 ? ' dispositivo' : ' dispositivos') + '). Debería llegarte en unos segundos.' : 'No se pudo enviar. ' + ((r && r.detalle) || 'Probá desactivar y volver a activar.');
       }
     } catch (err) { pushMsg = (err && err.message) || 'No se pudo completar'; }
     window.sfPushPintar();
