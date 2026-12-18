@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v141';
+  window.SF_VERSION = 'v142';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -1823,6 +1823,8 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
 #dkCmpL .dk-cmp-seg.dk-mon button { flex:1; justify-content:center; text-align:center; width:auto; gap:0; padding:0 1rem; border:0; background:transparent; border-radius:.6rem; font-size:.9rem; font-weight:700; color:rgb(var(--s-300)); }
 #dkCmpL .dk-cmp-seg.dk-mon button:hover { color:rgb(var(--txt)); }
 #dkCmpL .dk-cmp-seg.dk-mon button.on { background:rgb(var(--acc)); color:rgb(var(--onacc)); }
+
+body:not(.sf-desk) #dkWizR { display:none !important; }
 /*DESK-CSS-END*/
 </style>
 
@@ -3169,7 +3171,7 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
       case 'cuota':  return [...ini, 'monto', 'cuotas', 'desc', 'cat', 'ciudad', 'lugar', ...pago, 'resumen'];
       case 'ahorro': return [...ini, 'fechaFin', 'monto', 'banco', 'inst', 'ticker', ...(d.ticker ? ['cant'] : []), 'porc', 'resumen'];
       case 'retiro': return [...ini, 'monto', 'desc', 'resumen'];
-      case 'fijo':   return [...ini, 'monto', 'desc', 'cat', ...pago, 'repetir', ...(d.repetir === 'si' ? ['frec'] : []), 'resumen'];
+      case 'fijo':   return [...ini, 'monto', 'desc', 'cat', ...pago, 'repetir', ...(d.repetir === 'si' && d.frecEleg ? ['frec'] : []), 'resumen'];
       default:       return [...ini, 'monto', 'desc', 'cat', 'ciudad', 'lugar', 'pago', 'resumen'];   // sueldo / préstamo
     }
   }
@@ -3413,10 +3415,14 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
 
     repetir(body) {
       elegir(body, {
-        emoji: '🔁', titulo: '¿Se repite todos los meses?', ayuda: 'Si lo repetís, se carga solo cada mes y podés aumentarlo cuando cambie',
-        sel: W.data.repetir, cols: 1,
-        opts: [{ v: 'si', t: 'Sí, cargarlo todos los meses', e: '🔁' }, { v: 'no', t: 'No, solo este mes', e: '1️⃣' }],
-        onPick: v => { W.data.repetir = v; if (v !== 'si') delete W.data.frec; wizNext(); }
+        emoji: '🔁', titulo: '¿Se repite todos los meses?', ayuda: 'Si lo repetís, se carga solo y podés aumentarlo cuando cambie',
+        sel: W.data.repetir === 'si' && W.data.frecEleg ? 'frec' : W.data.repetir, cols: 1,
+        opts: [{ v: 'si', t: 'Sí, se repite todos los meses', e: '🔁' }, { v: 'no', t: 'No, solo este mes', e: '1️⃣' }, { v: 'frec', t: 'Elegí cuándo se carga', e: '🗓️' }],
+        onPick: v => {
+          W.data.repetir = v === 'no' ? 'no' : 'si'; W.data.frecEleg = v === 'frec';
+          if (v !== 'frec') delete W.data.frec;
+          wizNext();
+        }
       });
     },
 
@@ -5216,17 +5222,42 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
     return mejor || palabrasANumero(t);
   }
   function fechaDeTexto(texto) {
-    const t = normTxt(texto), hoy = hoyYMD();
+    const t = normTxt(texto), hoy = hoyYMD(), n = new Date();
     if (/anteayer|antes de ayer|antier/.test(t)) return restarDias(hoy, 2);
     if (/\bayer\b/.test(t)) return restarDias(hoy, 1);
-    let m = t.match(/(\d{1,2}) de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)(?: de (\d{4}))?/);
+    if (/pasado manana/.test(t)) return restarDias(hoy, -2);
+    if (/\bmanana\b/.test(t)) return restarDias(hoy, -1);
+    // sin año dicho: se elige el año en que la fecha queda más cerca de hoy (en diciembre, "5 de enero" es el del año que viene)
+    const cercana = (mes, dia) => {
+      let mejor = null, dm = 1e18;
+      [n.getFullYear() - 1, n.getFullYear(), n.getFullYear() + 1].forEach(y => { const d = new Date(y, mes, dia), q = Math.abs(d - n); if (d.getMonth() === mes && q < dm) { dm = q; mejor = d; } });
+      return mejor;
+    };
+    const anioDe = resto => {
+      let a = resto.match(/^\s*(?:de|del)?\s*(?:ano\s*)?(\d{4})\b/); if (a) return +a[1];
+      if (/^\s*(?:de|del)?\s*(?:el\s+)?ano\s+(?:que viene|proximo|siguiente|entrante|venidero)/.test(resto)) return n.getFullYear() + 1;
+      if (/^\s*(?:de|del)?\s*(?:este\s+)?ano\b/.test(resto)) return n.getFullYear();
+      a = resto.match(/^\s*(?:de|del)?\s*((?:dos mil)(?:\s+[a-z]+){0,2})/);
+      if (a) { const v = palabrasANumero(a[1]); if (v >= 2000 && v < 2100) return v; }
+      return 0;
+    };
+    const MES_RE = '(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)';
+    let m = new RegExp('(\\d{1,2}|primero|[a-z]+(?: y [a-z]+)?)\\s+de\\s+' + MES_RE).exec(t);
     if (m) {
-      const n = new Date(); let y = m[3] ? +m[3] : n.getFullYear(); const mes = MESES_TXT.indexOf(m[2]);
-      let dt = new Date(y, mes, +m[1]); if (!m[3] && dt > n) dt = new Date(y - 1, mes, +m[1]);
-      return ymd(dt);
+      const dia = /^\d+$/.test(m[1]) ? +m[1] : m[1] === 'primero' ? 1 : palabrasANumero(m[1]);
+      const mes = MESES_TXT.indexOf(m[2] === 'setiembre' ? 'septiembre' : m[2]);
+      if (dia >= 1 && dia <= 31 && mes >= 0) {
+        const y = anioDe(t.slice(m.index + m[0].length));
+        const dt = y ? new Date(y, mes, dia) : cercana(mes, dia);
+        if (dt && dt.getMonth() === mes) return ymd(dt);
+      }
     }
     m = t.match(/\b(\d{1,2})[\/-](\d{1,2})(?:[\/-](\d{2,4}))?\b/);
-    if (m && +m[1] <= 31 && +m[2] <= 12 && !/\d{1,2}[\/-]\d{1,2}[\/-]\d{2,4}\s*\d/.test(t) && false) return hoy;
+    if (m && +m[1] >= 1 && +m[1] <= 31 && +m[2] >= 1 && +m[2] <= 12) {
+      const mes = +m[2] - 1, y = m[3] ? (+m[3] < 100 ? 2000 + +m[3] : +m[3]) : 0;
+      const dt = y ? new Date(y, mes, +m[1]) : cercana(mes, +m[1]);
+      if (dt && dt.getMonth() === mes) return ymd(dt);
+    }
     return hoy;
   }
   const mayus = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
@@ -5240,7 +5271,7 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
     const num = Object.keys(UNI).concat(['mil', 'millon', 'millones', 'millón', 'luca', 'lucas', 'pesos', 'peso', 'k']);
     let desc = ' ' + texto + ' ';
     const quitar = (re) => { desc = desc.replace(new RegExp(re, 'gi'), ' '); };
-    quitar(L + '(el )?\\d{1,2} de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)( de \\d{4})?' + R);
+    quitar(L + '(el )?\\d{1,2} de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)( (de|del) \\d{4})?' + R);
     quitar(L + '(con|en|por|a|de|la|el)\\s+(la\\s+|mi\\s+)?(tarjeta|visa|master\\w*|efectivo|d[eé]bito|transferencia)[^,.]*');
     quitar(L + '(anteayer|antes de ayer|ayer|hoy)' + R);
     quitar(L + '(gast[eé]|pagu[eé]|compr[eé]|cobr[eé]|recib[ií]|vend[ií]|registr[aá]|anot[aá]|ingreso|ingres[eé]|gasto|me pagaron|me pag[oó]|me depositaron|me transfirieron|me lleg[oó]|un ingreso de|un gasto de)' + R);
@@ -5849,7 +5880,7 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
         d.pago = hit; return avanzar('fecha', hit + '.');
       }
       if (paso === 'fecha') {
-        const f = fechaDeTexto(t), explicito = /ayer|anteayer|antes de ayer|\d/.test(n);
+        const f = fechaDeTexto(t), explicito = new RegExp('ayer|anteayer|antes de ayer|manana|\\d|' + MESES_TXT.join('|')).test(n);
         if (/\bhoy\b/.test(n) || (yes(t) && !explicito)) { d.fecha = hoyYMD(); return avanzar('ok', ''); }
         if (explicito && f) { d.fecha = f; return avanzar('ok', ''); }
         return noEntendi('No entendí la fecha.');
@@ -11206,6 +11237,7 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
   }
   // Nuevo movimiento: panel "Resumen" a la derecha, se completa mientras se carga
   function nuevoDesk() {
+    if (!document.body.classList.contains('sf-desk')) { const x = $('dkWizR'); if (x) x.remove(); return; }   // en el móvil no hay panel Resumen
     const t = $('tab-nuevo'); if (!t || !window.__sfWiz) return;   // el panel se arma aunque la pestaña esté cerrada: al abrir ya está listo
     let R = $('dkWizR'); if (!R) { R = document.createElement('div'); R.id = 'dkWizR'; t.appendChild(R); }
     const W = window.__sfWiz(), d = W.d || {};
