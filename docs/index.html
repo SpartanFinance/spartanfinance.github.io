@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v124';
+  window.SF_VERSION = 'v125';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -374,40 +374,93 @@
   body:not(.sf-desk) [id^="pant"] .sf-load:only-child, body:not(.sf-desk) [id^="modal"] .sf-load:only-child { min-height:calc(100dvh - 13rem); }
   body:not(.sf-desk) [id^="tab-"] > .sf-load:only-child { min-height:calc(100dvh - 19rem); }
 
-  /* ===== Mapa de ubicaciones (administrador) ===== */
-  .ubi-kpis { display:grid; grid-template-columns:repeat(3,1fr); gap:.6rem; }
-  .ubi-kpis .card { padding:.7rem .4rem; text-align:center; }
-  .ubi-kpis p { font-size:.62rem; text-transform:uppercase; letter-spacing:.06em; color:rgb(var(--txt) / .6); }
-  .ubi-kpis b { font-size:1.45rem; font-weight:800; color:rgb(var(--txt)); line-height:1.2; display:block; }
-  .ubi-mapcard { padding:0 !important; overflow:hidden; }
-  .ubi-map { position:relative; z-index:0; isolation:isolate; height:320px; width:100%; background:#0b1220; }
-  .ubi-map.ubi-grande { height:56vh; min-height:340px; }
-  .ubi-nomap { height:100%; display:flex; align-items:center; justify-content:center; color:rgb(var(--txt) / .6); font-size:.8rem; padding:2rem; text-align:center; }
-  .ubi-leyenda { display:flex; flex-wrap:wrap; gap:.4rem .9rem; justify-content:center; padding:.6rem; font-size:.68rem; color:rgb(var(--txt) / .6); }
-  .ubi-leyenda span { display:inline-flex; align-items:center; gap:.35rem; }
-  .ubi-leyenda .ubi-pt { box-shadow:none !important; width:10px !important; height:10px !important; margin:0 !important; animation:none !important; }
+  /* ===== Mapa operativo de ubicaciones (administrador) ===== */
+  .ubi-wrap { display:flex; flex-direction:column; gap:.9rem; padding-bottom:2rem; --ubi-t:rgb(var(--txt)); }
+  .ubi-cab { display:flex; justify-content:space-between; align-items:flex-start; gap:.8rem; }
+  .ubi-sup { font-size:.62rem; letter-spacing:.09em; text-transform:uppercase; color:rgb(var(--acc)); font-weight:700; }
+  .ubi-tit { font-size:1.35rem; font-weight:800; color:var(--ubi-t); line-height:1.2; }
+  .ubi-sub { font-size:.72rem; color:rgb(var(--txt) / .6); margin-top:.2rem; max-width:46ch; }
+  .ubi-btn { display:inline-flex; align-items:center; gap:.4rem; padding:.5rem .85rem; border-radius:.8rem; font-size:.78rem; font-weight:700; background:rgb(var(--s-800)); color:var(--ubi-t); border:1px solid rgb(var(--line)); white-space:nowrap; flex:none; }
+  .ubi-btn:active { filter:brightness(.93); }
+  .ubi-kpis { display:grid; grid-template-columns:repeat(2,1fr); gap:.6rem; }
+  .ubi-kpis .card { display:flex; align-items:center; gap:.7rem; padding:.75rem .8rem; min-width:0; }
+  .ubi-kpis .card > div { min-width:0; }
+  .ubi-kpis p { font-size:.6rem; text-transform:uppercase; letter-spacing:.06em; color:rgb(var(--txt) / .55); }
+  .ubi-kpis b { display:block; font-size:1.4rem; font-weight:800; color:var(--ubi-t); line-height:1.15; }
+  .ubi-kpis b.ubi-txt { font-size:.95rem; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; line-height:1.5; }
+  .ubi-kpis em { display:block; font-style:normal; font-size:.64rem; color:rgb(var(--txt) / .55); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .ubi-k { width:38px; height:38px; border-radius:.8rem; display:flex; align-items:center; justify-content:center; flex:none; }
+  .ubi-k1 { background:rgb(59 130 246 / .14); color:#3b82f6; } .ubi-k2 { background:rgb(139 92 246 / .14); color:#8b5cf6; }
+  .ubi-k3 { background:rgb(16 185 129 / .14); color:#10b981; } .ubi-k4 { background:rgb(239 68 68 / .14); color:#ef4444; }
+  .ubi-grid { display:grid; grid-template-columns:1fr; gap:.9rem; }
+  .ubi-grid2 { display:grid; grid-template-columns:1fr; gap:.9rem; }
+  .ubi-h { font-size:.66rem; text-transform:uppercase; letter-spacing:.08em; color:rgb(var(--txt) / .55); font-weight:700; margin-bottom:.6rem; }
+  .ubi-mapcard { padding:0 !important; overflow:visible; position:relative; }
+  .ubi-barra { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; padding:.65rem; }
+  .ubi-seg { display:inline-flex; background:rgb(var(--s-700)); border-radius:.7rem; padding:.18rem; }
+  .ubi-seg button { padding:.32rem .75rem; border-radius:.55rem; font-size:.74rem; font-weight:700; color:rgb(var(--txt) / .65); }
+  .ubi-seg button.on { background:rgb(var(--acc)); color:#fff; }
+  .ubi-busca { position:relative; flex:1 1 150px; min-width:0; }
+  .ubi-busca input { width:100%; padding:.45rem .7rem; border-radius:.7rem; background:rgb(var(--s-900)); border:1px solid rgb(var(--line)); color:var(--ubi-t); font-size:.78rem; outline:none; }
+  .ubi-res { position:absolute; left:0; right:0; top:calc(100% + 4px); z-index:700; background:rgb(var(--s-800)); border:1px solid rgb(var(--line)); border-radius:.8rem; box-shadow:0 12px 32px rgb(0 0 0 / .3); overflow:hidden; }
+  .ubi-res button { display:flex; justify-content:space-between; gap:.5rem; width:100%; padding:.55rem .75rem; font-size:.78rem; color:var(--ubi-t); text-align:left; }
+  .ubi-res button:hover { background:rgb(var(--s-700)); } .ubi-res span, .ubi-res p { color:rgb(var(--txt) / .55); font-size:.72rem; } .ubi-res p { padding:.6rem .75rem; }
+  .ubi-btn-s { padding:.42rem .7rem; }
+  .ubi-map { position:relative; z-index:0; isolation:isolate; height:340px; width:100%; background:#e5e7eb; }
+  .ubi-nomap { height:100%; display:flex; align-items:center; justify-content:center; color:#64748b; font-size:.8rem; padding:2rem; text-align:center; }
+  .ubi-leyenda { display:flex; flex-wrap:wrap; gap:.3rem .9rem; justify-content:center; padding:.6rem; font-size:.68rem; color:rgb(var(--txt) / .6); border-radius:0 0 1.2rem 1.2rem; }
+  .ubi-leyenda span { display:inline-flex; align-items:center; gap:.4rem; }
+  .ubi-leyenda .ubi-pt { position:static; width:10px; height:10px; margin:0; box-shadow:none !important; animation:none !important; display:inline-block; border-width:1.5px; }
   .ubi-ic { background:none !important; border:0 !important; }
-  .ubi-pt { position:relative; display:block; width:14px; height:14px; margin:4px; border-radius:50%; background:#ef4444; border:2px solid #fff; box-shadow:0 0 0 3px rgb(239 68 68 / .30), 0 2px 8px rgb(0 0 0 / .5); }
-  .ubi-pt.act { background:#ff2d2d; animation:ubiPulso 1.6s ease-out infinite; }
-  .ubi-pt.old { background:rgb(239 68 68 / .4); border-color:transparent; box-shadow:none; }
-  @keyframes ubiPulso { 0% { box-shadow:0 0 0 0 rgb(255 45 45 / .65), 0 2px 8px rgb(0 0 0 / .5); } 100% { box-shadow:0 0 0 16px rgb(255 45 45 / 0), 0 2px 8px rgb(0 0 0 / .5); } }
-  .ubi-fila { display:flex; align-items:center; gap:.7rem; width:100%; padding:.6rem .3rem; border-radius:.8rem; text-align:left; }
-  .ubi-fila:hover { background:rgb(var(--s-700) / .5); }
-  .ubi-av { width:34px; height:34px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center; font-weight:800; color:#fff; background:linear-gradient(135deg,#ef4444,#991b1b); }
-  .ubi-num { width:34px; text-align:center; color:#f87171; flex:none; }
-  .ubi-vivo { font-size:.68rem; font-weight:700; color:#f87171; background:rgb(239 68 68 / .12); border:1px solid rgb(239 68 68 / .35); padding:.15rem .5rem; border-radius:999px; white-space:nowrap; }
-  .ubi-volver { align-self:flex-start; display:inline-flex; align-items:center; gap:.3rem; font-size:.8rem; font-weight:600; color:rgb(var(--txt) / .8); padding:.35rem .2rem; }
-  .ubi-datos { display:grid; grid-template-columns:1fr 1fr; gap:.6rem; }
-  .ubi-datos > div { background:rgb(var(--s-900) / .6); border:1px solid rgb(var(--line)); border-radius:.9rem; padding:.55rem .7rem; min-width:0; }
-  .ubi-datos span { display:block; font-size:.62rem; text-transform:uppercase; letter-spacing:.06em; color:rgb(var(--txt) / .6); }
-  .ubi-datos b { display:block; font-size:.82rem; color:rgb(var(--txt)); font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .ubi-datos em { display:block; font-size:.66rem; color:rgb(var(--txt) / .6); font-style:normal; }
-  .ubi-gm { display:flex; align-items:center; justify-content:center; gap:.5rem; padding:.8rem; border-radius:.9rem; background:#ef4444; color:#fff; font-weight:700; font-size:.9rem; text-decoration:none; }
-  .ubi-gm:active { filter:brightness(.9); }
-  @media (min-width:1024px) { body.sf-desk .ubi-map { height:480px; } body.sf-desk .ubi-map.ubi-grande { height:62vh; } }
-  .leaflet-container { font-family:inherit; background:#0b1220; }
-  .leaflet-tooltip { background:#0f172a; color:#fff; border:1px solid #334155; box-shadow:none; }
-  .leaflet-tooltip-top:before { border-top-color:#334155; }
+  .ubi-pt { position:relative; display:block; width:16px; height:16px; margin:7px; border-radius:50%; background:#ef4444; border:2.5px solid #fff; box-shadow:0 0 0 3px rgb(239 68 68 / .28), 0 2px 8px rgb(0 0 0 / .45); }
+  .ubi-pt.act { animation:ubiPulso 1.6s ease-out infinite; }
+  .ubi-pt.sel { width:22px; height:22px; margin:4px; background:#dc2626; box-shadow:0 0 0 5px rgb(220 38 38 / .3), 0 3px 10px rgb(0 0 0 / .5); }
+  @keyframes ubiPulso { 0% { box-shadow:0 0 0 0 rgb(255 45 45 / .7), 0 2px 8px rgb(0 0 0 / .45); } 100% { box-shadow:0 0 0 18px rgb(255 45 45 / 0), 0 2px 8px rgb(0 0 0 / .45); } }
+  .leaflet-container { font-family:inherit; }
+  .ubi-etq { background:#fff; color:#0f172a; border:0; border-radius:.7rem; box-shadow:0 6px 20px rgb(0 0 0 / .3); padding:.4rem .65rem; font-size:.72rem; line-height:1.3; text-align:center; }
+  .ubi-etq:before { border-top-color:#fff !important; }
+  .ubi-panel { padding:1rem !important; }
+  .ubi-ph { display:flex; align-items:center; justify-content:space-between; gap:.5rem; margin-bottom:.8rem; }
+  .ubi-nav { display:inline-flex; align-items:center; gap:.3rem; font-size:.72rem; color:rgb(var(--txt) / .6); }
+  .ubi-nav button { width:30px; height:30px; border-radius:.7rem; background:rgb(var(--s-700)); color:var(--ubi-t); display:flex; align-items:center; justify-content:center; }
+  .ubi-nav button:active { filter:brightness(.9); }
+  .ubi-perfil { display:flex; align-items:center; gap:.7rem; padding:.7rem; border-radius:1rem; background:rgb(var(--s-900) / .7); border:1px solid rgb(var(--line)); }
+  .ubi-av { width:40px; height:40px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center; font-weight:800; color:#fff; background:linear-gradient(135deg,#ef4444,#991b1b); }
+  .ubi-nom { font-size:1rem; font-weight:800; color:var(--ubi-t); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .ubi-nom2 { display:block; font-weight:700; color:var(--ubi-t); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:.88rem; }
+  .ubi-mini { display:block; font-size:.68rem; color:rgb(var(--txt) / .55); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .ubi-vivo { font-size:.66rem; font-weight:700; color:#16a34a; background:rgb(22 163 74 / .12); border:1px solid rgb(22 163 74 / .35); padding:.18rem .5rem; border-radius:999px; white-space:nowrap; }
+  .ubi-off { font-size:.66rem; font-weight:700; color:rgb(var(--txt) / .55); background:rgb(var(--s-700)); padding:.18rem .5rem; border-radius:999px; white-space:nowrap; }
+  .ubi-filas { margin-top:.7rem; }
+  .ubi-filas > div { display:flex; justify-content:space-between; align-items:center; gap:.6rem; padding:.55rem .1rem; border-bottom:1px solid rgb(var(--line) / .7); font-size:.78rem; }
+  .ubi-filas span { display:inline-flex; align-items:center; gap:.5rem; color:rgb(var(--txt) / .6); } .ubi-filas span svg { width:15px; height:15px; opacity:.8; }
+  .ubi-filas b { color:var(--ubi-t); font-weight:700; text-align:right; min-width:0; overflow:hidden; text-overflow:ellipsis; } .ubi-filas small { color:rgb(var(--txt) / .5); font-weight:500; }
+  .ubi-tl { display:flex; flex-direction:column; position:relative; }
+  .ubi-tl button { display:flex; align-items:flex-start; gap:.7rem; text-align:left; padding:.35rem .1rem; border-radius:.6rem; position:relative; }
+  .ubi-tl button:hover { background:rgb(var(--s-700) / .5); }
+  .ubi-tl i { width:10px; height:10px; border-radius:50%; background:rgb(var(--txt) / .3); margin-top:.35rem; flex:none; position:relative; z-index:1; }
+  .ubi-tl i.on { background:#16a34a; box-shadow:0 0 0 3px rgb(22 163 74 / .22); }
+  .ubi-tl button:not(:last-child):before { content:''; position:absolute; left:.42rem; top:1.1rem; bottom:-.4rem; width:1px; background:rgb(var(--line)); }
+  .ubi-tl b { display:block; font-size:.78rem; color:var(--ubi-t); } .ubi-tl em { display:block; font-style:normal; font-size:.66rem; color:rgb(var(--txt) / .55); }
+  .ubi-acc { display:flex; gap:.5rem; margin-top:1rem; }
+  .ubi-prim { flex:1; display:inline-flex; align-items:center; justify-content:center; gap:.45rem; padding:.7rem; border-radius:.9rem; background:rgb(var(--acc)); color:#fff; font-weight:700; font-size:.84rem; }
+  .ubi-prim:disabled { opacity:.4; }
+  .ubi-gm { display:inline-flex; align-items:center; justify-content:center; gap:.4rem; padding:.7rem .9rem; border-radius:.9rem; background:rgb(var(--s-700)); color:var(--ubi-t); font-weight:700; font-size:.84rem; text-decoration:none; border:1px solid rgb(var(--line)); white-space:nowrap; }
+  .ubi-gm.off { opacity:.5; }
+  .ubi-fila { display:flex; align-items:center; gap:.7rem; width:100%; padding:.5rem .5rem; border-radius:.85rem; text-align:left; border:1px solid transparent; }
+  .ubi-fila:hover { background:rgb(var(--s-700) / .5); } .ubi-fila.on { background:rgb(var(--acc) / .1); border-color:rgb(var(--acc) / .4); }
+  .ubi-fila .ubi-av { width:34px; height:34px; font-size:.85rem; }
+  .ubi-bar { height:7px; border-radius:9px; background:rgb(var(--s-700)); margin:.35rem 0 .25rem; } .ubi-bar div { height:100%; border-radius:9px; background:linear-gradient(90deg,#ef4444,#f87171); }
+  .ubi-col { display:flex; align-items:flex-end; gap:3px; height:110px; }
+  .ubi-col > div { flex:1; height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:3px; min-width:0; }
+  .ubi-col i { width:100%; background:linear-gradient(180deg,#f87171,#ef4444); border-radius:4px 4px 0 0; } .ubi-col i.z { background:rgb(var(--s-700)); }
+  .ubi-col span { font-size:.55rem; color:rgb(var(--txt) / .5); }
+  @media (min-width:700px) { .ubi-kpis { grid-template-columns:repeat(4,1fr); } }
+  @media (min-width:1024px) {
+    body.sf-desk .ubi-grid { grid-template-columns:minmax(0,1fr) 360px; align-items:start; }
+    body.sf-desk .ubi-grid2 { grid-template-columns:1.1fr 1.1fr 1fr; align-items:start; }
+    body.sf-desk .ubi-map { height:540px; }
+  }
   .sf-load-anillo { position:relative; width:46px; height:46px; }
   .sf-load-anillo i { position:absolute; inset:0; border-radius:50%; border:3px solid transparent; }
   .sf-load-anillo i:nth-child(1) { border-top-color:rgb(var(--acc)); border-right-color:rgb(var(--acc) / .35); animation:sfGiro 0.95s cubic-bezier(.5,.1,.5,.9) infinite; filter:drop-shadow(0 0 6px rgb(var(--acc) / .7)); }
@@ -6853,13 +6906,14 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
     });
     document.body.appendChild(b);
   }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && SF.token) { try { geoEnviar(); } catch (_) { } } });   // al volver a la app
   function geoTick() {
     if (!SF.token) return;
     geoEnviar();                                   // el propio celular o navegador pide el permiso, sin carteles de la app
   }
   window.sfGeoEstado = geoEst;
   // Panel del administrador: desde dónde se usa la app
-  // ----- Dónde se usa la app: mapa con puntos rojos y detalle por usuario (solo administrador) -----
+  // ----- Dónde se usa la app: mapa operativo con panel por usuario (solo administrador) -----
   function sfLeaflet(cb) {
     if (window.L && window.L.map) return cb(true);
     if (!document.getElementById('sfLeafCss')) {
@@ -6870,109 +6924,201 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
     s.addEventListener('load', () => cb(!!(window.L && window.L.map)));
     s.addEventListener('error', () => { s.remove(); cb(false); });
   }
+  const UBI_ICO = {
+    pin: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>',
+    user: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg>',
+    clock: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    live: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>',
+    ref: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>',
+    tgt: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>',
+    all: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>',
+    prev: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>',
+    next: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
+    send: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-8-8 18-2-8-8-2Z"/></svg>'
+  };
   function abrirUbicaciones() {
     const p = pantalla('pantUbi', 'Dónde se usa la app', false), c = cuerpoDe(p);
-    msgCargando(c);
-    let mapa = null;
+    let mapa = null, capaMarc = null, capaRuta = null, base = null, sat = false;
     const quitarMapa = () => { try { if (mapa) mapa.remove(); } catch (_) { } mapa = null; };
-    gsRun.withSuccessHandler(r => {
-      const L0 = (r && r.ciudades) || [], U = (r && r.usuarios) || [], P = (r && r.puntos) || [], ahora = (r && r.ahora) || Date.now();
-      if (!L0.length && !P.length) { c.innerHTML = '<div class="card p-6 text-center space-y-2"><p class="text-white font-semibold">Todavía no hay ubicaciones</p><p class="text-xs text-slate-400">Aparecen cuando los usuarios abren la app y aceptan el permiso de ubicación de su navegador o celular.</p></div>'; return; }
-      const max = Math.max(1, ...L0.map(x => x.visitas));
+    function cargar() {
+      quitarMapa(); msgCargando(c);
+      gsRun.withSuccessHandler(r => dibujar(r)).withFailureHandler(e => msgError(c, e)).adminUbicaciones(90);
+    }
+    function dibujar(r) {
+      const L0 = (r && r.ciudades) || [], U = ((r && r.usuarios) || []).slice(), P = (r && r.puntos) || [], ahora = (r && r.ahora) || Date.now();
+      if (!U.length) { c.innerHTML = '<div class="card p-6 text-center space-y-2"><p class="text-white font-semibold">Todavía no hay ubicaciones</p><p class="text-xs text-slate-400">Aparecen cuando los usuarios abren la app y aceptan el permiso de ubicación de su navegador o celular.</p></div>'; return; }
+      const conCoord = x => isFinite(x.lat) && isFinite(x.lon) && (x.lat || x.lon);
       const fechaU = f => String(f || '').split(' ')[0].split('-').reverse().join('/');
+      const horaU = f => String(f || '').split(' ')[1] || '';
       const hace = ms => {
+        if (!(ms > 0)) return '—';
         const m = Math.max(0, Math.round((ahora - ms) / 60000));
-        if (!(ms > 0)) return '';
-        if (m < 2) return 'recién'; if (m < 60) return 'hace ' + m + ' min';
-        const h = Math.round(m / 60); if (h < 24) return 'hace ' + h + ' h';
-        const d = Math.round(h / 24); return 'hace ' + d + (d === 1 ? ' día' : ' días');
+        if (m < 2) return 'Hace instantes'; if (m < 60) return 'Hace ' + m + ' min';
+        const h = Math.round(m / 60); if (h < 24) return 'Hace ' + h + ' h';
+        const d = Math.round(h / 24); return 'Hace ' + d + (d === 1 ? ' día' : ' días');
       };
       const activo = x => x.ms > 0 && (ahora - x.ms) < 3.5 * 3600000;
-      const nAct = U.filter(activo).length;
       const ini = n => esc(String(n || '?').trim().charAt(0).toUpperCase());
-      const gmaps = (la, lo) => 'https://www.google.com/maps/search/?api=1&query=' + la + ',' + lo;
-      const ic = (cls, act) => L.divIcon({ className: 'ubi-ic', html: '<span class="ubi-pt ' + cls + (act ? ' act' : '') + '"></span>', iconSize: [22, 22], iconAnchor: [11, 11] });
-      const base = m => {
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 18, subdomains: 'abcd', attribution: '© OpenStreetMap · © CARTO' }).addTo(m);
-        [60, 400, 900].forEach(t => setTimeout(() => { try { m.invalidateSize(); } catch (_) { } }, t));
+      const gmaps = (la, lo) => 'https://www.google.com/maps/search/?api=1&query=' + la + '%2C' + lo;
+      const nAct = U.filter(activo).length, nCoord = U.filter(conCoord).length;
+      let sel = (U.find(conCoord) || U[0]).usuario, vistos = '';
+      const marc = {};
+
+      c.innerHTML = `<div class="ubi-wrap">
+        <div class="ubi-cab"><div><p class="ubi-sup">Ubicación de usuarios</p><p class="ubi-tit">Dónde se usa la app</p><p class="ubi-sub">Última ubicación recibida de cada usuario. Es aproximada (≈1 km) y se envía cada 3 horas mientras usan la app.</p></div>
+          <button type="button" data-ref class="ubi-btn">${UBI_ICO.ref}<span>Actualizar</span></button></div>
+        <div class="ubi-kpis">
+          <div class="card"><i class="ubi-k ubi-k1">${UBI_ICO.pin}</i><div><p>Con ubicación</p><b>${nCoord}</b><em>de ${U.length} ${U.length === 1 ? 'usuario' : 'usuarios'}</em></div></div>
+          <div class="card"><i class="ubi-k ubi-k2">${UBI_ICO.user}</i><div><p>Seleccionado</p><b id="ubiKSel" class="ubi-txt">—</b><em id="ubiKSel2"></em></div></div>
+          <div class="card"><i class="ubi-k ubi-k3">${UBI_ICO.clock}</i><div><p>Última señal</p><b id="ubiKSen" class="ubi-txt">—</b><em id="ubiKSen2"></em></div></div>
+          <div class="card"><i class="ubi-k ubi-k4">${UBI_ICO.live}</i><div><p>Activos (3 h)</p><b>${nAct}</b><em>${U.length ? Math.round(nAct / U.length * 100) : 0}% de los usuarios</em></div></div>
+        </div>
+        <div class="ubi-grid">
+          <div class="card ubi-mapcard">
+            <div class="ubi-barra">
+              <div class="ubi-seg"><button type="button" data-cap="m" class="on">Mapa</button><button type="button" data-cap="s">Satélite</button></div>
+              <div class="ubi-busca"><input id="ubiBus" type="search" placeholder="Buscar usuario o ciudad" autocomplete="off"><div id="ubiRes" class="ubi-res" hidden></div></div>
+              <button type="button" data-todos class="ubi-btn ubi-btn-s" title="Ver todos">${UBI_ICO.all}<span>Ver todos</span></button>
+            </div>
+            <div class="ubi-map" id="ubiMapa"></div>
+            <div class="ubi-leyenda"><span><i class="ubi-pt act"></i> Activo ahora</span><span><i class="ubi-pt"></i> Usuario</span><span><i class="ubi-pt sel"></i> Seleccionado</span></div>
+          </div>
+          <div class="card ubi-panel" id="ubiPanel"></div>
+        </div>
+        <div class="ubi-grid2">
+          <div class="card p-4"><p class="ubi-h">Usuarios</p><div id="ubiLista"></div></div>
+          <div class="card p-4"><p class="ubi-h">Dónde más se usa</p><div id="ubiCiu"></div></div>
+          <div class="card p-4"><p class="ubi-h">Actividad · últimos 14 días</p><div id="ubiAct"></div><p class="ubi-h" style="margin-top:1rem">Dispositivos</p><div id="ubiDis"></div></div>
+        </div></div>`;
+
+      // ----- paneles -----
+      const q = s => c.querySelector(s);
+      function panel() {
+        const x = U.find(u => u.usuario === sel) || U[0], mis = P.filter(z => z.u === x.usuario).sort((a, b) => a.ms - b.ms), i = U.findIndex(u => u.usuario === x.usuario);
+        q('#ubiKSel').textContent = x.usuario; q('#ubiKSel2').textContent = (x.ciudad || '') + (x.provincia ? ' · ' + x.provincia : '');
+        q('#ubiKSen').textContent = hace(x.ms); q('#ubiKSen2').textContent = fechaU(x.fecha) + ' ' + horaU(x.fecha);
+        const ok = conCoord(x), coord = ok ? Number(x.lat).toFixed(2).replace('.', ',') + ', ' + Number(x.lon).toFixed(2).replace('.', ',') : '';
+        q('#ubiPanel').innerHTML = `<div class="ubi-ph"><p class="ubi-h" style="margin:0">Usuario seleccionado</p>
+            <div class="ubi-nav"><button type="button" data-n="-1" aria-label="Anterior">${UBI_ICO.prev}</button><span>${i + 1} / ${U.length}</span><button type="button" data-n="1" aria-label="Siguiente">${UBI_ICO.next}</button></div></div>
+          <div class="ubi-perfil"><span class="ubi-av">${ini(x.usuario)}</span><div class="min-w-0 flex-1"><p class="ubi-nom">${esc(x.usuario)}</p><p class="ubi-mini">${esc(x.ciudad || 'Sin identificar')}${x.provincia ? ' · ' + esc(x.provincia) : ''}</p></div>
+            ${activo(x) ? '<span class="ubi-vivo">● Activo ahora</span>' : '<span class="ubi-off">Inactivo</span>'}</div>
+          <div class="ubi-filas">
+            <div><span>${UBI_ICO.clock}Última señal</span><b>${hace(x.ms)} <small>${esc(horaU(x.fecha))}</small></b></div>
+            <div><span>${UBI_ICO.user}Dispositivo</span><b>${esc(x.dispositivo || '—')}</b></div>
+            <div><span>${UBI_ICO.pin}Ubicación</span><b>${esc(x.ciudad || 'Sin identificar')}</b></div>
+            <div><span>${UBI_ICO.tgt}Coordenadas</span><b>${ok ? coord : 'Sin coordenadas'}</b></div>
+            <div><span>${UBI_ICO.live}Registros</span><b>${mis.length} <small>en ${r.dias} días</small></b></div>
+          </div>
+          <p class="ubi-h" style="margin:.9rem 0 .4rem">Historial reciente</p>
+          <div class="ubi-tl">${mis.length ? mis.slice(-6).reverse().map((z, k) => `<button type="button" data-ir="${z.la},${z.lo}"><i class="${k === 0 ? 'on' : ''}"></i><span><b>${esc(z.c || 'Sin identificar')}</b><em>${esc(fechaU(z.t))} · ${esc(horaU(z.t))}</em></span></button>`).join('') : '<p class="ubi-mini">Sin registros todavía.</p>'}</div>
+          <div class="ubi-acc"><button type="button" data-cen class="ubi-prim" ${ok ? '' : 'disabled'}>${UBI_ICO.send}<span>Centrar en usuario</span></button>
+            ${ok ? `<a href="${gmaps(x.lat, x.lon)}" target="_blank" rel="noopener" class="ubi-gm" title="Abrir en Google Maps">${UBI_ICO.pin}<span>Google Maps</span></a>` : '<span class="ubi-gm off">Sin coordenadas</span>'}</div>`;
+        // lista de usuarios
+        q('#ubiLista').innerHTML = U.map(u => `<button type="button" data-uu="${esc(u.usuario)}" class="ubi-fila ${u.usuario === sel ? 'on' : ''}"><span class="ubi-av">${ini(u.usuario)}</span>
+          <span class="min-w-0 flex-1 text-left"><span class="ubi-nom2">${esc(u.usuario)}</span><span class="ubi-mini">${esc(u.ciudad || 'Sin identificar')}${u.provincia ? ' · ' + esc(u.provincia) : ''}</span></span>
+          <span class="text-right shrink-0">${activo(u) ? '<span class="ubi-vivo">● Activo</span>' : '<span class="ubi-mini">' + hace(u.ms) + '</span>'}</span></button>`).join('');
+      }
+      function rutaYMarcas() {
+        if (!mapa) return;
+        if (capaMarc) capaMarc.clearLayers(); else capaMarc = L.layerGroup().addTo(mapa);
+        if (capaRuta) capaRuta.clearLayers(); else capaRuta = L.layerGroup().addTo(mapa);
+        const mis = P.filter(z => z.u === sel).sort((a, b) => a.ms - b.ms);
+        if (mis.length > 1) L.polyline(mis.map(z => [z.la, z.lo]), { color: '#ef4444', weight: 2.5, opacity: .75, dashArray: '6 6' }).addTo(capaRuta);
+        mis.slice(0, -1).forEach(z => L.circleMarker([z.la, z.lo], { radius: 4, color: '#fff', weight: 1, fillColor: '#ef4444', fillOpacity: .7 }).addTo(capaRuta).bindTooltip(esc(fechaU(z.t)) + ' ' + esc(horaU(z.t))));
+        U.filter(conCoord).forEach(x => {
+          const es = x.usuario === sel;
+          const m = L.marker([x.lat, x.lon], { icon: L.divIcon({ className: 'ubi-ic', html: '<span class="ubi-pt ' + (es ? 'sel' : '') + (activo(x) ? ' act' : '') + '"></span>', iconSize: [30, 30], iconAnchor: [15, 15] }), zIndexOffset: es ? 1000 : 0, title: x.usuario }).addTo(capaMarc);
+          m.on('click', () => elegir(x.usuario, true));
+          if (es) m.bindTooltip('<b>' + esc(x.usuario) + '</b><br>' + esc(x.ciudad || '') + ' · ' + hace(x.ms), { permanent: true, direction: 'top', offset: [0, -14], className: 'ubi-etq' });
+        });
+      }
+      function centrar(zoom) {
+        const x = U.find(u => u.usuario === sel); if (!mapa || !x || !conCoord(x)) return;
+        mapa.flyTo([x.lat, x.lon], zoom || 12, { duration: .8 });
+      }
+      function verTodos() {
+        if (!mapa) return; const pts = U.filter(conCoord).map(x => [x.lat, x.lon]); P.forEach(z => pts.push([z.la, z.lo]));
+        if (pts.length) { try { mapa.fitBounds(pts, { padding: [50, 50], maxZoom: 11 }); } catch (_) { } }
+      }
+      function elegir(nombre, volar) {
+        sel = nombre; panel(); rutaYMarcas(); if (volar) centrar(12);
+        if (volar && window.innerWidth < 1024) { const m = q('#ubiMapa'); if (m) m.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+      }
+
+      // ----- gráficos simples -----
+      const ciu = {}; L0.forEach(x => { ciu[x.ciudad] = x; }); const max = Math.max(1, ...L0.map(x => x.visitas));
+      const pintarStats = () => {
+        q('#ubiCiu').innerHTML = L0.map(x => `<div style="margin-bottom:.7rem"><div class="flex justify-between gap-2 text-sm"><span class="font-semibold truncate" style="color:rgb(var(--txt))">${esc(x.ciudad)}${x.provincia ? ' <span class="ubi-mini" style="display:inline">· ' + esc(x.provincia) + '</span>' : ''}</span><span class="ubi-mini shrink-0" style="display:inline">${x.visitas} ${x.visitas === 1 ? 'uso' : 'usos'}</span></div>
+          <div class="ubi-bar"><div style="width:${Math.max(4, Math.round(x.visitas / max * 100))}%"></div></div><p class="ubi-mini">${x.usuarios.map(esc).join(', ')} · último: ${fechaU(x.ultima)}</p></div>`).join('');
+        const dias = []; for (let i = 13; i >= 0; i--) { const d = new Date(ahora - i * 86400000); dias.push({ k: d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'), n: 0, d: d.getDate() }); }
+        P.forEach(z => { const k = String(z.t || '').split(' ')[0], o = dias.find(d => d.k === k); if (o) o.n++; });
+        const mx = Math.max(1, ...dias.map(d => d.n));
+        q('#ubiAct').innerHTML = '<div class="ubi-col">' + dias.map(d => `<div title="${d.k}: ${d.n}"><i style="height:${d.n ? Math.max(8, Math.round(d.n / mx * 100)) : 3}%" class="${d.n ? '' : 'z'}"></i><span>${d.d}</span></div>`).join('') + '</div>';
+        const dv = {}; U.forEach(u => { const k = String(u.dispositivo || 'Otro').split(' ')[0] || 'Otro'; dv[k] = (dv[k] || 0) + 1; });
+        q('#ubiDis').innerHTML = Object.keys(dv).sort((a, b) => dv[b] - dv[a]).map(k => `<div class="flex justify-between text-sm" style="padding:.2rem 0"><span style="color:rgb(var(--txt))">${esc(k)}</span><span class="ubi-mini" style="display:inline">${dv[k]}</span></div>`).join('');
       };
-      const sinMapa = '<div class="ubi-nomap">No se pudo cargar el mapa. Revisá tu conexión.</div>';
 
-      function vistaLista() {
-        quitarMapa();
-        c.innerHTML = `<div class="ubi-wrap" style="display:flex;flex-direction:column;gap:.9rem;padding-bottom:2rem">
-          <div class="ubi-kpis">
-            <div class="card"><p>Ciudades</p><b>${L0.length}</b></div>
-            <div class="card"><p>Usuarios</p><b>${U.length}</b></div>
-            <div class="card"><p>Activos (3 h)</p><b style="color:#f87171">${nAct}</b></div>
-          </div>
-          <div class="card ubi-mapcard"><div class="ubi-map" id="ubiMapa"></div>
-            <div class="ubi-leyenda"><span><i class="ubi-pt act" style="position:static;display:inline-block"></i> Activo ahora</span><span><i class="ubi-pt" style="position:static;display:inline-block"></i> Último uso</span><span><i class="ubi-pt old" style="position:static;display:inline-block"></i> Usos anteriores</span></div></div>
-          <div class="card p-4 space-y-1"><p class="text-xs uppercase tracking-wider text-slate-400 mb-1">Usuarios · tocá uno para ver su mapa</p>
-            ${U.map(x => `<button type="button" data-uu="${esc(x.usuario)}" class="ubi-fila"><span class="ubi-av">${ini(x.usuario)}</span>
-              <span class="min-w-0 flex-1 text-left"><span class="block font-semibold text-white truncate">${esc(x.usuario)}</span><span class="block text-[11px] text-slate-400 truncate">${esc(x.ciudad)}${x.provincia ? ' · ' + esc(x.provincia) : ''}</span></span>
-              <span class="text-right shrink-0">${activo(x) ? '<span class="ubi-vivo">● Activo ahora</span>' : '<span class="text-[11px] text-slate-400">' + hace(x.ms) + '</span>'}</span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="text-slate-500 shrink-0"><path d="m9 18 6-6-6-6"/></svg></button>`).join('')}</div>
-          <div class="card p-4 space-y-3"><p class="text-xs uppercase tracking-wider text-slate-400">Dónde más se usa · últimos ${r.dias} días</p>
-            ${L0.map(x => `<div><div class="flex justify-between gap-2 text-sm"><span class="font-semibold text-white truncate">${esc(x.ciudad)}${x.provincia ? ' <span class="text-slate-400 font-normal">· ' + esc(x.provincia) + '</span>' : ''}</span><span class="text-slate-300 shrink-0">${x.visitas} ${x.visitas === 1 ? 'uso' : 'usos'}</span></div>
-              <div style="height:7px;border-radius:9px;background:rgb(var(--s-700));margin-top:.35rem"><div style="height:100%;width:${Math.max(4, Math.round(x.visitas / max * 100))}%;border-radius:9px;background:linear-gradient(90deg,#ef4444,#f87171)"></div></div>
-              <p class="text-[11px] text-slate-400 mt-1">${x.usuarios.map(esc).join(', ')} · último: ${fechaU(x.ultima)}</p></div>`).join('')}</div>
-          <p class="text-[11px] text-slate-500 text-center">La ubicación es aproximada (≈1 km) y se registra cada 3 horas mientras la app está abierta.</p></div>`;
-        const el = c.querySelector('#ubiMapa');
-        sfLeaflet(okL => {
-          if (!okL || !el.isConnected) { if (el.isConnected) el.outerHTML = sinMapa; return; }
-          mapa = L.map(el, { zoomControl: true, attributionControl: true, scrollWheelZoom: true, worldCopyJump: true }).setView([-34.6, -58.4], 4);
-          base(mapa);
-          const pts = [];
-          P.forEach(q => { L.circleMarker([q.la, q.lo], { radius: 4, color: '#ef4444', weight: 0, fillColor: '#ef4444', fillOpacity: .35 }).addTo(mapa).on('click', () => vistaUser(q.u)); pts.push([q.la, q.lo]); });
-          U.forEach(x => {
-            if (!x.lat && !x.lon) return;
-            L.marker([x.lat, x.lon], { icon: ic('', activo(x)), title: x.usuario, riseOnHover: true }).addTo(mapa)
-              .bindTooltip(esc(x.usuario) + ' · ' + esc(x.ciudad), { direction: 'top', offset: [0, -8] }).on('click', () => vistaUser(x.usuario));
-            pts.push([x.lat, x.lon]);
-          });
-          if (pts.length) { try { mapa.fitBounds(pts, { padding: [36, 36], maxZoom: 11 }); } catch (_) { } }
-        });
-      }
+      // ----- eventos -----
+      c.onclick = e => {
+        const t = e.target;
+        let b;
+        if ((b = t.closest('[data-uu]'))) return elegir(b.dataset.uu, true);
+        if ((b = t.closest('[data-n]'))) { const i = U.findIndex(u => u.usuario === sel), n = (i + Number(b.dataset.n) + U.length) % U.length; return elegir(U[n].usuario, true); }
+        if ((b = t.closest('[data-ir]'))) { const [a, o] = b.dataset.ir.split(',').map(Number); if (mapa && isFinite(a)) mapa.flyTo([a, o], 14, { duration: .8 }); return; }
+        if (t.closest('[data-cen]')) return centrar(14);
+        if (t.closest('[data-todos]')) return verTodos();
+        if (t.closest('[data-ref]')) return cargar();
+        if ((b = t.closest('[data-cap]'))) {
+          sat = b.dataset.cap === 's'; c.querySelectorAll('[data-cap]').forEach(z => z.classList.toggle('on', z === b)); return capaBase();
+        }
+        if ((b = t.closest('[data-rs]'))) { q('#ubiRes').hidden = true; q('#ubiBus').value = ''; return elegir(b.dataset.rs, true); }
+      };
+      const bus = q('#ubiBus'), res = q('#ubiRes');
+      bus.addEventListener('input', () => {
+        const t = bus.value.trim().toLowerCase(); if (!t) { res.hidden = true; return; }
+        const f = U.filter(u => (u.usuario + ' ' + (u.ciudad || '') + ' ' + (u.provincia || '')).toLowerCase().includes(t)).slice(0, 6);
+        res.innerHTML = f.length ? f.map(u => `<button type="button" data-rs="${esc(u.usuario)}"><b>${esc(u.usuario)}</b><span>${esc(u.ciudad || '')}</span></button>`).join('') : '<p>Sin resultados</p>'; res.hidden = false;
+      });
+      bus.addEventListener('keydown', e => { if (e.key === 'Enter') { const b = res.querySelector('[data-rs]'); if (b) b.click(); } });
 
-      function vistaUser(nombre) {
-        quitarMapa();
-        const x = U.find(q => q.usuario === nombre) || {};
-        const mis = P.filter(q => q.u === nombre).sort((a, b) => a.ms - b.ms), ult = mis[mis.length - 1] || { la: x.lat, lo: x.lon, t: x.fecha, c: x.ciudad, p: x.provincia, d: x.dispositivo, ms: x.ms };
-        const la = ult.la, lo = ult.lo, coord = Number(la).toFixed(2).replace('.', ',') + ', ' + Number(lo).toFixed(2).replace('.', ',');
-        c.innerHTML = `<div class="ubi-wrap" style="display:flex;flex-direction:column;gap:.9rem;padding-bottom:2rem">
-          <button type="button" data-v class="ubi-volver"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg> Todos los usuarios</button>
-          <div class="card ubi-mapcard"><div class="ubi-map ubi-grande" id="ubiMapa"></div></div>
-          <div class="card p-4 space-y-3">
-            <div class="flex items-center gap-3"><span class="ubi-av" style="width:44px;height:44px;font-size:1.1rem">${ini(nombre)}</span>
-              <div class="min-w-0 flex-1"><p class="text-base font-bold text-white truncate">${esc(nombre)}</p>
-              <p class="text-xs text-slate-400 truncate">${esc(ult.c || 'Sin identificar')}${ult.p ? ' · ' + esc(ult.p) : ''}</p></div>
-              ${activo(x) ? '<span class="ubi-vivo">● Activo ahora</span>' : ''}</div>
-            <div class="ubi-datos"><div><span>Última vez</span><b>${esc(fechaU(ult.t))} ${esc(String(ult.t || '').split(' ')[1] || '')}</b><em>${hace(ult.ms)}</em></div>
-              <div><span>Dispositivo</span><b>${esc(ult.d || '—')}</b></div>
-              <div><span>Coordenadas</span><b>${coord}</b><em>aprox. ≈1 km</em></div>
-              <div><span>Registros</span><b>${mis.length}</b><em>últimos ${r.dias} días</em></div></div>
-            <a href="${gmaps(la, lo)}" target="_blank" rel="noopener" class="ubi-gm"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg> Abrir en Google Maps</a>
-          </div>
-          ${mis.length > 1 ? `<div class="card p-4 space-y-1"><p class="text-xs uppercase tracking-wider text-slate-400 mb-1">Recorrido reciente · tocá uno para ir</p>
-            ${mis.slice(-10).reverse().map((q, i) => `<button type="button" data-ir="${q.la},${q.lo}" class="ubi-fila" style="padding:.5rem .4rem"><span class="ubi-num">${i === 0 ? '●' : ''}</span><span class="min-w-0 flex-1 text-left"><span class="block text-sm text-white truncate">${esc(q.c || 'Sin identificar')}</span><span class="block text-[11px] text-slate-400">${esc(fechaU(q.t))} ${esc(String(q.t || '').split(' ')[1] || '')} · ${hace(q.ms)}</span></span></button>`).join('')}</div>` : ''}</div>`;
-        c.querySelector('[data-v]').addEventListener('click', vistaLista);
-        const el = c.querySelector('#ubiMapa');
-        sfLeaflet(okL => {
-          if (!okL || !el.isConnected) { if (el.isConnected) el.outerHTML = sinMapa; return; }
-          mapa = L.map(el, { zoomControl: true }).setView([la, lo], 12);
-          base(mapa);
-          const linea = mis.map(q => [q.la, q.lo]);
-          if (linea.length > 1) L.polyline(linea, { color: '#f87171', weight: 2, opacity: .7, dashArray: '6 6' }).addTo(mapa);
-          mis.slice(0, -1).forEach(q => L.circleMarker([q.la, q.lo], { radius: 5, color: '#0f172a', weight: 1, fillColor: '#ef4444', fillOpacity: .6 }).addTo(mapa).bindTooltip(esc(fechaU(q.t)) + ' ' + esc(String(q.t || '').split(' ')[1] || '')));
-          L.marker([la, lo], { icon: ic('', activo(x)) }).addTo(mapa);
-          if (linea.length > 1) { try { mapa.fitBounds(linea, { padding: [50, 50], maxZoom: 13 }); } catch (_) { } }
-          c.querySelectorAll('[data-ir]').forEach(b => b.addEventListener('click', () => { const [a, o] = b.dataset.ir.split(',').map(Number); mapa.flyTo([a, o], 14, { duration: .8 }); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }));
-        });
+      function capaBase() {
+        if (!mapa) return; if (base) mapa.removeLayer(base);
+        base = sat ? L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: 'Imágenes © Esri' })
+          : L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' });
+        base.addTo(mapa); base.bringToBack();
       }
-      c.onclick = e => { const b = e.target.closest('[data-uu]'); if (b) vistaUser(b.dataset.uu); };
-      vistaLista();
-    }).withFailureHandler(e => msgError(c, e)).adminUbicaciones(90);
+      panel(); pintarStats();
+      const el = q('#ubiMapa');
+      sfLeaflet(okL => {
+        if (!okL || !el.isConnected) { if (el.isConnected) el.innerHTML = '<div class="ubi-nomap">No se pudo cargar el mapa. Revisá tu conexión.</div>'; return; }
+        mapa = L.map(el, { zoomControl: true, worldCopyJump: true }).setView([-34.6, -58.4], 4);
+        capaBase(); rutaYMarcas(); verTodos();
+        [60, 400, 900].forEach(t => setTimeout(() => { try { mapa.invalidateSize(); } catch (_) { } }, t));
+      });
+
+      // ----- nombres de ciudad faltantes (OpenStreetMap) -----
+      const falt = U.filter(x => conCoord(x) && (!x.ciudad || x.ciudad === 'Sin identificar'));
+      if (falt.length) {
+        let cache = {}; try { cache = JSON.parse(localStorage.getItem('sf_ciu') || '{}'); } catch (_) { }
+        const ya = x => cache[x.lat + ',' + x.lon];
+        falt.forEach(x => { const v = ya(x); if (v) { x.ciudad = v.c; x.provincia = v.p; } });
+        (async () => {
+          let cambio = false;
+          for (const x of falt.filter(y => !ya(y)).slice(0, 8)) {
+            try {
+              const j = await (await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&accept-language=es&lat=' + x.lat + '&lon=' + x.lon)).json();
+              const a = (j && j.address) || {}, ci = a.city || a.town || a.village || a.municipality || a.county || '', pr = a.state || '';
+              if (ci) { cache[x.lat + ',' + x.lon] = { c: ci, p: pr }; x.ciudad = ci; x.provincia = pr; cambio = true; }
+            } catch (_) { }
+            await new Promise(rs => setTimeout(rs, 1100));
+          }
+          try { localStorage.setItem('sf_ciu', JSON.stringify(cache)); } catch (_) { }
+          if (cambio && c.isConnected && q('#ubiPanel')) { panel(); rutaYMarcas(); }
+        })();
+        if (falt.some(ya)) { panel(); }
+      }
+    }
+    cargar();
   }
   document.addEventListener('click', e => { if (e.target.closest('[data-ubi]') && SF.rol === 'admin') abrirUbicaciones(); });
   // ----- Notificaciones (campanita) -----
