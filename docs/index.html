@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v144';
+  window.SF_VERSION = 'v145';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -10249,6 +10249,44 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   };
   const r = window.resetApp;
   window.resetApp = function () { window.sfNavOn = false; try { sessionStorage.removeItem(K); } catch (_) {} if (r) return r.apply(this, arguments); };
+})();
+</script>
+<script id="sfAtras">
+/* Botón "atrás" del celular: vuelve a la pantalla anterior; si no hay a dónde volver, no hace nada (no cierra la app) */
+(function () {
+  if (window.innerWidth >= 1024) return;
+  try { history.replaceState({ sfb: 1 }, ''); history.pushState({ sfb: 2 }, ''); } catch (_) { return; }
+  const vis = e => { if (!e || !e.isConnected) return false; const c = getComputedStyle(e); return c.display !== 'none' && c.visibility !== 'hidden' && c.pointerEvents !== 'none' && e.offsetWidth > 0; };
+  function capaSuperior() {
+    let mejor = null, mz = -1;
+    [...document.body.children].forEach(e => {
+      if (e.id === 'login' || e.id === 'splash' || e.tagName === 'SCRIPT' || e.tagName === 'STYLE' || !vis(e)) return;
+      const c = getComputedStyle(e); if (c.position !== 'fixed') return;
+      const z = parseInt(c.zIndex, 10); if (!isFinite(z) || z < 50) return;
+      const r = e.getBoundingClientRect(); if (r.width < innerWidth * .9 || r.height < innerHeight * .9) return;
+      if (e.id === 'drawerFondo' || e.id === 'drawer') return;
+      if (z >= mz) { mz = z; mejor = e; }
+    });
+    return mejor;
+  }
+  function cerrarCapa(o) {
+    const sel = ['[data-x]', '[data-p="back"]', '[id^="cerrar"]', 'button[aria-label="Volver"]', 'button[aria-label="Cerrar"]', '.dk-volver', '.btn-atras'];
+    for (const q of sel) { const b = o.querySelector(q); if (b && vis(b)) { b.click(); return; } }
+    o.click();       // ventanas emergentes: tocar el fondo las cierra
+  }
+  function atras() {
+    const lg = document.getElementById('login'); if (lg && vis(lg)) return;
+    const dr = document.getElementById('drawer'); if (dr && dr.classList.contains('abierto')) { document.getElementById('drawerFondo').click(); return; }
+    const o = capaSuperior(); if (o) { cerrarCapa(o); return; }
+    const w = document.getElementById('wizAtras'), nv = document.getElementById('tab-nuevo');
+    if (w && nv && vis(nv)) { w.click(); return; }
+    const tabs = [...document.querySelectorAll('[id^="tab-"]')].filter(vis);
+    if (tabs.length && tabs[0].id !== 'tab-home') { const h = document.querySelector('[data-tab="home"]'); if (h) h.click(); }
+  }
+  window.addEventListener('popstate', () => { try { history.pushState({ sfb: 2 }, ''); } catch (_) { } try { atras(); } catch (_) { } });
+  // Chrome ignora las entradas agregadas sin tocar la pantalla: se renueva el tope con cada toque
+  document.addEventListener('pointerdown', () => { try { if (!history.state || history.state.sfb !== 2) history.pushState({ sfb: 2 }, ''); } catch (_) { } }, true);
+  window.sfAtras = atras; window.sfCapaSuperior = capaSuperior;
 })();
 </script>
 <script id="sfDeskJs">
