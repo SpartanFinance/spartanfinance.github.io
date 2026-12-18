@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v143';
+  window.SF_VERSION = 'v144';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -1830,6 +1830,9 @@ body:not(.sf-desk) #dkWizR { display:none !important; }
 @media (min-width: 1024px) {
   body.sf-desk .sf-fijo-ed .fe-head { display:flex !important; flex-direction:column; justify-content:center; align-items:center; text-align:center; }
 }
+
+/* Historial · tiles de próximos vencimientos: en la web la fecha va centrada en la fila */
+body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%); margin-left:0 !important; }
 /*DESK-CSS-END*/
 </style>
 
@@ -4087,6 +4090,30 @@ body:not(.sf-desk) #dkWizR { display:none !important; }
     const dia = ts > 1e6 ? ts : todas[0].fin.getTime(), lista = todas.filter(o => o.fin.getTime() === dia);
     if (!lista.length) return;     // solo las que vencen ese mismo día
     const nom = r => (window.sfPartirInst ? window.sfPartirInst(r.instrumento).nombre : r.instrumento) || r.instrumento;
+    if (!document.body.classList.contains('sf-desk')) {
+      // Móvil: lista vertical con lo mínimo de cada inversión que vence ese día
+      const fm = (k, v, c) => `<div class="flex justify-between gap-2 text-[13px]"><span class="text-slate-400">${k}</span><span class="font-semibold ${c || 'text-slate-100'}">${v}</span></div>`;
+      const it = o => {
+        const r = o.r, inv = Math.abs(Number(r.monto) || 0), g = o.x ? o.x.g : null, v = o.x ? o.x.v : null;
+        return `<div class="card p-4 space-y-2 cursor-pointer" data-vf="${r.fila}">
+          <div class="flex items-center gap-2.5 min-w-0"><span class="flex items-center justify-center rounded-xl text-xl shrink-0" style="width:2.4rem;height:2.4rem;background:rgb(var(--s-700) / .6)">${icoInvH(r)}</span>
+            <span class="min-w-0"><span class="block font-semibold text-slate-100 truncate">${esc(nom(r))}</span><span class="block text-[11px] text-slate-400 truncate">${esc(r.banco || 'Sin banco')}</span></span></div>
+          <div class="space-y-1 pt-2" style="border-top:1px solid rgb(var(--s-700) / .7)">${fm('Capital invertido', money(inv))}${fm('Ganado', g === null ? '…' : '+' + money(g), 'text-pos')}${fm('Valor hoy', v === null ? '…' : money(v))}</div></div>`;
+      };
+      const d0 = Math.round((lista[0].fin - hoy) / 864e5);
+      const ovm = document.createElement('div');
+      ovm.id = 'sfVencs'; ovm.style.cssText = 'position:fixed;inset:0;z-index:140;display:flex;flex-direction:column;background:rgb(var(--s-900))';
+      ovm.innerHTML = `<div style="display:flex;align-items:center;gap:.75rem;padding:max(.9rem,env(safe-area-inset-top)) 1rem .6rem"><button type="button" data-x class="btn-atras" aria-label="Volver"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+          <div class="min-w-0"><p class="font-bold text-white" style="color:#fff">Vencen el ${esc(lista[0].r.fechaFin)}</p><p class="text-xs text-slate-400">${lista.length} ${lista.length === 1 ? 'inversión' : 'inversiones'} · ${d0 <= 0 ? 'vence hoy' : d0 === 1 ? 'mañana' : 'faltan ' + d0 + ' días'}</p></div></div>
+        <div style="flex:1;min-height:0;overflow-y:auto;padding:.4rem 1rem 1.5rem" class="space-y-3">${lista.map(it).join('')}</div>`;
+      document.body.appendChild(ovm);
+      ovm.addEventListener('click', ev => {
+        if (ev.target.closest('[data-x]')) return ovm.remove();
+        const q = ev.target.closest('[data-vf]'); if (!q) return;
+        ovm.remove(); const t = document.querySelector('#histBody [data-fila="' + q.dataset.vf + '"]'); if (t) t.click();
+      });
+      return;
+    }
     const fk = (k, v, c) => v ? `<div class="flex justify-between gap-4 py-1.5 text-sm"><span class="text-slate-400 shrink-0">${k}</span><span class="${c || 'text-slate-100'} text-right break-words min-w-0 font-semibold">${v}</span></div>` : '';
     const tk = o => {
       const r = o.r, inv = Math.abs(Number(r.monto) || 0), g = o.x ? o.x.g : null, v = o.x ? o.x.v : null, d = Math.round((o.fin - hoy) / 864e5);
@@ -4132,23 +4159,15 @@ body:not(.sf-desk) #dkWizR { display:none !important; }
         <p class="text-2xl font-extrabold" style="color:rgb(var(--pos))">${ga.falta ? 'Calculando…' : money(ga.t)}</p>
         <p class="text-[11px] text-slate-400">${ga.n} en curso</p></div>`;
     const dkV = document.body.classList.contains('sf-desk');
-    if (prox && !dkV) {
-      const v = prox.x ? prox.x.v : Math.abs(Number(prox.r.monto) || 0), d = dias(prox);
-      html += `<div class="card card-inv cursor-pointer" data-fila="${prox.r.fila}" style="padding:1rem 1.1rem;border:1px solid rgb(var(--acc) / .5)">
-        <p class="text-[11px] uppercase tracking-wider text-slate-400">Próximo vencimiento</p>
-        <div class="flex items-center justify-between gap-2 mt-1"><span class="font-bold text-white truncate">${icoInvH(prox.r)} ${esc(nom(prox.r))}</span><span class="font-extrabold whitespace-nowrap" style="color:rgb(var(--acc))">${money(v)}</span></div>
-        <p class="text-xs text-slate-400 mt-0.5">${esc(prox.r.banco || '')}</p>
-        <p class="text-sm font-semibold text-slate-200 mt-1">${prox.r.fechaFin} · ${d <= 0 ? 'vence hoy' : d === 1 ? 'mañana' : 'faltan ' + d + ' días'}</p></div>`;
-    }
-    if (dkV) {
-      // Web: los 3 próximos días de vencimiento (verde = el más cercano, amarillo = el que sigue, rojo = el más lejano)
+    {
+      // Los 3 próximos días de vencimiento (verde = el más cercano, amarillo = el que sigue, rojo = el más lejano)
       const grupos = [];
       ab.filter(o => o.fin && o.fin >= hoy).forEach(o => { const t = o.fin.getTime(); let g = grupos.find(x => x.t === t); if (!g) { g = { t, lista: [] }; grupos.push(g); } g.lista.push(o); });
       const COL = [['34 197 94', 'Próximo vencimiento'], ['234 179 8', '2.º vencimiento'], ['239 68 68', '3.er vencimiento']];
       grupos.slice(0, 3).forEach((g, k) => {
         const o = g.lista[0], d = dias(o), v = o.x ? o.x.v : Math.abs(Number(o.r.monto) || 0), c = COL[k][0];
         html += `<div class="card cursor-pointer" data-venc="${g.t}" style="padding:1rem 1.1rem;border:2px solid rgb(${c} / .75);box-shadow:0 0 0 3px rgb(${c} / .10)">
-          <div class="flex items-center" style="position:relative"><p class="text-[11px] uppercase tracking-wider font-bold" style="color:rgb(${c})">${COL[k][1]}</p><span class="text-sm font-bold text-white" style="position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap">${o.fin.getDate()} de ${MES_H_L[o.fin.getMonth()]}</span></div>
+          <div class="flex items-center" style="position:relative"><p class="text-[11px] uppercase tracking-wider font-bold" style="color:rgb(${c})">${COL[k][1]}</p><span class="dk-prox-d text-sm font-bold text-white" style="margin-left:auto;white-space:nowrap">${o.fin.getDate()} de ${MES_H_L[o.fin.getMonth()]}</span></div>
           <div class="flex items-center justify-between gap-2 mt-1"><span class="font-bold text-white truncate">${icoInvH(o.r)} ${esc(nom(o.r))}</span><span class="font-extrabold whitespace-nowrap" style="color:rgb(${c})">${money(v)}</span></div>
           <p class="text-xs text-slate-400 mt-0.5">${esc(o.r.banco || '')}${g.lista.length > 1 ? ' · y ' + (g.lista.length - 1) + (g.lista.length === 2 ? ' inversión más' : ' inversiones más') + ' ese día' : ''}</p>
           <p class="dk-prox-f text-sm font-semibold text-slate-200 mt-1">${o.r.fechaFin} · ${d <= 0 ? 'vence hoy' : d === 1 ? 'mañana' : 'faltan ' + d + ' días'}</p></div>`;
