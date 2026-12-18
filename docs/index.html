@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Spartan Finance</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
-<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=2">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=2">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v122';
+  window.SF_VERSION = 'v123';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -370,6 +370,9 @@
   .sp-neon-by { position:absolute; left:0; right:0; bottom:7%; margin:0; text-align:center; font-size:.8rem; letter-spacing:.12em; color:#39FF14; text-shadow:0 0 12px rgb(57 255 20 / .4); }
   @media (max-width:360px) { .sp-nombre { font-size:1.8rem; } }
   .sf-load { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.9rem; padding:2.2rem 0; color:rgb(var(--s-300)); }
+  /* celular: cuando el cargando es lo único en la pantalla, va en el centro vertical */
+  body:not(.sf-desk) [id^="pant"] .sf-load:only-child, body:not(.sf-desk) [id^="modal"] .sf-load:only-child { min-height:calc(100dvh - 13rem); }
+  body:not(.sf-desk) [id^="tab-"] > .sf-load:only-child { min-height:calc(100dvh - 19rem); }
   .sf-load-anillo { position:relative; width:46px; height:46px; }
   .sf-load-anillo i { position:absolute; inset:0; border-radius:50%; border:3px solid transparent; }
   .sf-load-anillo i:nth-child(1) { border-top-color:rgb(var(--acc)); border-right-color:rgb(var(--acc) / .35); animation:sfGiro 0.95s cubic-bezier(.5,.1,.5,.9) infinite; filter:drop-shadow(0 0 6px rgb(var(--acc) / .7)); }
@@ -480,7 +483,7 @@
   /* Barra lateral */
   #dkSide { position:fixed; top:0; left:0; bottom:0; width:var(--dk-w); z-index:50; flex-direction:column; padding:18px 14px 14px; background:rgb(var(--s-800) / .55); border-right:1px solid rgb(var(--line)); backdrop-filter:blur(6px); }
   #dkSide .dk-logo { display:flex; align-items:center; gap:.7rem; padding:0 8px 14px; }
-  #dkSide .dk-casco { width:38px; height:38px; margin:0 !important; flex:none; }
+  #dkSide .dk-casco { width:46px; height:46px; margin:0 !important; flex:none; border-radius:50%; background-color:#000 !important; background-size:78% auto !important; background-position:center !important; background-repeat:no-repeat !important; box-shadow:0 0 0 1px rgb(var(--acc) / .35), 0 0 14px rgb(var(--acc) / .25); }
   #dkSide .dk-logo b { display:block; font-size:1rem; font-weight:800; color:rgb(var(--txt)); line-height:1.15; }
   #dkSide .dk-logo span { display:block; font-size:.72rem; color:rgb(var(--s-400)); }
   #dkSide .dk-nav { flex:1; min-height:0; overflow-y:auto; scrollbar-width:thin; }
@@ -8399,6 +8402,15 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
       c.addEventListener('input', e => { if (e.target.id === 'capProbTxt') capProb = null; });
     }
     const c = cuerpoDe(p);
+    if (SF.rol !== 'admin') {
+      c.innerHTML = `<div class="card text-center" style="margin:1rem auto;max-width:460px;padding:1.6rem 1.3rem">
+        <div style="font-size:2.6rem">🚧</div>
+        <p class="text-lg font-extrabold text-white mt-2">Pantalla en proceso</p>
+        <p class="text-sm text-slate-300 mt-3" style="line-height:1.5">Estamos terminando una función que va a <b>detectar tus gastos automáticamente</b>.</p>
+        <p class="text-sm text-slate-300 mt-3" style="line-height:1.5">Cuando tu banco o tu tarjeta te avise una compra, la app la va a leer desde tu celular y la va a dejar acá como <b>pendiente</b>. Vos solo vas a confirmar con un toque (o corregir el monto, la categoría o el medio de pago) y se carga como movimiento.</p>
+        <p class="text-xs text-slate-400 mt-4">Estará disponible muy pronto. Te avisamos cuando puedas usarla.</p></div>`;
+      return;
+    }
     if (!capLista.length) msgCargando(c);
     gsRun.withSuccessHandler(o => { capOpc = o || capOpc; }).getOpciones();
     gsRun.withSuccessHandler(r => { capCfg = r; capRefrescar(false); }).withFailureHandler(e => msgError(c, e)).capturasClave('estado');
@@ -8519,8 +8531,8 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
   }
   window.abrirCapturas = abrirCapturas;
   // Cuenta de pendientes en el menú: solo para quien ya conectó su celular
-  setInterval(() => { try { if (localStorage.getItem(CAP_FLAG) && !document.body.classList.contains('sf-fuera') && !document.hidden) capRefrescar(true); } catch (_) { } }, 120000);
-  setTimeout(() => { try { if (localStorage.getItem(CAP_FLAG) && !document.body.classList.contains('sf-fuera')) capRefrescar(true); } catch (_) { } }, 6000);
+  setInterval(() => { try { if (SF.rol === 'admin' && localStorage.getItem(CAP_FLAG) && !document.body.classList.contains('sf-fuera') && !document.hidden) capRefrescar(true); } catch (_) { } }, 120000);
+  setTimeout(() => { try { if (SF.rol === 'admin' && localStorage.getItem(CAP_FLAG) && !document.body.classList.contains('sf-fuera')) capRefrescar(true); } catch (_) { } }, 6000);
 
   function abrirMetas() {
     const p = pantalla('pantMetas', 'Metas', true);
@@ -10455,8 +10467,21 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
   window.addEventListener('DOMContentLoaded', activar);
   activar();
   // aplica el formato de escritorio en el mismo instante en que la app pinta (sin parpadeos)
-  const OBS = new MutationObserver(() => { if (OBS.run) return; OBS.run = true; try { paneles(); } finally { OBS.takeRecords(); OBS.run = false; } });
+  const OBS = new MutationObserver(() => {
+    if (OBS.run) return;
+    const t = performance.now();
+    if (t - (OBS.t || 0) < 45) {                  // si el contenido cambia sin parar (montos que cuentan), no se recalcula en cada cuadro
+      if (!OBS.p) OBS.p = setTimeout(() => { OBS.p = 0; OBS.t = performance.now(); try { sincronizar(); paneles(); } catch (e) { } }, 45);
+      return;
+    }
+    OBS.t = t; OBS.run = true; try { sincronizar(); paneles(); } finally { OBS.takeRecords(); OBS.run = false; }
+  });
   ['pantMov', 'tab-home', 'tab-stats', 'tab-invest'].forEach(id => { const n = document.getElementById(id); if (n) OBS.observe(n, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] }); });
+  // Todas las pantallas (Comparativas, Regla 50/30/20, Resúmenes…) se pasan a formato escritorio apenas aparecen,
+  // sin esperar al reloj de 400 ms: así no se ve ni un instante la versión del celular.
+  const observarPant = n => { if (!n || n._dkObs || !/^(pant|modal)/.test(n.id || '')) return; n._dkObs = 1; OBS.observe(n, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] }); };
+  document.querySelectorAll('[id^="pant"],[id^="modal"]').forEach(observarPant);
+  new MutationObserver(ms => { let nuevo = false; ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1 && /^(pant|modal)/.test(n.id || '')) { observarPant(n); nuevo = true; } })); if (nuevo && !OBS.run) { OBS.run = true; try { sincronizar(); paneles(); } finally { OBS.takeRecords(); OBS.run = false; } } }).observe(document.body, { childList: true });
   setInterval(() => {
     sincronizar(); paneles();
     if (document.body.classList.contains('sf-desk') && !document.body.classList.contains('sf-fuera') && Date.now() - ultCarga > 60000 && visible($('tab-home')) && !$('tab-home').classList.contains('hidden')) { ultCarga = Date.now(); pintarUltimos(); }
