@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v149';
+  window.SF_VERSION = 'v150';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -369,6 +369,7 @@
   @media (prefers-reduced-motion: reduce) { .sp-ring { animation:none; } }
   .sp-neon-by { position:absolute; left:0; right:0; bottom:7%; margin:0; text-align:center; font-size:.8rem; letter-spacing:.12em; color:#39FF14; text-shadow:0 0 12px rgb(57 255 20 / .4); }
   @media (max-width:360px) { .sp-nombre { font-size:1.8rem; } }
+  #ntTop { display:flex; flex-direction:column; gap:.75rem; }
   .nt-hero { display:flex; flex-direction:column; align-items:center; text-align:center; gap:.6rem; padding:1.5rem 1.1rem 1.25rem; border-radius:1.15rem; background:linear-gradient(150deg,rgb(var(--s-800)),rgb(var(--s-900))); border:1px solid rgb(var(--line)); }
   .nt-bell { width:4.4rem; height:4.4rem; border-radius:50%; display:grid; place-items:center; position:relative; }
   .nt-bell::after { content:''; position:absolute; inset:-7px; border-radius:50%; border:2px solid currentColor; opacity:0; animation:ntp 2.4s ease-out infinite; }
@@ -1847,8 +1848,8 @@ body:not(.sf-desk) #dkWizR { display:none !important; }
 /* Historial · tiles de próximos vencimientos: en la web la fecha va centrada en la fila */
 body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%); margin-left:0 !important; }
 
-  body.sf-desk #pantNotif .flex-1.overflow-y-auto > div > .nt-lista { grid-column:span 7; }
-  body.sf-desk #pantNotif .flex-1.overflow-y-auto > div > .nt-info { grid-column:span 5; }
+  body.sf-desk #pantNotif #ntTop { gap:18px; }
+  body.sf-desk #pantNotif #ntInbox { padding:1.1rem 1.4rem; }
   body.sf-desk #pantNotif .nt-hero { padding:2rem; }
 /*DESK-CSS-END*/
 </style>
@@ -7561,22 +7562,22 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     let col, tit, sub, bt = '';
     if (!soporta) { col = '234 179 8'; tit = 'Disponible en la app instalada'; sub = 'Abrí Spartan Finance desde el ícono de tu pantalla de inicio para recibir las notificaciones en este dispositivo.'; }
     else if (perm === 'denied') { col = '239 68 68'; tit = 'Bloqueadas en este dispositivo'; sub = 'Las notificaciones son necesarias para usar la app. Habilitalas desde los ajustes del celular: Aplicaciones → Spartan Finance → Notificaciones.'; }
-    else if (activa) { col = '34 197 94'; tit = 'Activas en este dispositivo'; sub = 'Te llegan los avisos aunque la app esté cerrada.'; bt = '<button type="button" data-nt="probar" class="cap-ok" style="width:100%">Enviar notificación de prueba</button>'; }
+    else if (activa) { col = '34 197 94'; tit = 'Activas en este dispositivo'; sub = 'Te llegan los avisos aunque la app esté cerrada.'; bt = ''; }
     else { col = '234 179 8'; tit = 'Falta activarlas'; sub = 'Activalas para recibir tus avisos en este dispositivo.'; bt = '<button type="button" data-nt="on" class="cap-ok" style="width:100%">Activar notificaciones</button>'; }
     const nDisp = notifEst && notifEst.dispositivos ? notifEst.dispositivos : 0;
-    cuerpoDe(p).innerHTML = `<div class="nt-hero"><div class="nt-bell" style="color:rgb(${col});background:rgb(${col} / .14)">${BELL}</div>
+    const top = g('ntTop'); if (!top) return;
+    top.innerHTML = `<div class="nt-hero"><div class="nt-bell" style="color:rgb(${col});background:rgb(${col} / .14)">${BELL}</div>
         <span class="nt-pill" style="color:rgb(${col});background:rgb(${col} / .14);border-color:rgb(${col} / .45)">${esc(tit)}</span>
-        <p class="text-sm text-slate-300" style="max-width:30rem">${esc(sub)}</p>
-        ${activa && nDisp ? `<p class="text-xs text-slate-400">${nDisp} ${nDisp === 1 ? 'dispositivo registrado' : 'dispositivos registrados'} en tu cuenta</p>` : ''}
-        <div style="width:100%;margin-top:.4rem">${bt}</div>
+        ${activa ? '' : `<p class="text-sm text-slate-300" style="max-width:30rem">${esc(sub)}</p>`}
+        ${bt ? `<div style="width:100%;margin-top:.4rem">${bt}</div>` : ''}
         ${notifMsg ? `<p class="text-xs text-slate-300 mt-1">${esc(notifMsg)}</p>` : ''}</div>
-      <div class="card nt-lista"><p class="nt-h">Qué te avisamos</p>${NOTIF_TIPOS.map(t => `<div class="nt-row"><span class="nt-ic">${t[0]}</span><span class="min-w-0 flex-1"><b class="block text-sm text-slate-100">${t[1]}</b><small class="block text-xs text-slate-400">${t[2]}</small></span><span class="nt-on"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Siempre activa</span></div>`).join('')}</div>
-      <div class="card nt-info"><p class="nt-h">Sonido y vibración</p>
-        <p class="text-xs text-slate-400" style="line-height:1.5">Con la app abierta suena el sonido de alerta de Spartan Finance. Con la app cerrada, el sonido lo reproduce tu celular: para cambiarlo, mantené apretada una notificación → Configuración → Sonido.</p></div>`;
+      <div class="card nt-lista"><p class="nt-h">Qué te avisamos</p>${NOTIF_TIPOS.map(t => `<div class="nt-row"><span class="nt-ic">${t[0]}</span><span class="min-w-0 flex-1"><b class="block text-sm text-slate-100">${t[1]}</b><small class="block text-xs text-slate-400">${t[2]}</small></span><span class="nt-on"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Siempre activa</span></div>`).join('')}</div>`;
   }
   function abrirNotif() {
     const p = pantalla('pantNotif', 'Notificaciones', false); notifMsg = '';
+    if (!g('ntTop')) cuerpoDe(p).innerHTML = '<div id="ntTop"></div><div id="ntInbox" class="card p-3"></div>';
     notifPintar();
+    if (window.sfNotifBandeja) window.sfNotifBandeja();
     if (pushSoporta()) pushApi('pushEstado').then(r => { notifEst = r; notifPintar(); }).catch(() => { });
   }
   window.sfAbrirNotif = abrirNotif;
@@ -7871,7 +7872,8 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   }
   window.sfAvisosRefrescar = actualizarCampana;
   function cerrarAvisos() { modalAv.classList.add('hidden'); avBody.innerHTML = ''; }
-  function abrirAvisos() { modalAv.classList.remove('hidden'); avFiltro = 'noleidas'; vistaAvisos(); }
+  const avHome = avBody.parentNode;
+  function abrirAvisos() { avHome.appendChild(avBody); modalAv.classList.remove('hidden'); avFiltro = 'noleidas'; vistaAvisos(); }
   g('btnCampana').addEventListener('click', abrirAvisos);
   g('avisosCerrar').addEventListener('click', cerrarAvisos);
   modalAv.addEventListener('click', e => { if (e.target === modalAv) cerrarAvisos(); });
@@ -7999,7 +8001,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
       .adminListar();
   }
 
-  modalAv.addEventListener('click', e => {
+  const avClick = e => {
     const b = e.target.closest('[data-av]');
     if (!b) return;
     switch (b.dataset.av) {
@@ -8057,7 +8059,11 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
           .adminResolverRegistro(b.dataset.u, aprobar);
       }
     }
-  });
+  };
+  modalAv.addEventListener('click', avClick);
+  document.addEventListener('click', e => { if (e.target.closest('#ntInbox')) avClick(e); });
+  // la bandeja completa también se muestra dentro de la pantalla Notificaciones del menú
+  window.sfNotifBandeja = () => { const h = g('ntInbox'); if (!h) return; h.appendChild(avBody); avFiltro = 'noleidas'; vistaAvisos(); };
 
   // ----- Mi cuenta -----
   const modal = g('modalCuenta'), body = g('cuentaBody'), titulo = g('cuentaTitulo');
@@ -10437,39 +10443,44 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   const SVG_SHIELD = '<svg width="92" height="92" viewBox="0 0 96 96" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M48 10l30 11v22c0 20-13 34-30 43-17-9-30-23-30-43V21z" fill="rgb(var(--acc) / .14)" stroke="rgb(var(--acc))" stroke-width="5"/><path d="M34 48l10 10 19-21" stroke="rgb(var(--acc))" stroke-width="5"/></svg>';
   let corriendo = false, ayuda = '';
   function cerrarCapas() { ['sfPerm', 'sfLock'].forEach(i => { const d = $(i); if (d) d.classList.remove('on'); }); }
-  function bloqueo(mensajeExtra) {
-    const d = capa('sfLock', 9998, '<div class="sfg-ico">' + SVG_LOCK + '</div><h2 class="text-white">No podés continuar desde este dispositivo</h2><p>Para poder ingresar a la app es necesario aceptar los permisos de la misma.</p>' +
-      (mensajeExtra ? '<p style="color:rgb(var(--s-400));font-size:.82rem">' + mensajeExtra + '</p>' : '') +
+  function bloqueo(est, extra) {
+    const f = est ? faltan(est) : [], den = est ? faltan(est, 'denied') : [];
+    const lista = f.length ? '<p style="font-size:.85rem;color:rgb(var(--s-300))">Falta aceptar: <b class="text-white">' + f.map(k => NOMBRES[k]).join(', ') + '</b></p>' : '';
+    const ayudaTxt = den.length ? '<p style="color:rgb(var(--s-400));font-size:.8rem">Estos permisos quedaron bloqueados. Habilitalos en los ajustes del celular: Aplicaciones → Spartan Finance → Permisos. Después volvé acá y tocá Continuar.</p>' : '';
+    const d = capa('sfLock', 9998, '<div class="sfg-ico">' + SVG_LOCK + '</div><h2 class="text-white">No podés continuar desde este dispositivo</h2><p>Para poder ingresar a la app es necesario aceptar los permisos de la misma.</p>' + lista + ayudaTxt +
+      (extra ? '<p style="color:rgb(var(--s-400));font-size:.8rem">' + extra + '</p>' : '') +
       '<p style="font-size:.8rem;color:rgb(var(--s-400))">¿Querés continuar o cerrar?</p><button type="button" class="sfg-b p" id="sfLockC">Continuar</button><button type="button" class="sfg-b s text-white" id="sfLockX">Cerrar</button><p style="font-size:.7rem;color:rgb(var(--s-500))">Código de error: SF-301</p>');
     const p = $('sfPerm'); if (p) p.classList.remove('on');
     d.classList.add('on');
-    $('sfLockC').onclick = () => verificar(true);
-    $('sfLockX').onclick = () => { try { window.close(); } catch (_) { } setTimeout(() => bloqueo('Cerrá la app desde la lista de apps recientes de tu celular.'), 300); };
+    $('sfLockC').onclick = async () => {
+      const bt = $('sfLockC'); bt.disabled = true; bt.textContent = 'Verificando…';
+      const e2 = await estado();
+      if (!faltan(e2).length) { cerrarCapas(); return; }
+      if (faltan(e2, 'prompt').length) { await pedir(); const e3 = await estado(); if (!faltan(e3).length) { cerrarCapas(); return; } bloqueo(e3, ''); return; }
+      bloqueo(e2, '');
+    };
+    $('sfLockX').onclick = () => { try { window.close(); } catch (_) { } setTimeout(() => bloqueo(est, 'Cerrá la app desde la lista de apps recientes de tu celular.'), 300); };
   }
   function pregunta(est) {
     const fila = (k, ic, t, s) => est[k] === 'na' ? '' : '<div class="sfg-li"><span>' + ic + '</span><span><b class="text-white">' + t + '</b><small>' + s + '</small></span></div>';
     const d = capa('sfPerm', 9997, '<div class="sfg-ico">' + SVG_SHIELD + '</div><h2 class="text-white">¿Aceptás todos los permisos que necesita la app?</h2><p>Los necesitamos para avisarte de tus vencimientos y para que la app funcione completa.</p><div class="sfg-list">' +
-      fila('notificaciones', '🔔', 'Notificaciones', 'Avisos de vencimientos, resúmenes y pagos') + fila('ubicacion', '📍', 'Ubicación aproximada', 'Solo la ciudad, para saber desde dónde se usa') + fila('microfono', '🎙️', 'Micrófono', 'Para cargar movimientos con tu voz') +
+      fila('notificaciones', '🔔', 'Notificaciones', 'Avisos de vencimientos, resúmenes y pagos') + fila('ubicacion', '📍', 'Ubicación', 'Tráfico de la app') + fila('microfono', '🎙️', 'Micrófono', 'Para cargar movimientos con tu voz') +
       '</div><p style="font-size:.78rem;color:rgb(var(--s-400))">Tu celular te va a mostrar un aviso por cada uno: tocá “Permitir”.</p><button type="button" class="sfg-b p" id="sfPermSi">Sí, acepto</button><button type="button" class="sfg-b s text-white" id="sfPermNo">No</button>');
     d.classList.add('on');
-    $('sfPermSi').onclick = async () => { $('sfPermSi').disabled = true; $('sfPermSi').textContent = 'Pidiendo permisos…'; await pedir(); corriendo = false; verificar(false); };
-    $('sfPermNo').onclick = () => bloqueo('');
+    $('sfPermSi').onclick = async () => { $('sfPermSi').disabled = true; $('sfPermSi').textContent = 'Pidiendo permisos…'; await pedir(); const e2 = await estado(); if (!faltan(e2).length) cerrarCapas(); else bloqueo(e2, ''); };
+    $('sfPermNo').onclick = () => bloqueo(est, '');
   }
-  async function verificar(desdeBloqueo) {
+  async function verificar() {
     if (corriendo || !activo()) return; corriendo = true;
     try {
       const est = await estado(), f = faltan(est);
       if (!f.length) { cerrarCapas(); return; }
-      if (faltan(est, 'denied').length) {
-        if (desdeBloqueo) { bloqueo('Los permisos quedaron bloqueados. Habilitalos desde los ajustes de la app o del sitio (Permisos) y tocá Continuar.'); return; }
-        bloqueo(''); return;
-      }
-      if (desdeBloqueo) { corriendo = false; pregunta(est); return; }
+      if (faltan(est, 'denied').length) { bloqueo(est, ''); return; }
       pregunta(est);
     } finally { corriendo = false; }
   }
   // ante un cambio hecho desde los ajustes
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && $('sfLock') && $('sfLock').classList.contains('on')) verificar(true); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && $('sfLock') && $('sfLock').classList.contains('on')) estado().then(e => { if (!faltan(e).length) cerrarCapas(); }); });
   // arranca cuando el usuario ya ingresó
   let lanzado = false;
   function chequearEntrada() {
