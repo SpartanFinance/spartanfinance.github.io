@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v139';
+  window.SF_VERSION = 'v140';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -1301,9 +1301,26 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
   .dk-sim-r b { color:rgb(var(--txt)); font-weight:800; margin-left:4px; }
   .dk-pre-link { margin-left:auto; font-size:.85rem; font-weight:700; color:rgb(var(--acc)); cursor:pointer; background:none; border:0; }
   /* Nuevo préstamo (simulador completo): formulario a la izquierda, resultado a la derecha */
-  body.sf-desk #pantSim .flex-1.overflow-y-auto > div { grid-template-columns:minmax(0,5fr) minmax(0,7fr); }
-  body.sf-desk #pantSim .flex-1.overflow-y-auto > div > * { grid-column:1; }
-  body.sf-desk #pantSim .flex-1.overflow-y-auto > div > [data-s-res] { grid-column:2; grid-row:1 / span 4; position:sticky; top:0; }
+  body.sf-desk #pantSim .flex-1.overflow-y-auto > div { grid-template-columns:minmax(0,4fr) minmax(0,8fr); gap:20px 22px; align-items:stretch; }
+  body.sf-desk #pantSim .flex-1.overflow-y-auto > div > * { grid-column:1 / -1; }
+  body.sf-desk #pantSim .flex-1.overflow-y-auto > div > :nth-child(1) { grid-column:1; }
+  body.sf-desk #pantSim .flex-1.overflow-y-auto > div > :nth-child(2) { grid-column:2; }
+  body.sf-desk #pantSim .flex-1.overflow-y-auto > div > :nth-child(1) .grid { grid-template-columns:1fr; }
+  body.sf-desk #pantSim .flex-1.overflow-y-auto > div > :nth-child(1) button { padding:14px 16px; font-size:.88rem; }
+  body.sf-desk #pantSim .flex-1.overflow-y-auto > div > :nth-child(2) button[data-s-sis] { padding:14px 12px; font-size:.95rem; display:flex; align-items:center; justify-content:center; gap:4px; }
+  body.sf-desk #pantSim .sf-flag { display:inline-block; width:26px; height:18px; border-radius:4px; box-shadow:0 0 0 1px rgb(0 0 0 / .18); margin-right:8px; vertical-align:-4px; flex:none; }
+  /* Datos del crédito en horizontal */
+  body.sf-desk #pantSim .flex-1.overflow-y-auto > div > :nth-child(3) { display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px 30px; align-items:start; padding:24px 28px !important; }
+  body.sf-desk #pantSim .flex-1.overflow-y-auto > div > :nth-child(3) > * { margin:0 !important; }
+  body.sf-desk #pantSim .flex-1.overflow-y-auto > div > :nth-child(3) > :nth-child(1) { grid-column:1 / -1; font-size:1rem; }
+  body.sf-desk #pantSim .flex-1.overflow-y-auto > div > :nth-child(3) > :nth-child(6) { grid-column:2 / span 2; }
+  body.sf-desk #pantSim .flex-1.overflow-y-auto > div > :nth-child(3) > :nth-child(9) { align-self:end; padding-block:16px; }
+  body.sf-desk #pantSim .flex-1.overflow-y-auto > div > :nth-child(3) > [data-s-err] { grid-column:1 / -1; }
+  /* Resultado debajo: resumen a la izquierda, cronograma a la derecha */
+  body.sf-desk #pantSim [data-s-res] { display:grid; grid-template-columns:minmax(0,4fr) minmax(0,8fr); gap:16px 22px; align-items:start; }
+  body.sf-desk #pantSim [data-s-res] > * { margin:0 !important; grid-column:1; }
+  body.sf-desk #pantSim [data-s-res] > :nth-child(3) { grid-column:2; grid-row:1 / span 3; }
+  body.sf-desk #pantSim [data-s-res] > :nth-child(3) .overflow-auto { max-height:420px !important; }
   body.sf-desk #pantSim [data-s-res]:empty { display:none; }
   /* ---- Metas ---- */
   #dkMetW { display:flex; flex-direction:column; gap:18px; }
@@ -1782,6 +1799,20 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
   body.sf-desk #cerrarInvDet:hover::before { transform:translateX(-4px); }
   body.sf-desk #invDetBody .ticket { padding-top:44px; }
   body.sf-desk #invDetBody .ticket > [data-idet-edit] { top:10px !important; right:12px !important; }
+}
+
+/* ===== Gastos fijos (web): editor horizontal ===== */
+@media (min-width: 1024px) {
+  body.sf-desk .sf-fijo-ed { max-width:920px !important; display:grid !important; grid-template-columns:230px minmax(0,1fr) minmax(0,1.15fr); grid-template-rows:auto 1fr auto; gap:22px 34px; padding:30px 34px 26px !important; align-items:start; overflow:visible !important; max-height:none !important; }
+  body.sf-desk .sf-fijo-ed > * { margin:0 !important; }
+  body.sf-desk .sf-fijo-ed .fe-head { grid-column:1; grid-row:1 / span 2; padding-right:26px; border-right:2px dashed rgb(var(--s-600)); align-self:stretch; }
+  body.sf-desk .sf-fijo-ed .fe-campos { grid-column:2; grid-row:1; }
+  body.sf-desk .sf-fijo-ed .fe-aum { grid-column:2; grid-row:2; align-self:start; }
+  body.sf-desk .sf-fijo-ed .fe-frec { grid-column:3; grid-row:1 / span 2; padding-left:34px; border-left:2px dashed rgb(var(--s-600)); }
+  body.sf-desk .sf-fijo-ed .fe-acc { grid-column:1 / -1; grid-row:3; display:flex; gap:14px; align-items:stretch; padding-top:20px; border-top:2px dashed rgb(var(--s-600)); }
+  body.sf-desk .sf-fijo-ed .fe-acc > div { flex:1; display:flex; gap:14px; padding:0 !important; }
+  body.sf-desk .sf-fijo-ed .fe-acc > div > button { flex:1; }
+  body.sf-desk .sf-fijo-ed .fe-acc > button { flex:0 0 220px; margin:0 !important; }
 }
 /*DESK-CSS-END*/
 </style>
@@ -3094,6 +3125,19 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
   const money2 = n => '$ ' + n.toLocaleString('es-AR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
   const decNum = s => parseFloat(String(s).replace(',', '.'));
 
+  // ----- Frecuencia de los gastos fijos: '' (todos los meses) · cada:N · meses:3,6,12 -----
+  const MES3F = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+  function frecTxt(f) {
+    f = String(f || '');
+    let m = /^cada:(\d+)$/.exec(f);
+    if (m) return +m[1] === 12 ? 'Una vez al año' : 'Cada ' + m[1] + ' meses';
+    m = /^meses:([\d,]+)$/.exec(f);
+    if (m) return m[1].split(',').map(n => MES3F[n - 1]).join(' · ');
+    return 'Todos los meses';
+  }
+  window.sfFrecTxt = frecTxt;
+  window.sfMes3 = MES3F;
+
   // ----- Flujo de pasos según lo que se va eligiendo -----
   function flujo(d) {
     if (!d.tipo) return ['tipo'];
@@ -3105,7 +3149,7 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
       case 'cuota':  return [...ini, 'monto', 'cuotas', 'desc', 'cat', 'ciudad', 'lugar', ...pago, 'resumen'];
       case 'ahorro': return [...ini, 'fechaFin', 'monto', 'banco', 'inst', 'ticker', ...(d.ticker ? ['cant'] : []), 'porc', 'resumen'];
       case 'retiro': return [...ini, 'monto', 'desc', 'resumen'];
-      case 'fijo':   return [...ini, 'monto', 'desc', 'cat', ...pago, 'repetir', 'resumen'];
+      case 'fijo':   return [...ini, 'monto', 'desc', 'cat', ...pago, 'repetir', ...(d.repetir === 'si' ? ['frec'] : []), 'resumen'];
       default:       return [...ini, 'monto', 'desc', 'cat', 'ciudad', 'lugar', 'pago', 'resumen'];   // sueldo / préstamo
     }
   }
@@ -3119,7 +3163,7 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
       cuotas: 'Cuotas', desc: d.sub === 'retiro' ? 'Para qué' : d.sub === 'fijo' ? 'Gasto fijo' : 'Descripción', cat: 'Categoría',
       ciudad: 'Ciudad', lugar: 'Lugar',
       pago: d.tipo === 'Ingreso' ? 'Recibido en' : 'Medio de pago', tarjeta: 'Tarjeta',
-      repetir: 'Se carga', banco: 'Dónde ahorraste', inst: 'En qué ahorraste', ticker: 'Ticker', cant: 'Cantidad', porc: 'TNA'
+      repetir: 'Se carga', frec: 'Frecuencia', banco: 'Dónde ahorraste', inst: 'En qué ahorraste', ticker: 'Ticker', cant: 'Cantidad', porc: 'TNA'
     }[id];
   }
 
@@ -3135,7 +3179,8 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
       case 'cat': return v ? (emojiPara(v, d.desc) || '🏷️') + ' ' + v : '—';
       case 'pago': return d.pagoTarjeta ? '💳 Tarjeta de crédito' : (v ? emojiCuenta(v) + ' ' + v : '—');
       case 'tarjeta': return d.tarjetaTxt || '—';
-      case 'repetir': return v === 'si' ? '🔁 Todos los meses' : '1️⃣ Solo este mes';
+      case 'repetir': return v === 'si' ? '🔁 Se repite' : '1️⃣ Solo este mes';
+      case 'frec': return '🗓️ ' + frecTxt(v);
       case 'porc': return v ? v + ' %' : '—';
       default: return v ? v : '—';
     }
@@ -3351,7 +3396,38 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
         emoji: '🔁', titulo: '¿Se repite todos los meses?', ayuda: 'Si lo repetís, se carga solo cada mes y podés aumentarlo cuando cambie',
         sel: W.data.repetir, cols: 1,
         opts: [{ v: 'si', t: 'Sí, cargarlo todos los meses', e: '🔁' }, { v: 'no', t: 'No, solo este mes', e: '1️⃣' }],
-        onPick: v => { W.data.repetir = v; wizNext(); }
+        onPick: v => { W.data.repetir = v; if (v !== 'si') delete W.data.frec; wizNext(); }
+      });
+    },
+
+    frec(body) {
+      const vistaMeses = () => {
+        const f = W.data.frec || '', sel = new Set(/^meses:/.test(f) ? f.slice(6).split(',').map(Number) : []);
+        W.opts = []; W.sig = null;
+        body.innerHTML = cabecera('🗓️', '¿En qué meses se carga?', 'Tocá los meses en que querés que se cargue (el día es el que elegiste)') +
+          `<div class="grid grid-cols-4 gap-2">${MES3F.map((m, i) => `<button type="button" data-i="${i}" class="wiz-chip py-3 rounded-xl border text-sm font-semibold ${sel.has(i + 1) ? 'sel' : ''}" style="${sel.has(i + 1) ? 'background:rgb(var(--acc));color:rgb(var(--onacc));border-color:rgb(var(--acc))' : 'background:rgb(var(--s-800));color:rgb(var(--s-100));border-color:rgb(var(--s-600))'}">${m}</button>`).join('')}</div>` + botones('Siguiente');
+        W.pick = i => {
+          const n = i + 1; if (sel.has(n)) sel.delete(n); else sel.add(n);
+          const b = body.querySelector('[data-i="' + i + '"]'), on = sel.has(n);
+          b.style.cssText = on ? 'background:rgb(var(--acc));color:rgb(var(--onacc));border-color:rgb(var(--acc))' : 'background:rgb(var(--s-800));color:rgb(var(--s-100));border-color:rgb(var(--s-600))';
+        };
+        W.sig = () => {
+          if (!sel.size) return toast('Elegí al menos un mes', false);
+          W.data.frec = sel.size === 12 ? '' : 'meses:' + [...sel].sort((a, b) => a - b).join(',');
+          wizNext();
+        };
+      };
+      const f = W.data.frec || '';
+      elegir(body, {
+        emoji: '🗓️', titulo: '¿Cada cuánto se carga?', ayuda: 'Elegí la frecuencia con la que se repite este gasto', cols: 2,
+        sel: !f ? 'todos' : /^cada:/.test(f) ? 'c' + f.slice(5) : 'meses',
+        opts: [{ v: 'todos', t: 'Todos los meses', e: '📆' }, { v: 'c2', t: 'Cada 2 meses', e: '2️⃣' }, { v: 'c3', t: 'Cada 3 meses', e: '3️⃣' },
+               { v: 'c6', t: 'Cada 6 meses', e: '6️⃣' }, { v: 'c12', t: 'Una vez al año', e: '🎯' }, { v: 'meses', t: 'Elegir meses', e: '🗓️' }],
+        onPick: v => {
+          if (v === 'meses') return vistaMeses();
+          W.data.frec = v === 'todos' ? '' : 'cada:' + v.slice(1);
+          wizNext();
+        }
       });
     },
 
@@ -3695,7 +3771,7 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
         if (d.sub === 'fijo' && d.repetir === 'si') {          // además de este mes, queda cargándose solo todos los meses
           gsRun.withSuccessHandler(terminar).withFailureHandler(() => { toast('Se guardó el gasto, pero no se pudo dejar repetido', false); terminar(); })
             .guardarGastoFijo({ descripcion: d.desc, categoria: d.cat, cuenta: d.pago || '', monto: monto, dia: Number(String(d.fecha).slice(8, 10)) || 1,
-              repetir: true, desde: String(d.fecha).slice(0, 7), ultimo: String(d.fecha).slice(0, 7), yaCargado: true });
+              repetir: true, frec: d.frec || '', desde: String(d.fecha).slice(0, 7), ultimo: String(d.fecha).slice(0, 7), yaCargado: true });
         } else terminar();
       })
       .withFailureHandler(err => {
@@ -8735,7 +8811,7 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
             <p class="flex-1 min-w-0 font-semibold text-white truncate">${esc(x.descripcion)}</p>
             <p class="font-extrabold whitespace-nowrap" style="color:rgb(var(--neg))">${money(x.monto)}</p>
           </div>
-          <div class="flex justify-between gap-2 mt-2.5 text-[11px] text-slate-400"><span class="truncate">${esc(x.categoria)}${x.cuenta ? ' · ' + esc(x.cuenta) : ''}</span><span class="shrink-0" style="${x.repetir ? 'color:rgb(var(--acc))' : ''}">${x.repetir ? '🔁 Todos los meses' : 'Manual'}</span></div>
+          <div class="flex justify-between gap-2 mt-2.5 text-[11px] text-slate-400"><span class="truncate">${esc(x.categoria)}${x.cuenta ? ' · ' + esc(x.cuenta) : ''}</span><span class="shrink-0" style="${x.repetir ? 'color:rgb(var(--acc))' : ''}">${x.repetir ? esc(window.sfFrecTxt ? window.sfFrecTxt(x.frec) : 'Todos los meses') : 'Manual'}</span></div>
           ${ult ? `<p class="text-[11px] mt-1" style="color:rgb(var(--neg))">▲ Aumentó desde ${fmtYM(ult.d)} a ${money(ult.m)}</p>` : ''}
         </button>`;
       }).join('');
@@ -8747,31 +8823,54 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
   }
   const refrescarTodo = () => { try { window.sfRefrescarDatos && window.sfRefrescarDatos(); } catch (_) {} };
   function editarFijo(it) {
-    let rep = !!it.repetir;
+    let rep = !!it.repetir, frec = String(it.frec || '');
     const ov = document.createElement('div');
     ov.style.cssText = 'position:fixed;inset:0;z-index:105;display:flex;align-items:center;justify-content:center;padding:1.25rem;background:rgb(0 0 0 / .65)';
     const hist = it.aumentos.length ? `<div class="mt-3"><p class="text-[11px] font-semibold text-slate-300">Aumentos cargados</p>${it.aumentos.map(a => `<div class="flex justify-between text-[12px] text-slate-400 py-0.5"><span>Desde ${fmtYM(a.d)}</span><span style="color:rgb(var(--neg))">${money(a.m)}</span></div>`).join('')}</div>` : '';
-    ov.innerHTML = `<div class="card w-full max-w-[360px] p-5 space-y-3" style="max-height:88vh;overflow-y:auto;padding-inline:1.25rem">
-        <div class="text-center"><div class="mx-auto flex items-center justify-center rounded-full text-3xl" style="width:3.4rem;height:3.4rem;background:rgb(var(--s-700) / .6)">${emojiPara(it.descripcion, it.categoria) || '📌'}</div>
+    ov.innerHTML = `<div class="card sf-fijo-ed w-full max-w-[360px] p-5 space-y-3" style="max-height:88vh;overflow-y:auto;padding-inline:1.25rem">
+        <div class="fe-head text-center"><div class="mx-auto flex items-center justify-center rounded-full text-3xl" style="width:3.4rem;height:3.4rem;background:rgb(var(--s-700) / .6)">${emojiPara(it.descripcion, it.categoria) || '📌'}</div>
           <p class="mt-2 font-semibold text-white break-words">${esc(it.descripcion)}</p>
           <p class="text-xl font-extrabold" style="color:rgb(var(--neg))">${money(it.monto)}</p><p class="text-[11px] text-slate-400">Monto de ${fmtYM(fijosData ? fijosData.ym : '')}</p></div>
-        <label class="block"><span class="text-xs text-slate-400">Categoría</span><input class="sf-inp mt-1" data-f="cat" value="${esc(it.categoria)}"></label>
-        <label class="block"><span class="text-xs text-slate-400">Medio de pago</span><input class="sf-inp mt-1" data-f="cuenta" value="${esc(it.cuenta)}"></label>
-        <label class="block"><span class="text-xs text-slate-400">Día del mes en que se carga</span><input class="sf-inp mt-1" data-f="dia" type="number" min="1" max="31" inputmode="numeric" value="${it.dia}"></label>
-        <div><p class="text-xs text-slate-400 mb-1.5">¿Cargarlo todos los meses?</p><div class="grid grid-cols-2 gap-2" data-rep></div></div>
-        ${hist}
+        <div class="fe-campos space-y-3">
+          <label class="block"><span class="text-xs text-slate-400">Categoría</span><input class="sf-inp mt-1" data-f="cat" value="${esc(it.categoria)}"></label>
+          <label class="block"><span class="text-xs text-slate-400">Medio de pago</span><input class="sf-inp mt-1" data-f="cuenta" value="${esc(it.cuenta)}"></label>
+          <label class="block"><span class="text-xs text-slate-400">Día del mes en que se carga</span><input class="sf-inp mt-1" data-f="dia" type="number" min="1" max="31" inputmode="numeric" value="${it.dia}"></label>
+        </div>
+        <div class="fe-frec space-y-3"><div><p class="text-xs text-slate-400 mb-1.5">¿Cargarlo automáticamente?</p><div class="grid grid-cols-2 gap-2" data-rep></div></div>
+          <div data-frq></div></div>
+        <div class="fe-aum space-y-3">${hist}
         <button type="button" data-a="aum" class="w-full py-3 rounded-xl text-sm font-bold" style="background:rgb(var(--s-700));color:rgb(var(--acc));border:1.4px solid rgb(var(--acc))">▲ Aumentar desde un mes</button>
-        <p class="text-[10px] text-slate-500 text-center -mt-1">El aumento vale para ese mes y los siguientes. Los meses ya cargados se actualizan.</p>
-        <div class="grid grid-cols-2 gap-2 pt-1"><button type="button" data-a="x" class="py-3 rounded-xl text-sm font-semibold text-slate-200" style="background:rgb(var(--s-700))">Cerrar</button>
+        <p class="text-[10px] text-slate-500 text-center -mt-1">El aumento vale para ese mes y los siguientes. Los meses ya cargados se actualizan.</p></div>
+        <div class="fe-acc space-y-3"><div class="grid grid-cols-2 gap-2 pt-1"><button type="button" data-a="x" class="py-3 rounded-xl text-sm font-semibold text-slate-200" style="background:rgb(var(--s-700))">Cerrar</button>
           <button type="button" data-a="ok" class="py-3 rounded-xl text-sm font-bold" style="background:rgb(var(--acc));color:rgb(var(--onacc))">Guardar</button></div>
-        ${it.fila ? '<button type="button" data-a="del" class="w-full py-2.5 rounded-xl text-sm font-semibold text-rose-400" style="background:rgb(var(--s-700) / .6);border:1px solid rgb(244 63 94 / .45)">Eliminar gasto fijo</button>' : ''}
+        ${it.fila ? '<button type="button" data-a="del" class="w-full py-2.5 rounded-xl text-sm font-semibold text-rose-400" style="background:rgb(var(--s-700) / .6);border:1px solid rgb(244 63 94 / .45)">Eliminar gasto fijo</button>' : ''}</div>
       </div>`;
-    const pintarRep = () => { ov.querySelector('[data-rep]').innerHTML = [['si', '🔁 Sí, todos los meses'], ['no', 'No, manual']].map(([k, t]) => `<button type="button" data-r="${k}" class="py-2.5 rounded-xl text-xs font-semibold" style="${(rep ? 'si' : 'no') === k ? 'background:rgb(var(--acc));color:rgb(var(--onacc))' : 'background:rgb(var(--s-700));color:rgb(var(--s-200))'}">${t}</button>`).join(''); };
+    const ON = 'background:rgb(var(--acc));color:rgb(var(--onacc))', OFF = 'background:rgb(var(--s-700));color:rgb(var(--s-200))';
+    const MES3 = window.sfMes3 || ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+    const FQ = [['', 'Todos los meses'], ['cada:2', 'Cada 2 meses'], ['cada:3', 'Cada 3 meses'], ['cada:4', 'Cada 4 meses'], ['cada:6', 'Cada 6 meses'], ['cada:12', 'Una vez al año'], ['meses', 'Elegir meses']];
+    const mesesSel = () => /^meses:/.test(frec) ? frec.slice(6).split(',').map(Number) : [];
+    const pintarRep = () => {
+      ov.querySelector('[data-rep]').innerHTML = [['si', 'Sí, automático'], ['no', 'No, manual']].map(([k, t]) => `<button type="button" data-r="${k}" class="py-2.5 rounded-xl text-xs font-semibold" style="${(rep ? 'si' : 'no') === k ? ON : OFF}">${t}</button>`).join('');
+      const q = ov.querySelector('[data-frq]');
+      if (!rep) { q.innerHTML = ''; return; }
+      const act = /^meses:/.test(frec) ? 'meses' : frec;
+      q.innerHTML = `<p class="text-xs text-slate-400 mb-1.5">¿Cada cuánto?</p><div class="grid grid-cols-2 gap-2">${FQ.map(([k, t]) => `<button type="button" data-q="${k}" class="py-2.5 rounded-xl text-xs font-semibold" style="${act === k ? ON : OFF}">${t}</button>`).join('')}</div>` +
+        (act === 'meses' ? `<p class="text-[11px] text-slate-400 mt-3 mb-1.5">Tocá los meses en que se carga</p><div class="grid grid-cols-4 gap-1.5">${MES3.map((m, i) => `<button type="button" data-mm="${i + 1}" class="py-2 rounded-lg text-xs font-semibold" style="${mesesSel().includes(i + 1) ? ON : OFF}">${m}</button>`).join('')}</div>` : '') +
+        `<p class="text-[10px] text-slate-500 mt-2">${frec && !/^meses:/.test(frec) ? 'Se cuenta desde el mes en que empezó este gasto.' : ''}</p>`;
+    };
     pintarRep();
     const val = k => ov.querySelector('[data-f="' + k + '"]').value.trim();
     ov.addEventListener('click', e => {
       if (e.target === ov) return ov.remove();
       const r = e.target.closest('[data-r]'); if (r) { rep = r.dataset.r === 'si'; return pintarRep(); }
+      const q = e.target.closest('[data-q]');
+      if (q) { const k = q.dataset.q; frec = k === 'meses' ? 'meses:' + (mesesSel().length ? mesesSel().join(',') : (new Date().getMonth() + 1)) : k; return pintarRep(); }
+      const mm = e.target.closest('[data-mm]');
+      if (mm) {
+        const n = +mm.dataset.mm, l = mesesSel(), k = l.indexOf(n);
+        if (k >= 0) { if (l.length === 1) return toast('Elegí al menos un mes', false); l.splice(k, 1); } else l.push(n);
+        frec = 'meses:' + l.sort((a, b) => a - b).join(','); return pintarRep();
+      }
       const b = e.target.closest('[data-a]'); if (!b) return;
       if (b.dataset.a === 'x') return ov.remove();
       if (b.dataset.a === 'aum') {
@@ -8787,8 +8886,9 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
           () => ejecutarEliminar((ok, ko) => gsRun.withSuccessHandler(ok).withFailureHandler(ko).eliminarGastoFijo({ fila: it.fila, nombre: it.descripcion }), () => { ov.remove(); cargarFijos(); refrescarTodo(); }));
       }
       if (b.dataset.a === 'ok') {
-        const f = it.fila ? { fila: it.fila, nombreOrig: it.descripcion, descripcion: it.descripcion, categoria: val('cat'), cuenta: val('cuenta'), dia: val('dia'), repetir: rep }
-          : { descripcion: it.descripcion, categoria: val('cat'), cuenta: val('cuenta'), monto: it.monto, dia: val('dia'), repetir: rep, desde: it.desde, ultimo: it.ultimo, yaCargado: true };
+        const fq = rep ? (mesesSel().length === 12 ? '' : frec) : '';
+        const f = it.fila ? { fila: it.fila, nombreOrig: it.descripcion, descripcion: it.descripcion, categoria: val('cat'), cuenta: val('cuenta'), dia: val('dia'), repetir: rep, frec: fq }
+          : { descripcion: it.descripcion, categoria: val('cat'), cuenta: val('cuenta'), monto: it.monto, dia: val('dia'), repetir: rep, frec: fq, desde: it.desde, ultimo: it.ultimo, yaCargado: true };
         morph(b, 'pos');
         gsRun.withSuccessHandler(() => morphOk(() => { ov.remove(); cargarFijos(); refrescarTodo(); })).withFailureHandler(er => { desmorph(); toast((er && er.message) || 'No se pudo guardar', false); }).guardarGastoFijo(f);
       }
@@ -9339,6 +9439,16 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
     'Alemán': { ico: '🇩🇪', txt: 'La parte de capital es fija en cada cuota, así que los intereses (y la cuota total) bajan mes a mes. La primera cuota es la más alta, pero pagás menos intereses en total.' },
     'Americano': { ico: '🇺🇸', txt: 'Pagás solo los intereses todos los meses y devolvés todo el capital junto en la última cuota. Las cuotas son bajas, pero necesitás tener el capital completo al final.' }
   };
+  // Banderas dibujadas (en Windows los emojis de bandera se ven como letras)
+  const FLAG_SVG = {
+    'Francés': '<rect width="8" height="16" fill="#0055A4"/><rect x="8" width="8" height="16" fill="#fff"/><rect x="16" width="8" height="16" fill="#EF4135"/>',
+    'Alemán': '<rect width="24" height="5.4" fill="#000"/><rect y="5.3" width="24" height="5.4" fill="#DD0000"/><rect y="10.6" width="24" height="5.4" fill="#FFCE00"/>',
+    'Americano': Array.from({ length: 7 }, (_, i) => `<rect y="${(i * 2 * 16 / 13).toFixed(2)}" width="24" height="${(16 / 13).toFixed(2)}" fill="#B22234"/>`).join('') + '<rect width="24" height="16" fill="#fff" opacity=".0"/>' +
+      '<rect width="24" height="16" fill="none"/>' + Array.from({ length: 6 }, (_, i) => `<rect y="${((2 * i + 1) * 16 / 13).toFixed(2)}" width="24" height="${(16 / 13).toFixed(2)}" fill="#fff"/>`).join('') +
+      '<rect width="10.4" height="8.6" fill="#3C3B6E"/>' + [1.6, 3.6, 5.6, 7.6, 9.2].flatMap(x => [1.5, 3.5, 5.5, 7.2].map(y => `<circle cx="${x}" cy="${y}" r=".38" fill="#fff"/>`)).join('')
+  };
+  const flagSvg = k => FLAG_SVG[k] ? `<svg class="sf-flag" viewBox="0 0 24 16" aria-hidden="true"><clipPath id="fc${k.length}"><rect width="24" height="16" rx="2.4"/></clipPath><g clip-path="url(#fc${k.length})">${FLAG_SVG[k]}</g></svg>` : '';
+  window.sfFlag = k => document.body.classList.contains('sf-desk') ? flagSvg(k) : '';
   function parseNum(s, mil) {
     s = String(s == null ? '' : s).trim().replace(/[^\d.,\-]/g, '');
     if (!s) return 0;
@@ -9402,8 +9512,8 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
       <div class="card p-4"><p class="text-sm font-semibold text-slate-100 mb-2">Tipo de operación</p>
         <div class="grid grid-cols-2 gap-2">${tg(S.tipo === 'Me prestaron', 'data-s-tipo="Me prestaron"', '🏦 Me prestaron / tomé un crédito')}${tg(S.tipo === 'Presté', 'data-s-tipo="Presté"', '🤝 Presté / hice un préstamo')}</div></div>
       <div class="card p-4"><p class="text-sm font-semibold text-slate-100 mb-2">Sistema de amortización</p>
-        <div class="grid grid-cols-3 gap-2">${Object.keys(SISTEMAS).map(k => tg(S.sistema === k, 'data-s-sis="' + k + '"', SISTEMAS[k].ico + ' ' + k)).join('')}</div>
-        <p class="mt-3 text-xs leading-relaxed text-slate-300 rounded-xl p-3" style="background:rgb(var(--s-700) / .45)"><b class="text-white">Sistema ${S.sistema}.</b> ${SISTEMAS[S.sistema].txt}</p></div>
+        <div class="grid grid-cols-3 gap-2">${Object.keys(SISTEMAS).map(k => tg(S.sistema === k, 'data-s-sis="' + k + '"', (document.body.classList.contains('sf-desk') ? flagSvg(k) : SISTEMAS[k].ico + ' ') + k)).join('')}</div>
+        <p class="mt-3 text-xs leading-relaxed text-slate-300 rounded-xl p-3" style="background:rgb(var(--s-700) / .45)"><b class="text-white">${window.sfFlag(S.sistema)}Sistema ${S.sistema}.</b> ${SISTEMAS[S.sistema].txt}</p></div>
       <div class="card p-4 space-y-3"><p class="text-sm font-semibold text-slate-100">Datos del crédito</p>
         <label class="block">${lbl(S.tipo === 'Presté' ? '¿A quién le prestaste?' : '¿Quién te prestó? (banco, persona…)')}<input class="sf-inp mt-1" data-f="persona" value="${esc(S.persona)}" placeholder="Nombre o entidad" style="text-align:left"></label>
         <div>${lbl('Capital ($)')}<input class="sf-inp mt-1" data-f="capital" data-miles inputmode="decimal" autocomplete="off" value="${esc(S.capital)}" placeholder="0" style="text-align:left">
@@ -10774,7 +10884,7 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
       const lista = base.map(x => ({ x, i: L.indexOf(x) })).sort((a, z) => (rest(z.x) > 0 ? 1 : 0) - (rest(a.x) > 0 ? 1 : 0));
       G.innerHTML = lista.length ? lista.map(o => {
         const x = o.x, saldado = rest(x) <= 0, pc = x.monto > 0 ? Math.min(100, Math.max(0, x.pagado / x.monto * 100)) : 0;
-        const sub = x.sistema ? esc(x.sistema) + (x.uva ? ' + UVA' : '') + ' · TNA ' + String(x.tna).replace('.', ',') + '% · ' + x.plazo + ' cuotas' : esc(x.nota || (x.tipo === 'Presté' ? 'Le prestaste' : 'Te prestaron'));
+        const sub = x.sistema ? (window.sfFlag ? window.sfFlag(x.sistema) : '') + esc(x.sistema) + (x.uva ? ' + UVA' : '') + ' · TNA ' + String(x.tna).replace('.', ',') + '% · ' + x.plazo + ' cuotas' : esc(x.nota || (x.tipo === 'Presté' ? 'Le prestaste' : 'Te prestaron'));
         const meta = (x.vence ? 'Vence ' + x.vence.split('-').reverse().join('/') : '') + (x.vence && x.sistema && x.nota ? ' · ' : '') + (x.sistema && x.nota ? esc(x.nota) : '');
         return '<div class="card dk-pre-c' + (saldado ? ' dk-pre-ok' : '') + '"><div class="dk-pre-h"><i class="dk-av">' + esc((x.persona || '?').trim().charAt(0).toUpperCase()) + '</i><div class="dk-pre-n0"><b>' + esc(x.persona) + '</b><small>' + sub + '</small></div>' +
           (x.uva ? '<em class="dk-bdg uva">UVA</em>' : '') + '<em class="dk-bdg ' + (saldado ? 'ok' : 'on') + '">' + (saldado ? 'Saldado' : 'Activo') + '</em></div>' +
@@ -10913,7 +11023,7 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
       S.map((s, i) => '<text x="' + px(i).toFixed(1) + '" y="' + (yB + 24) + '" text-anchor="middle" font-size="11" fill="rgb(var(--s-400))">' + M3[+s.ym.slice(5, 7) - 1] + '</text>').join('') +
       (iSel >= 0 ? '<circle cx="' + px(iSel).toFixed(1) + '" cy="' + py(S[iSel].total).toFixed(1) + '" r="5" fill="rgb(var(--s-900))" stroke="#fb7185" stroke-width="2.4"/>' : '') + '</svg>';
     const filas = items.map((x, i) => { const e = estado(x), ult = x.aumentos && x.aumentos.length ? x.aumentos[x.aumentos.length - 1] : null;
-      return '<div class="dk-fij-r" data-i="' + i + '"><span class="dk-fij-n"><i>' + (window.sfEmojiMeta ? window.sfEmojiMeta(x.descripcion + ' ' + (x.categoria || '')) : '📌') + '</i><span><b>' + esc(x.descripcion) + '</b><small>' + (x.repetir ? '🔁 Todos los meses' : 'Manual') + (ult ? ' · <u>▲ desde ' + M3[+ult.d.slice(5, 7) - 1].toLowerCase() + ' ' + ult.d.slice(0, 4) + '</u>' : '') + '</small></span></span>' +
+      return '<div class="dk-fij-r" data-i="' + i + '"><span class="dk-fij-n"><i>' + (window.sfEmojiMeta ? window.sfEmojiMeta(x.descripcion + ' ' + (x.categoria || '')) : '📌') + '</i><span><b>' + esc(x.descripcion) + '</b><small>' + (x.repetir ? (window.sfFrecTxt ? window.sfFrecTxt(x.frec) : 'Todos los meses') : 'Manual') + (ult ? ' · <u>▲ desde ' + M3[+ult.d.slice(5, 7) - 1].toLowerCase() + ' ' + ult.d.slice(0, 4) + '</u>' : '') + '</small></span></span>' +
         '<span class="dk-c">' + esc(x.categoria || '') + '</span><span class="dk-c">Día ' + x.dia + '</span><span class="dk-m r text-white">' + pesos(x.monto) + '</span><span class="r"><em class="dk-rb ' + (e === 'Pagado' ? 'ok' : 'warn') + '">' + e + '</em></span></div>'; }).join('');
     c.innerHTML = '<div id="dkFijW">' + nav + '<div id="dkFijK">' + k('up', '#fb7185', 'Total de gastos fijos', pesos(total), usd ? '≈ ' + usd + ' · dólar oficial' : items.length + ' gastos', '') +
       k('dl', '#34d399', 'Pagado', pesos(sp(pag)), total > 0 ? Math.round(sp(pag) / total * 100) + ' % del total' : '', 'text-emerald-400') + k('bank', '#fbbf24', 'Pendiente', pesos(sp(pen)), pen.length + (pen.length === 1 ? ' vencimiento' : ' vencimientos'), '') + '</div>' +
