@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v147';
+  window.SF_VERSION = 'v148';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -7492,7 +7492,14 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     if (fcmMsg) return fcmMsg;
     if (!window.firebase) { await cargarJs(FCM_JS + 'firebase-app-compat.js'); await cargarJs(FCM_JS + 'firebase-messaging-compat.js'); }
     if (!window.firebase.apps.length) window.firebase.initializeApp(FCM_CFG);
-    fcmMsg = window.firebase.messaging(); return fcmMsg;
+    fcmMsg = window.firebase.messaging();
+    // Con la app abierta, Firebase no muestra la notificación sola: se muestra acá (y se actualiza la campanita)
+    fcmMsg.onMessage(p => {
+      const d = (p && p.data) || {};
+      navigator.serviceWorker.ready.then(reg => reg.showNotification(d.titulo || 'Spartan Finance', { body: d.texto || '', icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: d.tag || 'sf-aviso', renotify: true, data: { url: d.url || './' } })).catch(() => { });
+      try { if (window.sfAvisosRefrescar) window.sfAvisosRefrescar(); } catch (_) { }
+    });
+    return fcmMsg;
   }
   async function pushTokenNuevo() {
     const m = await fcmListo(), reg = await navigator.serviceWorker.ready;
@@ -7519,6 +7526,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   function pushRefrescar() {
     try {
       if (!pushSoporta() || !SF.token || Notification.permission !== 'granted' || !pushTok()) return;
+      fcmListo().catch(() => { });          // deja armado el aviso con la app abierta
       if (Date.now() - Number(localStorage.getItem('sf_push_t') || 0) < 864e5) return;
       pushTokenNuevo().catch(() => { });
     } catch (_) { }
@@ -7823,6 +7831,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     if (!SF.token) return;
     gsRun.withSuccessHandler(r => pintarCampana(Math.max(r.noLeidos || 0, r.pendientes || 0))).withFailureHandler(() => {}).avisosResumen();
   }
+  window.sfAvisosRefrescar = actualizarCampana;
   function cerrarAvisos() { modalAv.classList.add('hidden'); avBody.innerHTML = ''; }
   function abrirAvisos() { modalAv.classList.remove('hidden'); avFiltro = 'noleidas'; vistaAvisos(); }
   g('btnCampana').addEventListener('click', abrirAvisos);
