@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v145';
+  window.SF_VERSION = 'v146';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -7146,6 +7146,10 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
                 <p class="cf-sub" id="cfVozInfo"></p>
               </div>
             </div>
+            <div class="cf-sec">
+              <div class="flex items-center justify-between px-1 mb-2"><p class="cf-lbl">Notificaciones</p></div>
+              <div class="card p-4 cf-box" id="cfPush"></div>
+            </div>
           </div>
         </div>`;
       document.body.appendChild(p);
@@ -7194,7 +7198,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     cargarFuentes();
     p.style.display = 'flex';
     const rv = g('cfVol'); if (rv && !rv._ok) { rv._ok = true; rv.addEventListener('input', () => { sfCfgSet({ vol: +rv.value }); g('cfVolTxt').textContent = rv.value + '%'; }); rv.addEventListener('change', () => window.sfSnd('guardar', undefined, 0, true)); }
-    marcarTema(); marcarAlertas();
+    marcarTema(); marcarAlertas(); if (window.sfPushPintar) window.sfPushPintar();
   }
   const SND_EV = [
     ['toque', 'Toques en la app', 'Un “pop” al tocar cualquier botón o tarjeta'],
@@ -7474,9 +7478,76 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     });
     document.body.appendChild(b);
   }
+
+  // ----- Notificaciones en el celular (Firebase Cloud Messaging; solo en la app instalada / versión web) -----
+  const FCM_CFG = { apiKey: 'AIzaSyA2GU8PUfUAf7rQwfDAYDXEmg5oXLQBxPI', authDomain: 'spartan-finance-b4844.firebaseapp.com', projectId: 'spartan-finance-b4844', messagingSenderId: '654316087499', appId: '1:654316087499:web:a20a10972b43dbb0b5134e' };
+  const FCM_VAPID = 'BA7dpCMr8wdZrGefnlisd20fIeNPLOEKHjRTLCtuiChSv_N7HtNwAoGBp1rUZCKnz71AW6pSCITv4ysBzfapYcQ';
+  const FCM_JS = 'https://www.gstatic.com/firebasejs/10.12.2/';
+  let fcmMsg = null, pushMsg = '';
+  const pushSoporta = () => !!(window.SF_WEB && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && window.top === window);
+  const pushTok = () => { try { return localStorage.getItem('sf_push') || ''; } catch (_) { return ''; } };
+  const pushApi = (fn, args) => new Promise((ok, ko) => gsRunReal.withSuccessHandler(ok).withFailureHandler(ko).api(SF.token, fn, args || []));
+  const cargarJs = src => new Promise((ok, ko) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => ko(new Error('No se pudo cargar el servicio de notificaciones. Revisá tu conexión.')); document.head.appendChild(s); });
+  async function fcmListo() {
+    if (fcmMsg) return fcmMsg;
+    if (!window.firebase) { await cargarJs(FCM_JS + 'firebase-app-compat.js'); await cargarJs(FCM_JS + 'firebase-messaging-compat.js'); }
+    if (!window.firebase.apps.length) window.firebase.initializeApp(FCM_CFG);
+    fcmMsg = window.firebase.messaging(); return fcmMsg;
+  }
+  async function pushTokenNuevo() {
+    const m = await fcmListo(), reg = await navigator.serviceWorker.ready;
+    const t = await m.getToken({ vapidKey: FCM_VAPID, serviceWorkerRegistration: reg });
+    if (!t) throw new Error('No se pudo registrar este dispositivo');
+    await pushApi('pushRegistrar', [t, etiquetaDispositivo()]);
+    try { localStorage.setItem('sf_push', t); localStorage.setItem('sf_push_t', String(Date.now())); } catch (_) { }
+    return t;
+  }
+  async function pushActivar() {
+    if (Notification.permission === 'denied') throw new Error('Las notificaciones están bloqueadas para esta app. Activalas en los ajustes del celular (Notificaciones de la app).');
+    if (Notification.permission !== 'granted' && (await Notification.requestPermission()) !== 'granted') throw new Error('No diste el permiso de notificaciones');
+    await pushTokenNuevo();
+  }
+  async function pushDesactivar() {
+    const t = pushTok();
+    try { if (t) await pushApi('pushBaja', [t]); } catch (_) { }
+    try { const m = await fcmListo(); await m.deleteToken(); } catch (_) { }
+    try { localStorage.removeItem('sf_push'); } catch (_) { }
+  }
+  // al entrar a la app: si ya estaban activas, se renueva el código del dispositivo (a lo sumo una vez al día)
+  function pushRefrescar() {
+    try {
+      if (!pushSoporta() || !SF.token || Notification.permission !== 'granted' || !pushTok()) return;
+      if (Date.now() - Number(localStorage.getItem('sf_push_t') || 0) < 864e5) return;
+      pushTokenNuevo().catch(() => { });
+    } catch (_) { }
+  }
+  window.sfPushPintar = function () {
+    const c = g('cfPush'); if (!c) return;
+    const bt = (a, t, cls) => `<button type="button" data-push="${a}" class="cf-play ${cls || ''}" style="width:auto;padding:0 1rem;height:2.6rem">${t}</button>`;
+    let h;
+    if (!pushSoporta()) h = '<p class="cf-sub">Las notificaciones del celular funcionan en la app instalada. Abrila desde el ícono de tu pantalla de inicio (spartanfinance.github.io) y volvé acá.</p>';
+    else if (Notification.permission === 'denied') h = '<p class="cf-sub">Las notificaciones están bloqueadas para esta app. Activalas desde los ajustes del celular → Aplicaciones → Spartan Finance → Notificaciones.</p>';
+    else if (pushTok() && Notification.permission === 'granted') h = `<div class="cf-row" style="border:0;padding-top:0"><span class="cf-ic">🔔</span><span class="cf-tx"><b>Activadas en este dispositivo</b><small>Los avisos de la app te llegan como notificación</small></span></div><div class="flex gap-2 flex-wrap">${bt('probar', 'Enviar prueba')}${bt('off', 'Desactivar')}</div>`;
+    else h = `<div class="cf-row" style="border:0;padding-top:0"><span class="cf-ic">🔕</span><span class="cf-tx"><b>Avisos en tu celular</b><small>Recibí vencimientos, resúmenes y avisos aunque la app esté cerrada</small></span></div>${bt('on', 'Activar notificaciones')}`;
+    c.innerHTML = h + (pushMsg ? `<p class="cf-sub" style="margin-top:.6rem">${esc(pushMsg)}</p>` : '');
+  };
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('[data-push]'); if (!b) return;
+    const a = b.dataset.push; b.disabled = true; pushMsg = '';
+    try {
+      if (a === 'on') { await pushActivar(); pushMsg = 'Listo. Probá con "Enviar prueba".'; }
+      else if (a === 'off') { await pushDesactivar(); pushMsg = 'Notificaciones desactivadas en este dispositivo.'; }
+      else if (a === 'probar') {
+        const r = await pushApi('pushProbar');
+        pushMsg = r && r.sinConfig ? 'Falta cargar la clave de Firebase (FCM_SERVICE_ACCOUNT) en Apps Script.' : r && r.ok > 0 ? 'Prueba enviada: debería llegarte en unos segundos.' : 'No se pudo enviar. Probá desactivar y volver a activar.';
+      }
+    } catch (err) { pushMsg = (err && err.message) || 'No se pudo completar'; }
+    window.sfPushPintar();
+  });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && SF.token) { try { geoEnviar(); } catch (_) { } } });   // al volver a la app
   function geoTick() {
     if (!SF.token) return;
+    pushRefrescar();
     geoEnviar();                                   // el propio celular o navegador pide el permiso, sin carteles de la app
   }
   window.sfGeoEstado = geoEst;
@@ -11262,9 +11333,9 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     const p = $('pantConf'); if (!p || !visible(p)) return;
     const cu = p.querySelector('.flex-1.overflow-y-auto > div'); if (!cu || cu.dataset.dkCf) return;
     cu.dataset.dkCf = '1';
-    const T = [['Apariencia', 'Elegí cómo se ve la app'], ['Color del tema', 'Color de acentos y botones'], ['Tipografía', 'Elegí la letra de la app'], ['Sonidos', 'Volumen y cada sonido de la app'], ['Alertas', 'Vista previa y personalización'], ['Voz del asistente', 'Quién te pregunta en la carga por voz']];
+    const T = [['Apariencia', 'Elegí cómo se ve la app'], ['Color del tema', 'Color de acentos y botones'], ['Tipografía', 'Elegí la letra de la app'], ['Sonidos', 'Volumen y cada sonido de la app'], ['Alertas', 'Vista previa y personalización'], ['Voz del asistente', 'Quién te pregunta en la carga por voz'], ['Notificaciones', 'Avisos en tu celular']];
     [...cu.children].filter(w => w.classList.contains('cf-sec')).forEach((w, i) => {
-      w.classList.add('card', 'dk-cf-c'); if (i === 3 || i === 4) w.classList.add('dk-cf-fix'); w.style.order = String([0, 1, 2, 5, 4, 3][i]); const l = w.querySelector('.cf-lbl'); if (l && T[i]) { l.textContent = T[i][0]; if (T[i][1]) { const s = document.createElement('small'); s.textContent = T[i][1]; l.parentNode.parentNode.insertBefore(s, l.parentNode.nextSibling); s.className = 'dk-cf-sub'; } }
+      w.classList.add('card', 'dk-cf-c'); if (i === 3 || i === 4) w.classList.add('dk-cf-fix'); w.style.order = String([0, 1, 2, 5, 4, 3, 6][i]); const l = w.querySelector('.cf-lbl'); if (l && T[i]) { l.textContent = T[i][0]; if (T[i][1]) { const s = document.createElement('small'); s.textContent = T[i][1]; l.parentNode.parentNode.insertBefore(s, l.parentNode.nextSibling); s.className = 'dk-cf-sub'; } }
       w.querySelectorAll('.card').forEach(x => x.classList.remove('card'));
     });
   }

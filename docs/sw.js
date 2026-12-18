@@ -1,8 +1,24 @@
-/* Service worker de Spartan Finance. Versión: v145
+/* Service worker de Spartan Finance. Versión: v146
    - Páginas y archivos propios: primero la red (siempre la última versión), con copia por si no hay internet.
    - Librerías externas (Tailwind, fuentes, OCR): se guardan y se refrescan en segundo plano.
    - Las llamadas al servidor (Apps Script) nunca se guardan. */
-const V = 'sf-v145';
+/* Notificaciones push (Firebase Cloud Messaging). Los datos de configuración son públicos. */
+try {
+  importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js', 'https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js');
+  firebase.initializeApp({ apiKey: 'AIzaSyA2GU8PUfUAf7rQwfDAYDXEmg5oXLQBxPI', authDomain: 'spartan-finance-b4844.firebaseapp.com', projectId: 'spartan-finance-b4844', messagingSenderId: '654316087499', appId: '1:654316087499:web:a20a10972b43dbb0b5134e' });
+  firebase.messaging().onBackgroundMessage(p => {
+    const d = (p && p.data) || {};
+    return self.registration.showNotification(d.titulo || 'Spartan Finance', { body: d.texto || '', icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: d.tag || 'sf-aviso', renotify: true, data: { url: d.url || './' } });
+  });
+} catch (e) { /* sin internet al instalar: la app funciona igual, solo sin notificaciones hasta la próxima actualización */ }
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => {
+    for (const c of l) if ('focus' in c) return c.focus();
+    return clients.openWindow((e.notification.data && e.notification.data.url) || './');
+  }));
+});
+const V = 'sf-v146';
 const BASE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(BASE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
