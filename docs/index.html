@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v152';
+  window.SF_VERSION = 'v153';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -7878,13 +7878,15 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     gsRun.withSuccessHandler(r => pintarCampana(Math.max(r.noLeidos || 0, r.pendientes || 0))).withFailureHandler(() => {}).avisosResumen();
   }
   window.sfAvisosRefrescar = actualizarCampana;
-  function cerrarAvisos() { modalAv.classList.add('hidden'); avBody.innerHTML = ''; }
+  let avLim = 4;   // en la campanita: hasta 4; en la pantalla Notificaciones del menú: todas
+  function cerrarAvisos() { modalAv.classList.add('hidden'); avBody.innerHTML = ''; const pn = g('pantNotif'); if (pn && pn.style.display !== 'none' && window.sfNotifBandeja) window.sfNotifBandeja(); }
   const avHome = avBody.parentNode;
-  function abrirAvisos() { avHome.appendChild(avBody); modalAv.classList.remove('hidden'); avFiltro = 'noleidas'; vistaAvisos(); }
+  function abrirAvisos() { avLim = 4; avHome.appendChild(avBody); modalAv.classList.remove('hidden'); avFiltro = 'noleidas'; vistaAvisos(); }
   g('btnCampana').addEventListener('click', abrirAvisos);
   g('avisosCerrar').addEventListener('click', cerrarAvisos);
   modalAv.addEventListener('click', e => { if (e.target === modalAv) cerrarAvisos(); });
 
+  const masAvisos = n => `<button type="button" data-av="vermas" class="mt-3 w-full py-2 rounded-xl border border-slate-600 text-xs font-semibold text-slate-300">Ver ${n === 1 ? 'la 1 restante' : 'las ' + n + ' restantes'} en Notificaciones ›</button>`;
   let avTab = 'recibidas';
   const TRASH_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
   function pestanasAvisos() {
@@ -7903,7 +7905,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
       .withSuccessHandler(lista => {
         avBody.innerHTML = pestanasAvisos() +
           `<button type="button" data-av="enviar" class="mb-3 w-full py-2.5 rounded-xl bg-emerald-400 text-onacc text-sm font-bold">✉️ Enviar notificación</button>` +
-          (lista.length ? `<div class="space-y-2">${lista.map(a => `
+          (lista.length ? `<div class="space-y-2">${lista.slice(0, avLim).map(a => `
             <div class="rounded-2xl bg-slate-900/60 p-3">
               <div class="flex items-start gap-2">
                 <p class="flex-1 min-w-0 text-sm font-semibold text-white">${esc(a.titulo)}</p>
@@ -7911,7 +7913,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
               </div>
               <p class="mt-1 text-xs text-slate-300 break-words">${esc(a.texto)}</p>
               <p class="mt-1 text-[10px] text-slate-500">Para: ${a.para === '@todos' ? 'todos los usuarios' : esc(a.para)} · ${fechaCorta(a.fecha)}</p>
-            </div>`).join('')}</div>`
+            </div>`).join('')}</div>${lista.length > avLim ? masAvisos(lista.length - avLim) : ''}`
           : '<p class="py-8 text-center text-sm text-slate-400">Todavía no enviaste notificaciones.</p>');
       })
       .withFailureHandler(err => { avBody.innerHTML = pestanasAvisos() + `<p class="py-6 text-center text-sm text-rose-400">${esc(limpio(err))}</p>`; })
@@ -7948,7 +7950,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     avBody.innerHTML = pestanasAvisos() + `
       ${esAdmin ? `<button type="button" data-av="enviar" class="mb-3 w-full py-2.5 rounded-xl bg-emerald-400 text-onacc text-sm font-bold">✉️ Enviar notificación</button>` : ''}
       <div class="mb-3 grid grid-cols-3 gap-2">${bf('noleidas', 'No leídas')}${bf('leidas', 'Leídas')}<button type="button" data-av="papelera" class="py-2 rounded-xl border border-slate-600 text-xs font-semibold text-slate-300">Eliminadas</button></div>
-      ${ver.length ? `<div class="space-y-2">${ver.map(a => tarjetaAviso(a, esAdmin, false)).join('')}</div>`
+      ${ver.length ? `<div class="space-y-2">${ver.slice(0, avLim).map(a => tarjetaAviso(a, esAdmin, false)).join('')}</div>${ver.length > avLim ? masAvisos(ver.length - avLim) : ''}`
         : `<p class="py-8 text-center text-sm text-slate-400">${avFiltro === 'leidas' ? 'No tenés notificaciones leídas.' : 'No tenés notificaciones sin leer.'}</p>`}
       <div class="mt-4 flex items-center gap-2">
         ${ver.length ? `<button type="button" data-av="borrar-todas" class="flex-1 py-2 rounded-xl border border-slate-600 text-slate-300 text-xs font-semibold">Eliminar todas</button>` : '<span class="flex-1"></span>'}
@@ -8012,6 +8014,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     const b = e.target.closest('[data-av]');
     if (!b) return;
     switch (b.dataset.av) {
+      case 'vermas': { cerrarAvisos(); const d = document.querySelector('#drawer [data-drawer="notificaciones"]'); if (d) d.click(); return; }
       case 'enviar': return vistaEnviar();
       case 'borrar':
         morph(b, 'neg');
@@ -8070,7 +8073,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   modalAv.addEventListener('click', avClick);
   document.addEventListener('click', e => { if (e.target.closest('#ntInbox')) avClick(e); });
   // la bandeja completa también se muestra dentro de la pantalla Notificaciones del menú
-  window.sfNotifBandeja = () => { const h = g('ntInbox'); if (!h) return; h.appendChild(avBody); avFiltro = 'noleidas'; vistaAvisos(); };
+  window.sfNotifBandeja = () => { const h = g('ntInbox'); if (!h) return; avLim = Infinity; h.appendChild(avBody); avFiltro = 'noleidas'; vistaAvisos(); };
 
   // ----- Mi cuenta -----
   const modal = g('modalCuenta'), body = g('cuentaBody'), titulo = g('cuentaTitulo');
@@ -10478,7 +10481,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   function pregunta(est) {
     const fila = (k, ic, t, s) => est[k] === 'na' ? '' : '<div class="sfg-li"><span>' + ic + '</span><span><b class="text-white">' + t + '</b><small>' + s + '</small></span></div>';
     const d = capa('sfPerm', 9997, '<div class="sfg-ico">' + SVG_SHIELD + '</div><h2 class="text-white">¿Aceptás todos los permisos que necesita la app?</h2><p>Los necesitamos para avisarte de tus vencimientos y para que la app funcione completa.</p><div class="sfg-list">' +
-      fila('notificaciones', '🔔', 'Notificaciones', 'Avisos de vencimientos, resúmenes y pagos') + fila('ubicacion', '📍', 'Ubicación', 'Tráfico de la app') + fila('microfono', '🎙️', 'Micrófono', 'Para cargar movimientos con tu voz') +
+      fila('notificaciones', '🔔', 'Notificaciones', 'Avisos de vencimientos, resúmenes y pagos') + fila('microfono', '🎙️', 'Micrófono', 'Para cargar movimientos con tu voz') +
       '</div><p style="font-size:.78rem;color:rgb(var(--s-400))">Tu celular te va a mostrar un aviso por cada uno: tocá “Permitir”.</p><button type="button" class="sfg-b p" id="sfPermSi">Sí, acepto</button><button type="button" class="sfg-b s text-white" id="sfPermNo">No</button>');
     d.classList.add('on');
     $('sfPermSi').onclick = async () => { $('sfPermSi').disabled = true; $('sfPermSi').textContent = 'Pidiendo permisos…'; await pedir(); const e2 = await estado(); if (!faltan(e2).length) cerrarCapas(); else bloqueo(e2, ''); };
