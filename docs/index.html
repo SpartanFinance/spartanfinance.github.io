@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v127';
+  window.SF_VERSION = 'v128';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -471,6 +471,40 @@
   .udet-bar { display:flex; flex-direction:column; gap:.75rem; }
   .udet-fil { order:-1; display:flex; flex-direction:column; gap:.75rem; }
   .udet-vol, .udet-act { display:none; }
+  /* ===== Configuración: usuario fijo, tarjetas exclusivas, sonidos y alertas ===== */
+  .cf-top { position:sticky; top:0; z-index:20; background:rgb(var(--s-900)); padding:0 0 .6rem; display:flex; flex-direction:column; gap:.6rem; }
+  .cf-user { display:flex; align-items:center; gap:.8rem; padding:.8rem 1rem !important; }
+  .cf-av { width:46px; height:46px; border-radius:50%; background:rgb(var(--acc) / .2); color:rgb(var(--acc)); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:1.1rem; flex:none; }
+  .cf-user b { display:block; color:rgb(var(--txt)); font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .cf-user small { display:block; font-size:.72rem; color:rgb(var(--txt) / .6); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .cf-out { display:inline-flex; align-items:center; gap:.4rem; padding:.5rem .8rem; border-radius:.8rem; font-size:.78rem; font-weight:700; color:#fb7185; border:1px solid rgb(251 113 133 / .35); background:rgb(251 113 133 / .08); white-space:nowrap; flex:none; }
+  .cf-tiles { display:grid; grid-template-columns:1fr 1fr; gap:.6rem; }
+  .cf-tile { display:flex; flex-direction:column; align-items:flex-start; gap:.55rem; padding:.9rem !important; text-align:left; min-width:0; position:relative; }
+  .cf-ti { width:42px; height:42px; border-radius:.9rem; display:flex; align-items:center; justify-content:center; font-size:1.3rem; flex:none; background:rgb(var(--s-700)); }
+  .cf-tt b { display:block; color:rgb(var(--txt)); font-weight:800; font-size:.88rem; line-height:1.25; }
+  .cf-tt small { display:block; font-size:.68rem; color:rgb(var(--txt) / .6); margin-top:.1rem; line-height:1.3; }
+  .cf-go { position:absolute; top:.8rem; right:.9rem; font-style:normal; font-size:1.2rem; color:rgb(var(--txt) / .4); }
+  .cf-t-usu .cf-ti { background:rgb(139 92 246 / .16); } .cf-t-clave .cf-ti { background:rgb(245 158 11 / .16); }
+  .cf-t-hoja { grid-column:1 / -1; padding:0 !important; overflow:hidden; background:linear-gradient(135deg,#15803d,#065f46) !important; border:0 !important; }
+  .cf-t-hoja .cf-hoja { display:flex; align-items:center; gap:.8rem; width:100%; padding:.9rem; text-align:left; position:relative; }
+  .cf-t-hoja .cf-ti { background:rgb(255 255 255 / .18); } .cf-t-hoja .cf-tt b { color:#fff; } .cf-t-hoja .cf-tt small { color:rgb(255 255 255 / .8); } .cf-t-hoja .cf-go { color:#fff; top:50%; transform:translateY(-50%); }
+  .cf-comp { width:100%; padding:.55rem .9rem; font-size:.74rem; font-weight:700; color:#fff; background:rgb(0 0 0 / .18); text-align:left; }
+  .cf-solo-desk { display:none !important; }
+  .cf-row { display:flex; align-items:center; gap:.7rem; padding:.65rem 0; border-top:1px solid rgb(var(--line)); }
+  .cf-ic { font-size:1.2rem; width:30px; text-align:center; flex:none; }
+  .cf-tx { flex:1; min-width:0; } .cf-tx b { display:block; font-size:.84rem; color:rgb(var(--txt)); font-weight:700; } .cf-tx small { display:block; font-size:.68rem; color:rgb(var(--txt) / .55); line-height:1.3; }
+  .cf-sw { width:44px; height:26px; border-radius:99px; background:rgb(var(--s-600)); position:relative; flex:none; transition:background .2s; }
+  .cf-sw:after { content:''; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#fff; transition:transform .2s; box-shadow:0 1px 3px rgb(0 0 0 / .35); }
+  .cf-sw.on { background:rgb(var(--acc)); } .cf-sw.on:after { transform:translateX(18px); }
+  .cf-play { width:34px; height:34px; border-radius:.8rem; background:rgb(var(--s-700)); color:rgb(var(--txt)); font-size:.8rem; font-weight:700; flex:none; border:1px solid rgb(var(--line)); display:inline-flex; align-items:center; justify-content:center; }
+  .cf-play:active { filter:brightness(.9); }
+  .cf-range { width:150px; max-width:45%; accent-color:rgb(var(--acc)); flex:none; }
+  .cf-seg { display:flex; gap:4px; padding:4px; border-radius:.8rem; background:rgb(var(--s-900)); border:1px solid rgb(var(--line)); margin-top:.6rem; }
+  .cf-seg button { flex:1; padding:.4rem .2rem; border-radius:.6rem; font-size:.74rem; font-weight:700; color:rgb(var(--txt) / .65); }
+  .cf-seg button.on { background:rgb(var(--acc)); color:#fff; }
+  .cf-sel { flex:1; min-width:0; border-radius:.8rem; border:1px solid rgb(var(--line)); background:rgb(var(--s-900)); color:rgb(var(--txt)); font-size:.85rem; padding:.7rem .8rem; }
+  .cf-sub { font-size:.7rem; color:rgb(var(--txt) / .55); margin-top:.6rem; }
+  .cf-apag > .cf-row { opacity:.45; }
   @keyframes sfZumb { 0%,100% { transform:translateX(0); } 12% { transform:translateX(-9px); } 28% { transform:translateX(8px); } 44% { transform:translateX(-7px); } 60% { transform:translateX(5px); } 76% { transform:translateX(-3px); } }
   .sf-zumb { animation:sfZumb .5s ease-in-out; }
   .sf-load-anillo { position:relative; width:46px; height:46px; }
@@ -569,6 +603,40 @@
   /* Mientras no hay sesión no se ve nada de la app */
   body.sf-fuera main, body.sf-fuera nav.fixed, body.sf-fuera #pantMov, body.sf-fuera #pantTarj, body.sf-fuera #sfTicket, body.sf-fuera #pantConf, body.sf-fuera #pantUsuDet, body.sf-fuera #pantUsuCmp, body.sf-fuera #pantUsu, body.sf-fuera #pantSim, body.sf-fuera #pantComp, body.sf-fuera #pantMetas, body.sf-fuera #pantPrest, body.sf-fuera #sfConfirm,
   body.sf-fuera #drawer, body.sf-fuera #drawerFondo { display:none !important; }
+
+@media (min-width:1024px) {
+  body.sf-desk #pantConf .cf-top { grid-column:1 / -1; display:grid; grid-template-columns:1fr 1fr; gap:14px; padding:6px 0 14px; margin-top:-6px; align-items:stretch; }
+  body.sf-desk #pantConf .cf-user { padding:16px 22px !important; }
+  body.sf-desk #pantConf .cf-av { width:54px; height:54px; font-size:1.3rem; }
+  body.sf-desk #pantConf:not(.x) .cf-top .cf-user { grid-column:auto; }
+  body.sf-desk:not(.cf-admin) #pantConf .cf-user { grid-column:1 / -1; }
+  body.sf-desk #pantConf .cf-solo-desk { display:flex !important; }
+  body.sf-desk #pantConf .cf-solo-mov { display:none !important; }
+  body.sf-desk #pantConf .cf-tile { flex-direction:row; align-items:center; gap:14px; padding:16px 22px !important; }
+  body.sf-desk #pantConf .cf-go { top:50%; transform:translateY(-50%); }
+  body.sf-desk #pantConf .cf-tiles { grid-column:1 / -1; grid-template-columns:1fr 1fr; gap:14px; }
+  body.sf-desk #pantConf .cf-t-hoja { grid-column:auto; display:flex; flex-direction:column; justify-content:center; }
+  body.sf-desk #pantConf .cf-t-hoja .cf-hoja { padding:16px 22px; }
+  body.sf-desk #pantConf .cf-sec.dk-cf-c .cf-box { padding:0 !important; margin-top:12px; }
+  body.sf-desk #pantConf .cf-sec.dk-cf-c .cf-row:first-child { border-top:0; }
+}
+
+@media (min-width:1024px) {
+  body.sf-desk #pantConf .cf-top { grid-column:1 / -1 !important; display:grid; grid-template-columns:1fr 1fr; gap:14px; padding:6px 0 14px; margin-top:-6px; align-items:stretch; }
+  body.sf-desk #pantConf .cf-user { padding:16px 22px !important; }
+  body.sf-desk #pantConf .cf-av { width:54px; height:54px; font-size:1.3rem; }
+  body.sf-desk #pantConf:not(.x) .cf-top .cf-user { grid-column:auto; }
+  body.sf-desk:not(.cf-admin) #pantConf .cf-user { grid-column:1 / -1; }
+  body.sf-desk #pantConf .cf-solo-desk { display:flex !important; }
+  body.sf-desk #pantConf .cf-solo-mov { display:none !important; }
+  body.sf-desk #pantConf .cf-tile { flex-direction:row; align-items:center; gap:14px; padding:16px 22px !important; }
+  body.sf-desk #pantConf .cf-go { top:50%; transform:translateY(-50%); }
+  body.sf-desk #pantConf .cf-tiles { grid-column:1 / -1 !important; grid-template-columns:1fr 1fr; gap:14px; }
+  body.sf-desk #pantConf .cf-t-hoja { grid-column:auto; display:flex; flex-direction:column; justify-content:center; }
+  body.sf-desk #pantConf .cf-t-hoja .cf-hoja { padding:16px 22px; }
+  body.sf-desk #pantConf .cf-sec.dk-cf-c .cf-box { padding:0 !important; margin-top:12px; }
+  body.sf-desk #pantConf .cf-sec.dk-cf-c .cf-row:first-child { border-top:0; }
+}
 /*DESK-CSS-START*/
 /* ===== Versión de escritorio: solo con pantalla ancha (body.sf-desk) ===== */
 #dkSide, #dkTitulos, #dkTools, #dkNuevo { display:none; }
@@ -1399,18 +1467,10 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
   .dk-cf-c #cfFuentes { max-width:520px; }
   .dk-cf-c .fuente-op { padding:.8rem .25rem; }
   .dk-cf-c > section { display:flex; align-items:center; gap:12px; }
-  .dk-cf-me { display:flex; align-items:center; gap:14px; margin-right:auto; min-width:0; }
-  .dk-cf-me .dk-av2 { width:52px; height:52px; font-size:1.2rem; }
-  .dk-cf-me b { display:block; font-size:1.1rem; } .dk-cf-me small { color:rgb(var(--s-400)); font-size:.88rem; }
   .dk-cf-c > section > button { width:auto !important; padding:0 1.1rem !important; height:40px; border-radius:.8rem !important; font-size:.85rem !important; font-weight:700 !important; display:inline-flex; align-items:center; gap:.4rem; background:rgb(var(--s-900)) !important; color:rgb(var(--txt)) !important; border:1px solid rgb(var(--line)) !important; }
   .dk-cf-c > section > button[data-cf="salir"] { background:rgb(251 113 133 / .10) !important; color:#fb7185 !important; border-color:rgb(251 113 133 / .35) !important; }
   .dk-cf-c > section > button .dk-i { width:16px; height:16px; }
-  .dk-cf-c.dk-cf-al > section { display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:end; }
-  .dk-cf-c.dk-cf-al > section > button { width:100% !important; padding:0 1rem !important; height:46px; justify-content:center; }
-  .dk-cf-c.dk-cf-al > section > div { grid-column:1 / -1; }
-  .dk-cf-c.dk-cf-al > section > div .flex { max-width:560px; }
   body.sf-desk #pantConf .flex-1.overflow-y-auto > div { align-items:stretch; }
-  .dk-cf-me .dk-av2 { text-transform:uppercase; }
   /* Detalle de usuario */
   body.sf-desk #pantUsuDet .flex-1.overflow-y-auto > div > .udet-bar { grid-column:1 / -1; order:0; position:sticky; top:0; z-index:30; align-self:start; display:grid; grid-template-columns:1fr 1fr; grid-template-areas:'vol vol' 'user fil'; gap:10px 14px; background:rgb(var(--s-900)); padding:6px 0 12px; margin-top:-6px; }
   body.sf-desk #pantUsuDet .udet-vol { grid-area:vol; display:inline-flex; align-items:center; gap:.5rem; justify-self:start; background:none; border:0; color:rgb(var(--s-300)); font-size:.95rem; font-weight:600; cursor:pointer; padding:2px; }
@@ -1672,6 +1732,23 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
 #mbCobro.dk-cb-hoy .dk-fl { animation:dkLat 1.4s ease-in-out infinite; }
 @media (max-width:1023px) { .dk-cb-card { padding:20px 18px !important; } .dk-cb-row { flex-wrap:wrap; } .dk-cb-btn { flex-wrap:wrap; } }
 /*DESK-CSS-END*/
+
+@media (min-width:1024px) {
+  body.sf-desk #pantConf .cf-top { grid-column:1 / -1 !important; display:grid; grid-template-columns:1fr 1fr; gap:14px; padding:6px 0 14px; margin-top:-6px; align-items:stretch; }
+  body.sf-desk #pantConf .cf-user { padding:16px 22px !important; }
+  body.sf-desk #pantConf .cf-av { width:54px; height:54px; font-size:1.3rem; }
+  body.sf-desk #pantConf:not(.x) .cf-top .cf-user { grid-column:auto; }
+  body.sf-desk:not(.cf-admin) #pantConf .cf-user { grid-column:1 / -1; }
+  body.sf-desk #pantConf .cf-solo-desk { display:flex !important; }
+  body.sf-desk #pantConf .cf-solo-mov { display:none !important; }
+  body.sf-desk #pantConf .cf-tile { flex-direction:row; align-items:center; gap:14px; padding:16px 22px !important; }
+  body.sf-desk #pantConf .cf-go { top:50%; transform:translateY(-50%); }
+  body.sf-desk #pantConf .cf-tiles { grid-column:1 / -1 !important; grid-template-columns:1fr 1fr; gap:14px; }
+  body.sf-desk #pantConf .cf-t-hoja { grid-column:auto; display:flex; flex-direction:column; justify-content:center; }
+  body.sf-desk #pantConf .cf-t-hoja .cf-hoja { padding:16px 22px; }
+  body.sf-desk #pantConf .cf-sec.dk-cf-c .cf-box { padding:0 !important; margin-top:12px; }
+  body.sf-desk #pantConf .cf-sec.dk-cf-c .cf-row:first-child { border-top:0; }
+}
 </style>
 
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&display=swap" rel="stylesheet">
@@ -6746,8 +6823,19 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
           <span class="w-10 shrink-0"></span>
         </div>
         <div class="flex-1 min-h-0 overflow-y-auto">
-          <div class="mx-auto w-full max-w-[440px] px-5 pb-10 space-y-4">
-            <div>
+          <div class="mx-auto w-full max-w-[440px] px-5 pb-10 space-y-4" id="cfCuerpo">
+            <div class="cf-top">
+              <div class="card cf-user"><span class="cf-av" id="cfAv"></span><div class="min-w-0 flex-1"><b id="cfUn"></b><small id="cfUr"></small></div>
+                <button type="button" data-cf="salir" class="cf-out"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg><span>Cerrar sesión</span></button></div>
+              <button type="button" data-cf="usuarios" class="card cf-tile cf-t-usu cf-solo-desk" id="cfTUsuD"><span class="cf-ti">👥</span><span class="cf-tt"><b>Administrar usuarios</b><small>Altas, bajas, actividad y ubicaciones</small></span><i class="cf-go">›</i></button>
+            </div>
+            <div class="cf-tiles">
+              <button type="button" data-cf="usuarios" class="card cf-tile cf-t-usu cf-solo-mov" id="cfTUsuM"><span class="cf-ti">👥</span><span class="cf-tt"><b>Administrar usuarios</b><small>Altas, bajas y actividad</small></span><i class="cf-go">›</i></button>
+              <button type="button" data-cf="clave" class="card cf-tile cf-t-clave"><span class="cf-ti">🔑</span><span class="cf-tt"><b>Cambiar contraseña</b><small>Actualizá tu clave de acceso</small></span><i class="cf-go">›</i></button>
+              <div class="card cf-tile cf-t-hoja" id="cfTHoja"><button type="button" data-cf="planilla" class="cf-hoja"><span class="cf-ti">📄</span><span class="cf-tt"><b>Abrir mi planilla</b><small>Tus datos en Google Sheets</small></span><i class="cf-go">↗</i></button>
+                <button type="button" data-cf="compartir" class="cf-comp" id="cfComp">📧 Compartir con mi Gmail</button></div>
+            </div>
+            <div class="cf-sec">
               <div class="flex items-center justify-between px-1 mb-2"><p class="cf-lbl">Apariencia</p><p id="cfTemaVal" class="text-xs font-semibold text-emerald-400"></p></div>
               <section class="card p-4">
               <div id="cfTemas" class="grid grid-cols-3 gap-2">
@@ -6758,35 +6846,38 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
               <p class="mt-3 text-[11px] text-slate-500">Automático sigue el modo de tu celular.</p>
               </section>
             </div>
-            <div>
+            <div class="cf-sec">
               <div class="flex items-center justify-between px-1 mb-2"><p class="cf-lbl">Theme color</p><p id="cfAcentoVal" class="text-xs font-semibold text-emerald-400"></p></div>
               <div class="card p-4"><div id="cfAcentos" class="flex items-center justify-between">
                 ${ACENTOS.map(a => `<button type="button" class="dot-acento" data-acento-op="${a.id}" aria-label="${a.nombre}" style="background:${a.c};--dot:${a.c}">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>`).join('')}
               </div></div>
             </div>
-            <div>
+            <div class="cf-sec">
               <div class="flex items-center justify-between px-1 mb-2"><p class="cf-lbl">Text size</p><p id="cfFuenteVal" class="text-xs font-semibold text-emerald-400"></p></div>
               <div class="card p-2"><div id="cfFuentes" class="grid grid-cols-4 gap-1">
                 ${FUENTES.map(f => `<button type="button" class="fuente-op" data-fuente-op="${f.id}" aria-label="${f.nombre}"><b style="font-family:${f.f}">Aa</b><small style="font-family:${f.f}">${f.nombre}</small></button>`).join('')}
               </div></div>
             </div>
-            <div>
-              <div class="flex items-center justify-between px-1 mb-2"><p class="cf-lbl">Alertas y privacidad</p></div>
-              <section class="card p-4 space-y-3">
-              <button type="button" data-cf="alerta" id="cfAlerta" class="w-full py-3 rounded-xl border border-slate-600 text-slate-100 font-semibold"></button>
-              <button type="button" data-cf="sonidos" id="cfSonidos" class="w-full py-3 rounded-xl border border-slate-600 text-slate-100 font-semibold"></button>
-              <div><p class="text-xs text-slate-400 mb-1.5">Voz del asistente de voz</p>
-                <div class="flex gap-2"><select id="cfVoz" class="flex-1 rounded-xl border border-slate-600 bg-transparent text-slate-100 text-sm px-3 py-3" style="min-width:0">${VOCES.map(v => `<option value="${v.id}">${v.n}</option>`).join('')}</select>
-                <button type="button" data-cf="vozprobar" class="px-4 rounded-xl border border-slate-600 text-slate-100 font-semibold text-sm">▶ Probar</button></div></div>
-                      </section>
+            <div class="cf-sec">
+              <div class="flex items-center justify-between px-1 mb-2"><p class="cf-lbl">Sonidos</p><p id="cfSndVal" class="text-xs font-semibold text-emerald-400"></p></div>
+              <div class="card p-4 cf-box">
+                <div class="cf-row" style="border:0;padding-top:0"><span class="cf-ic">🔊</span><span class="cf-tx"><b>Sonidos de la app</b><small>Activa o apaga todos los sonidos</small></span><button type="button" class="cf-sw" role="switch" data-sw="__all"></button></div>
+                <div class="cf-row"><span class="cf-ic">🎚️</span><span class="cf-tx"><b>Volumen</b><small id="cfVolTxt"></small></span><input type="range" id="cfVol" min="0" max="100" step="5" class="cf-range"></div>
+                <div id="cfSndLista"></div>
+              </div>
             </div>
-            <div>
-              <div class="flex items-center justify-between px-1 mb-2"><p class="cf-lbl">Cuenta</p><p id="cfCuentaVal" class="text-xs font-semibold text-emerald-400 truncate max-w-[60%]"></p></div>
-              <section class="card p-4 space-y-3">
-              <button type="button" data-cf="cuenta" class="w-full py-3 rounded-xl border border-slate-600 text-slate-100 font-semibold">Mi cuenta y contraseña</button>
-              <button type="button" data-cf="salir" class="w-full py-3 rounded-xl bg-rose-500 text-white font-bold">Cerrar sesión</button>
-              </section>
+            <div class="cf-sec">
+              <div class="flex items-center justify-between px-1 mb-2"><p class="cf-lbl">Alertas</p></div>
+              <div class="card p-4 cf-box" id="cfAlertas"></div>
+            </div>
+            <div class="cf-sec">
+              <div class="flex items-center justify-between px-1 mb-2"><p class="cf-lbl">Voz del asistente</p></div>
+              <div class="card p-4 cf-box">
+                <div class="flex gap-2"><select id="cfVoz" class="cf-sel">${VOCES.map(v => `<option value="${v.id}">${v.n}</option>`).join('')}</select>
+                <button type="button" data-cf="vozprobar" class="cf-play" style="width:auto;padding:0 1rem">▶ Probar</button></div>
+                <p class="cf-sub" id="cfVozInfo"></p>
+              </div>
             </div>
           </div>
         </div>`;
@@ -6799,25 +6890,79 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
         if (ac) { aplicarAcento(ac.dataset.acentoOp); return marcarTema(); }
         const fu = e.target.closest('[data-fuente-op]');
         if (fu) { aplicarFuente(fu.dataset.fuenteOp); return marcarTema(); }
+        const sw = e.target.closest('[data-sw]');
+        if (sw) {
+          const id = sw.dataset.sw, cf = sfCfg();
+          if (id === '__all') { try { sfSndOn() ? localStorage.setItem('sf_sonidos', 'off') : localStorage.removeItem('sf_sonidos'); } catch (_) { } if (sfSndOn()) window.sfSnd('guardar', undefined, 0, true); }
+          else if (id === '__alerta') { try { localStorage.getItem('sf_alerta') === 'off' ? localStorage.removeItem('sf_alerta') : localStorage.setItem('sf_alerta', 'off'); } catch (_) { } }
+          else if (id === '__vib') { sfCfgSet({ vib: !cf.vib }); if (!cf.vib) window.sfVibPrev(); }
+          else if (id === '__zumb') { sfCfgSet({ zumb: !cf.zumb }); }
+          else { const off = Object.assign({}, cf.off); off[id] ? delete off[id] : off[id] = 1; sfCfgSet({ off: off }); }
+          return marcarAlertas();
+        }
+        const pv = e.target.closest('[data-pv]');
+        if (pv) {
+          const id = pv.dataset.pv;
+          if (id === '__alerta') { window.sfConfetiPrev(); window.sfSnd('alerta', undefined, 0, true); window.sfVibPrev(); }
+          else if (id === '__confeti') window.sfConfetiPrev();
+          else if (id === '__vib') window.sfVibPrev();
+          else if (id === '__zumb') { window.sfSnd('error', undefined, 0, true); window.sfZumbido(true); }
+          else window.sfSnd(id, undefined, 0, true);
+          return;
+        }
+        const ci = e.target.closest('[data-conf]');
+        if (ci) { sfCfgSet({ conf: ci.dataset.conf }); if (ci.dataset.conf !== 'off') window.sfConfetiPrev(); return marcarAlertas(); }
         const c = e.target.closest('[data-cf]');
         if (!c) return;
-        if (c.dataset.cf === 'alerta') { try { localStorage.getItem('sf_alerta') === 'off' ? localStorage.removeItem('sf_alerta') : localStorage.setItem('sf_alerta', 'off'); } catch (_) { } marcarAlertas(); if (localStorage.getItem('sf_alerta') !== 'off') { sfAlertaT = 0; window.sfAlerta(); } return; }
-        if (c.dataset.cf === 'sonidos') { try { sfSndOn() ? localStorage.setItem('sf_sonidos', 'off') : localStorage.removeItem('sf_sonidos'); } catch (_) { } marcarAlertas(); if (sfSndOn()) window.sfSnd('guardar'); return; }
-        if (c.dataset.cf === 'vozprobar') { const sv = g('cfVoz'); try { localStorage.setItem('sf_voz', sv.value); } catch (_) { } return window.sfVozProbar(sv.value); }
-        if (c.dataset.cf === 'cuenta') return abrirCuenta();
+        const k = c.dataset.cf;
+        if (k === 'vozprobar') { const sv = g('cfVoz'); try { localStorage.setItem('sf_voz', sv.value); } catch (_) { } marcarAlertas(); return window.sfVozProbar(sv.value); }
+        if (k === 'clave') { abrirCuenta(); return vistaClave(); }
+        if (k === 'compartir') { abrirCuenta(); return vistaCompartir(); }
+        if (k === 'usuarios') return abrirUsuariosPant();
+        if (k === 'planilla') { if (SF.planilla) window.open(SF.planilla, '_blank', 'noopener'); return; }
         if (c.dataset.cf === 'salir') return cerrarSesion();
       });
     }
     cargarFuentes();
     p.style.display = 'flex';
+    const rv = g('cfVol'); if (rv && !rv._ok) { rv._ok = true; rv.addEventListener('input', () => { sfCfgSet({ vol: +rv.value }); g('cfVolTxt').textContent = rv.value + '%'; }); rv.addEventListener('change', () => window.sfSnd('guardar', undefined, 0, true)); }
     marcarTema(); marcarAlertas();
   }
+  const SND_EV = [
+    ['contador', 'Números al entrar', 'Dinero cuando los montos suben de 0 a su valor'],
+    ['login', 'Inicio de sesión', 'Al ingresar a tu cuenta'],
+    ['guardar', 'Dato guardado', 'Al guardar o cargar un movimiento'],
+    ['ingreso', 'Ingreso guardado', 'Monedas al cargar un ingreso'],
+    ['borrar', 'Eliminación', 'Al eliminar un dato'],
+    ['notif', 'Notificación', 'Aviso común de la campanita'],
+    ['alerta', 'Alerta con confeti', 'Aviso nuevo en pantalla'],
+    ['error', 'Falta un dato o error', 'Acompaña al zumbido de pantalla']
+  ];
   function marcarAlertas() {
-    const a = g('cfAlerta'); if (!a) return;
-    let off = false; try { off = localStorage.getItem('sf_alerta') === 'off'; } catch (_) { }
-    a.textContent = off ? '🔕 Alerta con confeti: apagada' : '🔔 Alerta con confeti: activa';
-    const so = g('cfSonidos'); if (so) so.textContent = sfSndOn() ? '🔊 Sonidos de la app: activos' : '🔇 Sonidos de la app: apagados';
-    const sv = g('cfVoz'); if (sv) { sv.value = vozId(); sv.onchange = () => { try { localStorage.setItem('sf_voz', sv.value); } catch (_) { } }; }
+    const lista = g('cfSndLista'); if (!lista) return;
+    const cf = sfCfg(), on = sfSndOn();
+    let alOff = false; try { alOff = localStorage.getItem('sf_alerta') === 'off'; } catch (_) { }
+    const sw = (id, v) => `<button type="button" class="cf-sw ${v ? 'on' : ''}" role="switch" aria-checked="${v}" data-sw="${id}"></button>`;
+    const play = id => `<button type="button" class="cf-play" data-pv="${id}" aria-label="Probar">▶</button>`;
+    const all = document.querySelector('[data-sw="__all"]'); if (all) { all.classList.toggle('on', on); all.setAttribute('aria-checked', on); }
+    g('cfSndVal').textContent = on ? 'Activos' : 'Apagados';
+    const rv = g('cfVol'); if (rv && document.activeElement !== rv) rv.value = cf.vol; g('cfVolTxt').textContent = cf.vol + '%';
+    lista.classList.toggle('cf-apag', !on);
+    lista.innerHTML = SND_EV.map(e => `<div class="cf-row"><span class="cf-tx"><b>${e[1]}</b><small>${e[2]}</small></span>${play(e[0])}${sw(e[0], !cf.off[e[0]])}</div>`).join('');
+    const niv = [['off', 'Apagado'], ['p', 'Poco'], ['n', 'Normal'], ['m', 'Mucho']];
+    g('cfAlertas').innerHTML = `
+      <div class="cf-row" style="border:0;padding-top:0"><span class="cf-ic">🔔</span><span class="cf-tx"><b>Alerta de avisos nuevos</b><small>Confeti y sonido cuando llega un aviso a la pantalla</small></span>${play('__alerta')}${sw('__alerta', !alOff)}</div>
+      <div class="cf-row" style="display:block"><div class="flex items-center gap-2"><span class="cf-ic">🎉</span><span class="cf-tx"><b>Confeti</b><small>Cantidad de confeti de la alerta</small></span>${play('__confeti')}</div>
+        <div class="cf-seg">${niv.map(n => `<button type="button" data-conf="${n[0]}" class="${cf.conf === n[0] ? 'on' : ''}">${n[1]}</button>`).join('')}</div></div>
+      <div class="cf-row"><span class="cf-ic">📳</span><span class="cf-tx"><b>Vibración</b><small>En el celular, al sonar una alerta</small></span>${play('__vib')}${sw('__vib', cf.vib)}</div>
+      <div class="cf-row"><span class="cf-ic">📍</span><span class="cf-tx"><b>Zumbido de pantalla</b><small>La pantalla se sacude si falta un dato</small></span>${play('__zumb')}${sw('__zumb', cf.zumb)}</div>`;
+    const sv = g('cfVoz'); if (sv) { sv.value = vozId(); sv.onchange = () => { try { localStorage.setItem('sf_voz', sv.value); } catch (_) { } marcarAlertas(); }; }
+    const vi = g('cfVozInfo'); if (vi) { const n = window.sfVozInfo(); vi.textContent = n ? 'En este equipo suena: ' + n : 'Todavía no se cargaron las voces del equipo.'; }
+    // usuario fijo y tarjetas
+    const un = g('cfUn'); if (un) { un.textContent = SF.usuario || ''; g('cfUr').textContent = (SF.rol === 'admin' ? '🛡️ Administrador' : 'Usuario') + (SF.email ? ' · ' + SF.email : ''); g('cfAv').textContent = String(SF.usuario || '?').charAt(0).toUpperCase(); }
+    ['cfTUsuD', 'cfTUsuM'].forEach(i => { const e = g(i); if (e) e.style.display = SF.rol === 'admin' ? '' : 'none'; });
+    const h = g('cfTHoja'); if (h) { h.style.display = SF.planilla ? '' : 'none'; const cm = g('cfComp'); if (cm) cm.style.display = SF.esMaestra ? 'none' : ''; }
+    document.body.classList.toggle('cf-admin', SF.rol === 'admin');
   }
   function marcarTema() {
     const t = temaGuardado();
@@ -6876,6 +7021,10 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
   // ----- Sonidos de la app (mp3 incluidos; se decodifican la primera vez que se necesitan) -----
   const sndBuf = {}; let sndCargado = false, sndPend = null, sndGan = null;
   const sfSndOn = () => { try { return localStorage.getItem('sf_sonidos') !== 'off'; } catch (_) { return true; } };
+  const sfCfg = () => { let c = {}; try { c = JSON.parse(localStorage.getItem('sf_snd') || '{}') || {}; } catch (_) { } return { vol: c.vol == null ? 100 : Math.min(100, Math.max(0, +c.vol)), off: c.off || {}, conf: c.conf || 'n', vib: c.vib !== false, zumb: c.zumb !== false }; };
+  const sfCfgSet = p => { const c = sfCfg(); const n = Object.assign(c, p); try { localStorage.setItem('sf_snd', JSON.stringify(n)); } catch (_) { } return n; };
+  window.sfCfg = sfCfg; window.sfCfgSet = sfCfgSet;
+  const sfVib = pat => { try { if (sfCfg().vib && navigator.vibrate) navigator.vibrate(pat); } catch (_) { } };
   function sndCargar(a) {
     if (sndCargado) return; sndCargado = true;
     let d = {}; try { d = JSON.parse(document.getElementById('sfSonidosSrc').textContent); } catch (_) { }
@@ -6886,30 +7035,32 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
       } catch (_) { }
     });
   }
-  window.sfSnd = function (k, vol, reint) {
-    if (!sfSndOn()) return;
+  window.sfSnd = function (k, vol, reint, forzar) {
+    const cf = sfCfg();
+    if (!forzar && (!sfSndOn() || cf.off[k])) return;
     const a = sfAudio(); if (!a) return;
     if (a.state !== 'running') {                       // sin toque previo el navegador no deja sonar: queda en espera para el primer toque
-      sndPend = { k: k, vol: vol, t: Date.now() };
-      try { a.resume().then(() => { if (sndPend && Date.now() - sndPend.t < 8000) { const p = sndPend; sndPend = null; window.sfSnd(p.k, p.vol); } }).catch(() => { }); } catch (_) { }
+      sndPend = { k: k, vol: vol, f: forzar, t: Date.now() };
+      try { a.resume().then(() => { if (sndPend && Date.now() - sndPend.t < 8000) { const p = sndPend; sndPend = null; window.sfSnd(p.k, p.vol, 0, p.f); } }).catch(() => { }); } catch (_) { }
       return;
     }
     sndCargar(a);
     const bf = sndBuf[k];
-    if (!bf) { if ((reint || 0) < 6) setTimeout(() => window.sfSnd(k, vol, (reint || 0) + 1), 250); return; }
+    if (!bf) { if ((reint || 0) < 6) setTimeout(() => window.sfSnd(k, vol, (reint || 0) + 1, forzar), 250); return; }
     try {
-      const o = a.createBufferSource(), v = a.createGain(); o.buffer = bf; v.gain.value = vol == null ? 0.9 : vol;
+      const o = a.createBufferSource(), v = a.createGain(); o.buffer = bf; v.gain.value = (vol == null ? 0.9 : vol) * cf.vol / 100;
       o.connect(v); v.connect(a.destination); o.start();
     } catch (_) { }
   };
-  ['pointerdown', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, () => { setTimeout(() => { if (sndPend && Date.now() - sndPend.t < 8000) { const p = sndPend; sndPend = null; window.sfSnd(p.k, p.vol); } }, 80); }, { passive: true }));
+  ['pointerdown', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, () => { setTimeout(() => { if (sndPend && Date.now() - sndPend.t < 8000) { const p = sndPend; sndPend = null; window.sfSnd(p.k, p.vol, 0, p.f); } }, 80); }, { passive: true }));
   // zumbido de pantalla cuando falta un dato
-  window.sfZumbido = function () {
+  window.sfZumbido = function (forzar) {
     try {
+      if (!forzar && !sfCfg().zumb) return;
       const vis = [...document.querySelectorAll('[id^="pant"],[id^="modal"],#wiz,#sfAtajo')].filter(e => e.offsetParent !== null || getComputedStyle(e).position === 'fixed' && getComputedStyle(e).display !== 'none');
       const el = vis.length ? vis[vis.length - 1] : document.querySelector('main');
       if (el) { el.classList.remove('sf-zumb'); void el.offsetWidth; el.classList.add('sf-zumb'); setTimeout(() => el.classList.remove('sf-zumb'), 520); }
-      navigator.vibrate && navigator.vibrate([70, 40, 70, 40, 110]);
+      sfVib([70, 40, 70, 40, 110]);
     } catch (_) { }
   };
   // sonido según el aviso (toast): error → zumbido; guardado, ingreso o eliminación → su sonido
@@ -6927,47 +7078,57 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
   window.sfNotif = function () {
     if (document.hidden || Date.now() - sfAlertaT < 4500) return;
     try { if (localStorage.getItem('sf_alerta') === 'off') return; } catch (_) { }
-    window.sfSnd('notif'); try { navigator.vibrate && navigator.vibrate([90]); } catch (_) { }
+    window.sfSnd('notif'); sfVib([90]);
   };
-  // ----- Voz del asistente: 2 de mujer y 2 de hombre a elección -----
+  // ----- Voz del asistente: Mujer 1, Mujer 2, Hombre 1, Hombre 2 y Mujer (España) -----
   const VOCES = [
-    { id: 'm1', n: 'Mujer 1 · Sabina / Paulina', g: 'f', pref: /sabina|paulina|dalia|salom[eé]|elena|google espa/i, pitch: 1.04 },
-    { id: 'm2', n: 'Mujer 2 · Mónica / Helena', g: 'f', pref: /m[oó]nica|helena|luc[ií]a|elvira|marisol|camila|catalina|valentina/i, pitch: 1.12 },
-    { id: 'h1', n: 'Hombre 1 · Jorge / Pablo', g: 'h', pref: /jorge|pablo|diego|[aá]lvaro/i, pitch: .82 },
-    { id: 'h2', n: 'Hombre 2 · Raúl / Juan', g: 'h', pref: /ra[uú]l|juan|carlos|enrique|andr[eé]s|jaime|tom[aá]s|gonzalo|miguel/i, pitch: .7 }
+    { id: 'm1', n: 'Mujer 1' }, { id: 'm2', n: 'Mujer 2' }, { id: 'h1', n: 'Hombre 1' }, { id: 'h2', n: 'Hombre 2' }, { id: 'mes', n: 'Mujer (España)' }
   ];
-  const FEMR = /paulina|monica|m[oó]nica|helena|sabina|elena|dalia|salom[eé]|luc[ií]a|marisol|camila|paloma|elvira|laura|esperanza|female|mujer|google espa|sofia|sof[ií]a|valentina|catalina|ximena/i;
-  const MASR = /jorge|diego|pablo|raul|ra[uú]l|juan|carlos|enrique|\bmale\b|alvaro|[aá]lvaro|jaime|andres|andr[eé]s|tomas|tom[aá]s|gonzalo|miguel|antonio/i;
+  const FEMR = /helena|sabina|laura|elvira|dalia|salom[eé]|paola|elena|luc[ií]a|marisol|camila|catalina|valentina|ximena|paulina|m[oó]nica|ang[eé]lica|francisca|soledad|marina|esperanza|paloma|female|mujer|google espa/i;
+  const MASR = /pablo|ra[uú]l|jorge|diego|juan|carlos|[aá]lvaro|tom[aá]s|gonzalo|andr[eé]s|enrique|jaime|miguel|antonio|lorenzo|mateo|alberto|nelson|\bmale\b|hombre/i;
   const vozId = () => { try { const v = localStorage.getItem('sf_voz'); return VOCES.some(x => x.id === v) ? v : 'm1'; } catch (_) { return 'm1'; } };
+  function vozPerfil(id) {
+    const ss = window.speechSynthesis, vs = ss ? ss.getVoices().filter(v => /^es/i.test(v.lang)) : [];
+    if (!vs.length) return { v: null, pitch: id[0] === 'h' ? .7 : 1.05, rate: 1 };
+    const gen = v => MASR.test(v.name) ? 'h' : FEMR.test(v.name) ? 'f' : 'x';
+    const nat = v => /natural|online|neural/i.test(v.name) ? 4 : 0;
+    const lat = v => (/es-US|es-MX|es-419/i.test(v.lang) ? 3 : /es-AR|es-CO|es-CL|es-PE|es-VE|es-UY/i.test(v.lang) ? 2.5 : 1);
+    const esp = v => /es-ES/i.test(v.lang);
+    const ord = (a, f) => a.slice().sort((x, y) => f(y) - f(x));
+    const F = vs.filter(v => gen(v) === 'f'), M = vs.filter(v => gen(v) === 'h'), X = vs.filter(v => gen(v) === 'x');
+    const fem = F.length ? F : X;
+    const fLat = ord(fem.filter(v => !esp(v)), v => nat(v) + lat(v) + (v.localService ? .5 : 0)), fEsp = ord(fem.filter(esp), v => nat(v) + (v.localService ? .5 : 0));
+    const fAll = fLat.concat(fEsp);
+    const m1 = fAll[0] || null, m2 = fAll.find(v => v !== m1) || null, mes = fEsp[0] || fAll.find(v => v !== m1 && v !== m2) || m2 || m1;
+    const hs = ord(M, v => nat(v) + lat(v) + (v.localService ? .5 : 0));
+    const base = fAll[0] || vs[0];
+    if (id === 'm1') return { v: m1, pitch: 1.04, rate: 1.03 };
+    if (id === 'm2') return m2 ? { v: m2, pitch: 1, rate: 1.03 } : { v: m1, pitch: 1.18, rate: 1.0 };
+    if (id === 'mes') return { v: mes, pitch: 1, rate: 1.03 };
+    if (id === 'h1') return hs[0] ? { v: hs[0], pitch: 1, rate: .98 } : { v: base, pitch: .62, rate: .94 };
+    return hs[1] ? { v: hs[1], pitch: 1, rate: .98 } : hs[0] ? { v: hs[0], pitch: .86, rate: .96 } : { v: base, pitch: .5, rate: .92 };
+  }
   window.sfVozAplicar = function (u, quien) {
-    const ss = window.speechSynthesis, perfil = VOCES.find(x => x.id === (quien || vozId())) || VOCES[0];
-    const vs = ss ? ss.getVoices().filter(v => /^es/i.test(v.lang)) : [];
-    const pts = v => (/es-AR/i.test(v.lang) ? 4 : /es-(MX|US|419)/i.test(v.lang) ? 3 : /es-ES/i.test(v.lang) ? 2 : 1) + (v.localService ? 0 : .5);
-    const ord = a => a.slice().sort((x, y) => pts(y) - pts(x));
-    let v = ord(vs.filter(x => perfil.pref.test(x.name)))[0], pitch = 1;
-    if (!v) {                                           // no está esa voz en este equipo: se busca otra del mismo género y se ajusta el tono
-      const mismo = ord(vs.filter(x => perfil.g === 'f' ? (FEMR.test(x.name) && !MASR.test(x.name)) : MASR.test(x.name)));
-      const otro = ord(vs.filter(x => perfil.g === 'f' ? !MASR.test(x.name) : true));
-      const idx = perfil.id === 'm2' || perfil.id === 'h2' ? 1 : 0;
-      v = mismo[idx] || mismo[0] || otro[idx] || otro[0] || null;
-      pitch = mismo.length ? (mismo[idx] ? 1 : (perfil.id === 'm2' ? 1.1 : perfil.id === 'h2' ? .9 : 1)) : perfil.pitch;
-    }
-    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'es-AR';
-    u.pitch = pitch; u.rate = perfil.g === 'h' ? .98 : 1.03;
-    return v;
+    const p = vozPerfil(quien || vozId());
+    if (p.v) { u.voice = p.v; u.lang = p.v.lang; } else u.lang = 'es-AR';
+    u.pitch = p.pitch; u.rate = p.rate;
+    return p.v;
   };
+  window.sfVozInfo = function (quien) { const p = vozPerfil(quien || vozId()); return p.v ? p.v.name.replace(/^Microsoft\s+/i, '') : ''; };
   window.sfVozProbar = function (quien) {
     const ss = window.speechSynthesis; if (!ss) { toast('Este navegador no tiene voces', false); return; }
-    try { ss.cancel(); const u = new SpeechSynthesisUtterance('Hola, soy tu asistente de Spartan Finance. ¿Qué gasto querés cargar?'); window.sfVozAplicar(u, quien); ss.speak(u); } catch (_) { }
+    const hablar = () => { try { ss.cancel(); const u = new SpeechSynthesisUtterance('Hola, soy tu asistente de Spartan Finance. ¿Qué gasto querés cargar?'); window.sfVozAplicar(u, quien); ss.speak(u); } catch (_) { } };
+    if (ss.getVoices().length) hablar(); else { let ok = false; const f = () => { if (!ok) { ok = true; hablar(); } }; ss.addEventListener('voiceschanged', f, { once: true }); setTimeout(f, 1200); }
   };
-  function sfConfeti() {
+  function sfConfeti(forzar) {
     try {
+      const nivel = sfCfg().conf; if (nivel === 'off' && !forzar) return;
       if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       const c = document.createElement('canvas'), W = innerWidth, H = innerHeight, dpr = Math.min(2, devicePixelRatio || 1);
       c.width = W * dpr; c.height = H * dpr; c.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:300';
       document.body.appendChild(c);
       const x = c.getContext('2d'); x.scale(dpr, dpr);
-      const cols = ['#34d399', '#f5b83d', '#60a5fa', '#fb7185', '#c084fc', '#f97316'], N = W < 600 ? 70 : 120;
+      const cols = ['#34d399', '#f5b83d', '#60a5fa', '#fb7185', '#c084fc', '#f97316'], N = Math.round((W < 600 ? 70 : 120) * ({ p: .45, n: 1, m: 1.9, off: 1 }[nivel] || 1));
       const P = Array.from({ length: N }, () => ({ x: W / 2 + (Math.random() - .5) * W * .3, y: H * .28, vx: (Math.random() - .5) * 11, vy: -Math.random() * 10 - 3, w: 5 + Math.random() * 6, h: 3 + Math.random() * 5, r: Math.random() * 6, vr: (Math.random() - .5) * .4, c: cols[(Math.random() * cols.length) | 0] }));
       const ini = performance.now();
       (function paso(t) {
@@ -6978,12 +7139,13 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
     } catch (_) { }
   }
   let sfAlertaT = 0;
+  window.sfConfetiPrev = () => sfConfeti(true);
+  window.sfVibPrev = () => { try { navigator.vibrate && navigator.vibrate([140, 70, 140]); } catch (_) { } };
   window.sfAlerta = function (silencio) {
     if (document.hidden || Date.now() - sfAlertaT < 4000) return;       // una sola vez por tanda de avisos
     sfAlertaT = Date.now();
     try { if (localStorage.getItem('sf_alerta') === 'off') return; } catch (_) { }
-    sfConfeti(); window.sfSnd('alerta');
-    try { navigator.vibrate && navigator.vibrate([140, 70, 140, 70, 220]); } catch (_) { }
+    sfConfeti(); window.sfSnd('alerta'); sfVib([140, 70, 140, 70, 220]);
   };
   let campanaPrev = null;
 
@@ -10638,17 +10800,11 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
     const p = $('pantConf'); if (!p || !visible(p)) return;
     const cu = p.querySelector('.flex-1.overflow-y-auto > div'); if (!cu || cu.dataset.dkCf) return;
     cu.dataset.dkCf = '1';
-    const T = [['Apariencia', 'Elegí cómo se ve la app'], ['Color del tema', 'Color de acentos y botones'], ['Tipografía', 'Elegí la letra de la app'], ['Alertas y sonido', 'Confeti, sonidos y voz del asistente'], ['Cuenta', '']];
-    [...cu.children].forEach((w, i) => {
+    const T = [['Apariencia', 'Elegí cómo se ve la app'], ['Color del tema', 'Color de acentos y botones'], ['Tipografía', 'Elegí la letra de la app'], ['Sonidos', 'Volumen y cada sonido de la app'], ['Alertas', 'Vista previa y personalización'], ['Voz del asistente', 'Quién te pregunta en la carga por voz']];
+    [...cu.children].filter(w => w.classList.contains('cf-sec')).forEach((w, i) => {
       w.classList.add('card', 'dk-cf-c'); const l = w.querySelector('.cf-lbl'); if (l && T[i]) { l.textContent = T[i][0]; if (T[i][1]) { const s = document.createElement('small'); s.textContent = T[i][1]; l.parentNode.parentNode.insertBefore(s, l.parentNode.nextSibling); s.className = 'dk-cf-sub'; } }
       w.querySelectorAll('.card').forEach(x => x.classList.remove('card'));
     });
-    if (cu.children[3]) cu.children[3].classList.add('dk-cf-al');
-    const cta = cu.children[4], sec = cta && cta.querySelector('section'); if (!sec) return;
-    const ab = document.createElement('div'); ab.className = 'dk-cf-me'; ab.innerHTML = '<i class="dk-av dk-av2" id="dkCfAv"></i><div><b id="dkCfUn"></b><small id="dkCfRol"></small></div>'; sec.insertBefore(ab, sec.firstChild);
-    const sync = () => { const u = $('dkUser'); if (u && $('dkCfUn')) { $('dkCfUn').textContent = u.textContent; $('dkCfAv').textContent = $('dkAv').textContent; $('dkCfRol').textContent = $('dkRol').textContent.replace(/[^\p{L}\s]/gu, '').trim(); } };
-    sync(); setTimeout(sync, 600);
-    const bs = sec.querySelectorAll('button'); if (bs[0]) bs[0].textContent = 'Cambiar clave'; if (bs[1]) bs[1].innerHTML = svg('out') + ' Cerrar sesión';
   }
   // Notificaciones: ícono redondo por tipo en cada tarjeta
   function avisosDesk() {
