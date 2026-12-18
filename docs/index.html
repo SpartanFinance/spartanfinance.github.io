@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v150';
+  window.SF_VERSION = 'v152';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -1848,8 +1848,15 @@ body:not(.sf-desk) #dkWizR { display:none !important; }
 /* Historial · tiles de próximos vencimientos: en la web la fecha va centrada en la fila */
 body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%); margin-left:0 !important; }
 
-  body.sf-desk #pantNotif #ntTop { gap:18px; }
-  body.sf-desk #pantNotif #ntInbox { padding:1.1rem 1.4rem; }
+  body.sf-desk #pantNotif .flex-1.overflow-y-auto > div { display:grid; grid-template-columns:minmax(300px,5fr) 7fr; gap:18px; align-items:start; }
+  body.sf-desk #pantNotif .flex-1.overflow-y-auto > div > * { grid-column:auto; }
+  body.sf-desk #pantNotif #ntTop { gap:14px; }
+  body.sf-desk #pantNotif .nt-hero { padding:1rem 1.2rem; flex-direction:row; flex-wrap:wrap; justify-content:center; gap:.6rem 1rem; }
+  body.sf-desk #pantNotif .nt-bell { width:3rem; height:3rem; }
+  body.sf-desk #pantNotif .nt-bell svg { width:24px; height:24px; }
+  body.sf-desk #pantNotif .nt-row { padding:.55rem 0; }
+  body.sf-desk #pantNotif .nt-ic { width:2.1rem; height:2.1rem; font-size:1rem; }
+  body.sf-desk #pantNotif #ntInbox { padding:1rem 1.2rem; max-height:calc(100vh - 150px); overflow-y:auto; }
   body.sf-desk #pantNotif .nt-hero { padding:2rem; }
 /*DESK-CSS-END*/
 </style>
@@ -7571,7 +7578,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
         ${activa ? '' : `<p class="text-sm text-slate-300" style="max-width:30rem">${esc(sub)}</p>`}
         ${bt ? `<div style="width:100%;margin-top:.4rem">${bt}</div>` : ''}
         ${notifMsg ? `<p class="text-xs text-slate-300 mt-1">${esc(notifMsg)}</p>` : ''}</div>
-      <div class="card nt-lista"><p class="nt-h">Qué te avisamos</p>${NOTIF_TIPOS.map(t => `<div class="nt-row"><span class="nt-ic">${t[0]}</span><span class="min-w-0 flex-1"><b class="block text-sm text-slate-100">${t[1]}</b><small class="block text-xs text-slate-400">${t[2]}</small></span><span class="nt-on"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Siempre activa</span></div>`).join('')}</div>`;
+      <div class="card nt-lista"><p class="nt-h">Qué te avisamos</p>${NOTIF_TIPOS.map(t => `<div class="nt-row"><span class="nt-ic">${t[0]}</span><span class="min-w-0 flex-1"><b class="block text-sm text-slate-100">${t[1]}</b><small class="block text-xs text-slate-400">${t[2]}</small></span></div>`).join('')}</div>`;
   }
   function abrirNotif() {
     const p = pantalla('pantNotif', 'Notificaciones', false); notifMsg = '';
@@ -10445,13 +10452,13 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   function cerrarCapas() { ['sfPerm', 'sfLock'].forEach(i => { const d = $(i); if (d) d.classList.remove('on'); }); }
   function bloqueo(est, extra) {
     const f = est ? faltan(est) : [], den = est ? faltan(est, 'denied') : [];
-    const lista = f.length ? '<p style="font-size:.85rem;color:rgb(var(--s-300))">Falta aceptar: <b class="text-white">' + f.map(k => NOMBRES[k]).join(', ') + '</b></p>' : '';
-    const ayudaTxt = den.length ? '<p style="color:rgb(var(--s-400));font-size:.8rem">Estos permisos quedaron bloqueados. Habilitalos en los ajustes del celular: Aplicaciones → Spartan Finance → Permisos. Después volvé acá y tocá Continuar.</p>' : '';
-    const d = capa('sfLock', 9998, '<div class="sfg-ico">' + SVG_LOCK + '</div><h2 class="text-white">No podés continuar desde este dispositivo</h2><p>Para poder ingresar a la app es necesario aceptar los permisos de la misma.</p>' + lista + ayudaTxt +
+    const ayudaTxt = '<button type="button" id="sfLockH" style="background:none;border:0;color:rgb(var(--acc));font-weight:700;font-size:.9rem;padding:4px">¿Cómo lo soluciono?</button><div id="sfLockHT" class="sfg-list" style="display:none;padding:12px 14px;font-size:.8rem;line-height:1.5;color:rgb(var(--s-300))"><b class="text-white">Opción 1 · Ajustes del celular</b><br>Mantené apretado el ícono de la app → Info de la app → Permisos → Permitir (notificaciones, ubicación y micrófono).<br><br><b class="text-white">Opción 2 · Que la app vuelva a preguntar</b><br>En Chrome: ⋮ → Configuración → Configuración de sitios → buscá spartanfinance.github.io → Restablecer permisos. Después cerrá y volvé a abrir la app: te los pide de nuevo.<br><br><b class="text-white">Opción 3 · Reinstalar</b><br>Si las anteriores no alcanzan: desinstalá la app, volvé a instalarla desde Chrome y abrila. Una web no puede desinstalarse sola, esto se hace desde el celular.</div>';
+    const d = capa('sfLock', 9998, '<div class="sfg-ico">' + SVG_LOCK + '</div><h2 class="text-white">No podés continuar desde este dispositivo</h2><p>Para poder ingresar a la app es necesario aceptar los permisos de la misma.</p>' + ayudaTxt +
       (extra ? '<p style="color:rgb(var(--s-400));font-size:.8rem">' + extra + '</p>' : '') +
       '<p style="font-size:.8rem;color:rgb(var(--s-400))">¿Querés continuar o cerrar?</p><button type="button" class="sfg-b p" id="sfLockC">Continuar</button><button type="button" class="sfg-b s text-white" id="sfLockX">Cerrar</button><p style="font-size:.7rem;color:rgb(var(--s-500))">Código de error: SF-301</p>');
     const p = $('sfPerm'); if (p) p.classList.remove('on');
     d.classList.add('on');
+    $('sfLockH').onclick = () => { const t = $('sfLockHT'); t.style.display = t.style.display === 'none' ? 'block' : 'none'; };
     $('sfLockC').onclick = async () => {
       const bt = $('sfLockC'); bt.disabled = true; bt.textContent = 'Verificando…';
       const e2 = await estado();
@@ -10459,7 +10466,14 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
       if (faltan(e2, 'prompt').length) { await pedir(); const e3 = await estado(); if (!faltan(e3).length) { cerrarCapas(); return; } bloqueo(e3, ''); return; }
       bloqueo(e2, '');
     };
-    $('sfLockX').onclick = () => { try { window.close(); } catch (_) { } setTimeout(() => bloqueo(est, 'Cerrá la app desde la lista de apps recientes de tu celular.'), 300); };
+    $('sfLockX').onclick = () => {
+      window.sfSalir = true;
+      try { window.close(); } catch (_) { }
+      // en la app instalada, volver atrás hasta el principio del historial la cierra
+      setTimeout(() => { try { history.go(-Math.max(history.length - 1, 1)); } catch (_) { } }, 120);
+      // si el sistema no la cerró, queda una pantalla en blanco con el aviso
+      setTimeout(() => { document.body.innerHTML = '<div style="position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:#0b0f19;color:#cbd5e1;font:15px system-ui">Ya podés cerrar la app.</div>'; try { location.replace('about:blank'); } catch (_) { } }, 700);
+    };
   }
   function pregunta(est) {
     const fila = (k, ic, t, s) => est[k] === 'na' ? '' : '<div class="sfg-li"><span>' + ic + '</span><span><b class="text-white">' + t + '</b><small>' + s + '</small></span></div>';
@@ -10524,9 +10538,9 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     const tabs = [...document.querySelectorAll('[id^="tab-"]')].filter(vis);
     if (tabs.length && tabs[0].id !== 'tab-home') { const h = document.querySelector('[data-tab="home"]'); if (h) h.click(); }
   }
-  window.addEventListener('popstate', () => { try { history.pushState({ sfb: 2 }, ''); } catch (_) { } try { atras(); } catch (_) { } });
+  window.addEventListener('popstate', () => { if (window.sfSalir) return; try { history.pushState({ sfb: 2 }, ''); } catch (_) { } try { atras(); } catch (_) { } });
   // Chrome ignora las entradas agregadas sin tocar la pantalla: se renueva el tope con cada toque
-  document.addEventListener('pointerdown', () => { try { if (!history.state || history.state.sfb !== 2) history.pushState({ sfb: 2 }, ''); } catch (_) { } }, true);
+  document.addEventListener('pointerdown', () => { try { if (window.sfSalir) return; if (!history.state || history.state.sfb !== 2) history.pushState({ sfb: 2 }, ''); } catch (_) { } }, true);
   window.sfAtras = atras; window.sfCapaSuperior = capaSuperior;
 })();
 </script>
