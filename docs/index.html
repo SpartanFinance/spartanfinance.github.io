@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v148';
+  window.SF_VERSION = 'v149';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -369,6 +369,19 @@
   @media (prefers-reduced-motion: reduce) { .sp-ring { animation:none; } }
   .sp-neon-by { position:absolute; left:0; right:0; bottom:7%; margin:0; text-align:center; font-size:.8rem; letter-spacing:.12em; color:#39FF14; text-shadow:0 0 12px rgb(57 255 20 / .4); }
   @media (max-width:360px) { .sp-nombre { font-size:1.8rem; } }
+  .nt-hero { display:flex; flex-direction:column; align-items:center; text-align:center; gap:.6rem; padding:1.5rem 1.1rem 1.25rem; border-radius:1.15rem; background:linear-gradient(150deg,rgb(var(--s-800)),rgb(var(--s-900))); border:1px solid rgb(var(--line)); }
+  .nt-bell { width:4.4rem; height:4.4rem; border-radius:50%; display:grid; place-items:center; position:relative; }
+  .nt-bell::after { content:''; position:absolute; inset:-7px; border-radius:50%; border:2px solid currentColor; opacity:0; animation:ntp 2.4s ease-out infinite; }
+  .nt-bell svg { animation:ntb 3.6s ease-in-out infinite; transform-origin:50% 12%; }
+  @keyframes ntp { 0% { transform:scale(.85); opacity:.5; } 100% { transform:scale(1.3); opacity:0; } }
+  @keyframes ntb { 0%,86%,100% { transform:rotate(0); } 90% { transform:rotate(14deg); } 94% { transform:rotate(-12deg); } 97% { transform:rotate(7deg); } }
+  .nt-pill { display:inline-flex; padding:.3rem .85rem; border-radius:999px; border:1px solid; font-size:.8rem; font-weight:700; }
+  .nt-h { font-size:.7rem; letter-spacing:.08em; text-transform:uppercase; font-weight:700; color:rgb(var(--s-400)); margin-bottom:.35rem; }
+  .nt-row { display:flex; align-items:center; gap:.75rem; padding:.8rem 0; border-top:1px solid rgb(var(--line) / .7); }
+  .nt-row:first-of-type { border-top:0; }
+  .nt-ic { width:2.5rem; height:2.5rem; border-radius:.85rem; display:grid; place-items:center; font-size:1.2rem; background:rgb(var(--s-700) / .6); flex:none; }
+  .nt-on { display:inline-flex; align-items:center; gap:.25rem; font-size:.68rem; font-weight:700; color:rgb(var(--pos)); white-space:nowrap; }
+  @media (prefers-reduced-motion: reduce) { .nt-bell::after, .nt-bell svg { animation:none; } }
   .sf-monseg { display:inline-flex; gap:2px; padding:3px; border-radius:.85rem; background:rgb(var(--s-800)); border:1px solid rgb(var(--line)); }
   .sf-monseg button { min-width:104px; padding:.5rem 1.1rem; border-radius:.65rem; font-size:.85rem; font-weight:700; color:rgb(var(--s-300)); }
   .sf-monseg button.on { background:rgb(var(--acc)); color:rgb(var(--onacc)); }
@@ -712,10 +725,10 @@
   body.sf-desk #tab-nuevo { max-width:760px !important; padding-top:12px; }
 
   /* Pantallas que se abren encima: ocupan el área de contenido */
-  body.sf-desk :is(#pantMov,#pantMercado,#pantComp,#pantRegla,#pantRes,#pantFijos,#pantMetas,#pantCap,#pantUbi,#pantPrest,#pantSim,#pantUsu,#pantUsuDet,#pantUsuSes,#pantUsuCmp,#pantConf,#pantTarj,#modalHist,#modalRes,#modalInvDet,#modalCuotaDet) {
+  body.sf-desk :is(#pantMov,#pantMercado,#pantComp,#pantRegla,#pantRes,#pantFijos,#pantMetas,#pantCap,#pantUbi,#pantPrest,#pantSim,#pantUsu,#pantUsuDet,#pantUsuSes,#pantUsuCmp,#pantConf,#pantNotif,#pantTarj,#modalHist,#modalRes,#modalInvDet,#modalCuotaDet) {
     left:var(--dk-w) !important; top:var(--dk-h) !important; }
-  body.sf-desk :is(#pantMov,#pantMercado,#pantComp,#pantRegla,#pantRes,#pantFijos,#pantMetas,#pantCap,#pantUbi,#pantPrest,#pantSim,#pantUsu,#pantUsuDet,#pantUsuSes,#pantUsuCmp,#pantConf,#modalHist,#modalRes) > div:first-child:not(.flex-1) { display:none !important; }
-  body.sf-desk :is(#pantMov,#pantMercado,#pantComp,#pantRegla,#pantRes,#pantFijos,#pantMetas,#pantCap,#pantUbi,#pantPrest,#pantSim,#pantUsu,#pantUsuDet,#pantUsuSes,#pantUsuCmp,#pantConf,#modalHist,#modalRes) .max-w-\[440px\] { max-width:1560px !important; padding-left:32px; padding-right:32px; }
+  body.sf-desk :is(#pantMov,#pantMercado,#pantComp,#pantRegla,#pantRes,#pantFijos,#pantMetas,#pantCap,#pantUbi,#pantPrest,#pantSim,#pantUsu,#pantUsuDet,#pantUsuSes,#pantUsuCmp,#pantConf,#pantNotif,#modalHist,#modalRes) > div:first-child:not(.flex-1) { display:none !important; }
+  body.sf-desk :is(#pantMov,#pantMercado,#pantComp,#pantRegla,#pantRes,#pantFijos,#pantMetas,#pantCap,#pantUbi,#pantPrest,#pantSim,#pantUsu,#pantUsuDet,#pantUsuSes,#pantUsuCmp,#pantConf,#pantNotif,#modalHist,#modalRes) .max-w-\[440px\] { max-width:1560px !important; padding-left:32px; padding-right:32px; }
 
   /* Contenido de cada pantalla: cuadrícula de tarjetas */
   body.sf-desk :is(#pantMov,#pantMercado,#pantComp,#pantRegla,#pantRes,#pantFijos,#pantMetas,#pantCap,#pantUbi,#pantPrest,#pantSim,#pantUsu,#pantUsuDet,#pantUsuSes,#pantUsuCmp,#pantConf) .flex-1.overflow-y-auto > div, body.sf-desk #histBody { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:18px; align-items:start; padding-top:8px; }
@@ -1833,6 +1846,10 @@ body:not(.sf-desk) #dkWizR { display:none !important; }
 
 /* Historial · tiles de próximos vencimientos: en la web la fecha va centrada en la fila */
 body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%); margin-left:0 !important; }
+
+  body.sf-desk #pantNotif .flex-1.overflow-y-auto > div > .nt-lista { grid-column:span 7; }
+  body.sf-desk #pantNotif .flex-1.overflow-y-auto > div > .nt-info { grid-column:span 5; }
+  body.sf-desk #pantNotif .nt-hero { padding:2rem; }
 /*DESK-CSS-END*/
 </style>
 
@@ -2051,6 +2068,10 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     <button type="button" data-drawer="fijos" class="drawer-item">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
       Gastos fijos
+    </button>
+    <button type="button" data-drawer="notificaciones" class="drawer-item">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>
+      Notificaciones
     </button>
     <button type="button" data-drawer="historial" class="drawer-item">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></svg>
@@ -7071,6 +7092,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
       case 'fijos': return abrirFijos();
       case 'historial': return abrirHist(false);
       case 'usuarios': return abrirUsuariosPant();
+      case 'notificaciones': return abrirNotif();
       case 'configuracion': return abrirConfig();
       case 'salir': return cerrarSesion();
     }
@@ -7146,10 +7168,6 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
                 <p class="cf-sub" id="cfVozInfo"></p>
               </div>
             </div>
-            <div class="cf-sec">
-              <div class="flex items-center justify-between px-1 mb-2"><p class="cf-lbl">Notificaciones</p></div>
-              <div class="card p-4 cf-box" id="cfPush"></div>
-            </div>
           </div>
         </div>`;
       document.body.appendChild(p);
@@ -7198,7 +7216,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     cargarFuentes();
     p.style.display = 'flex';
     const rv = g('cfVol'); if (rv && !rv._ok) { rv._ok = true; rv.addEventListener('input', () => { sfCfgSet({ vol: +rv.value }); g('cfVolTxt').textContent = rv.value + '%'; }); rv.addEventListener('change', () => window.sfSnd('guardar', undefined, 0, true)); }
-    marcarTema(); marcarAlertas(); if (window.sfPushPintar) window.sfPushPintar();
+    marcarTema(); marcarAlertas();
   }
   const SND_EV = [
     ['toque', 'Toques en la app', 'Un “pop” al tocar cualquier botón o tarjeta'],
@@ -7496,7 +7514,8 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     // Con la app abierta, Firebase no muestra la notificación sola: se muestra acá (y se actualiza la campanita)
     fcmMsg.onMessage(p => {
       const d = (p && p.data) || {};
-      navigator.serviceWorker.ready.then(reg => reg.showNotification(d.titulo || 'Spartan Finance', { body: d.texto || '', icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: d.tag || 'sf-aviso', renotify: true, data: { url: d.url || './' } })).catch(() => { });
+      navigator.serviceWorker.ready.then(reg => reg.showNotification(d.titulo || 'Spartan Finance', { body: d.texto || '', icon: 'icons/icon-192.png', badge: 'icons/badge-96.png', vibrate: [200, 100, 200], silent: false, tag: d.tag || 'sf-aviso', renotify: true, data: { url: d.url || './' } })).catch(() => { });
+      try { window.sfSnd('alerta'); } catch (_) { }
       try { if (window.sfAvisosRefrescar) window.sfAvisosRefrescar(); } catch (_) { }
     });
     return fcmMsg;
@@ -7516,12 +7535,6 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     const est = await pushApi('pushEstado');
     if (!est || !(est.dispositivos > 0)) throw new Error('El servidor no registró este dispositivo. Probá de nuevo.');
   }
-  async function pushDesactivar() {
-    const t = pushTok();
-    try { if (t) await pushApi('pushBaja', [t]); } catch (_) { }
-    try { const m = await fcmListo(); await m.deleteToken(); } catch (_) { }
-    try { localStorage.removeItem('sf_push'); } catch (_) { }
-  }
   // al entrar a la app: si ya estaban activas, se renueva el código del dispositivo (a lo sumo una vez al día)
   function pushRefrescar() {
     try {
@@ -7531,28 +7544,53 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
       pushTokenNuevo().catch(() => { });
     } catch (_) { }
   }
-  window.sfPushPintar = function () {
-    const c = g('cfPush'); if (!c) return;
-    const bt = (a, t, cls) => `<button type="button" data-push="${a}" class="cf-play ${cls || ''}" style="width:auto;padding:0 1rem;height:2.6rem">${t}</button>`;
-    let h;
-    if (!pushSoporta()) h = '<p class="cf-sub">Las notificaciones del celular funcionan en la app instalada. Abrila desde el ícono de tu pantalla de inicio (spartanfinance.github.io) y volvé acá.</p>';
-    else if (Notification.permission === 'denied') h = '<p class="cf-sub">Las notificaciones están bloqueadas para esta app. Activalas desde los ajustes del celular → Aplicaciones → Spartan Finance → Notificaciones.</p>';
-    else if (pushTok() && Notification.permission === 'granted') h = `<div class="cf-row" style="border:0;padding-top:0"><span class="cf-ic">🔔</span><span class="cf-tx"><b>Activadas en este dispositivo</b><small>Los avisos de la app te llegan como notificación</small></span></div><div class="flex gap-2 flex-wrap">${bt('probar', 'Enviar prueba')}${bt('off', 'Desactivar')}</div>`;
-    else h = `<div class="cf-row" style="border:0;padding-top:0"><span class="cf-ic">🔕</span><span class="cf-tx"><b>Avisos en tu celular</b><small>Recibí vencimientos, resúmenes y avisos aunque la app esté cerrada</small></span></div>${bt('on', 'Activar notificaciones')}`;
-    c.innerHTML = h + (pushMsg ? `<p class="cf-sub" style="margin-top:.6rem">${esc(pushMsg)}</p>` : '');
-  };
+  // ----- Pantalla "Notificaciones" (menú): las notificaciones son obligatorias, no se pueden desactivar -----
+  const NOTIF_TIPOS = [
+    ['⏰', 'Vencimientos', 'Inversiones, cuotas y tarjetas que están por vencer'],
+    ['📊', 'Resumen mensual', 'Cuando ya está listo el resumen de tu mes'],
+    ['💰', 'Inversiones cerradas', 'Cuando una inversión llega a su fecha de fin y se cierra'],
+    ['🔁', 'Gastos fijos', 'Cuando se cargan tus gastos fijos del mes'],
+    ['💳', 'Pagos de la app', 'Recordatorios y confirmación de tu pago mensual'],
+    ['📣', 'Mensajes del administrador', 'Novedades y avisos importantes para vos']
+  ];
+  let notifEst = null, notifBusy = false, notifMsg = '';
+  const BELL = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>';
+  function notifPintar() {
+    const p = g('pantNotif'); if (!p || p.style.display === 'none') return;
+    const soporta = pushSoporta(), perm = soporta ? Notification.permission : 'na', activa = soporta && perm === 'granted' && !!pushTok();
+    let col, tit, sub, bt = '';
+    if (!soporta) { col = '234 179 8'; tit = 'Disponible en la app instalada'; sub = 'Abrí Spartan Finance desde el ícono de tu pantalla de inicio para recibir las notificaciones en este dispositivo.'; }
+    else if (perm === 'denied') { col = '239 68 68'; tit = 'Bloqueadas en este dispositivo'; sub = 'Las notificaciones son necesarias para usar la app. Habilitalas desde los ajustes del celular: Aplicaciones → Spartan Finance → Notificaciones.'; }
+    else if (activa) { col = '34 197 94'; tit = 'Activas en este dispositivo'; sub = 'Te llegan los avisos aunque la app esté cerrada.'; bt = '<button type="button" data-nt="probar" class="cap-ok" style="width:100%">Enviar notificación de prueba</button>'; }
+    else { col = '234 179 8'; tit = 'Falta activarlas'; sub = 'Activalas para recibir tus avisos en este dispositivo.'; bt = '<button type="button" data-nt="on" class="cap-ok" style="width:100%">Activar notificaciones</button>'; }
+    const nDisp = notifEst && notifEst.dispositivos ? notifEst.dispositivos : 0;
+    cuerpoDe(p).innerHTML = `<div class="nt-hero"><div class="nt-bell" style="color:rgb(${col});background:rgb(${col} / .14)">${BELL}</div>
+        <span class="nt-pill" style="color:rgb(${col});background:rgb(${col} / .14);border-color:rgb(${col} / .45)">${esc(tit)}</span>
+        <p class="text-sm text-slate-300" style="max-width:30rem">${esc(sub)}</p>
+        ${activa && nDisp ? `<p class="text-xs text-slate-400">${nDisp} ${nDisp === 1 ? 'dispositivo registrado' : 'dispositivos registrados'} en tu cuenta</p>` : ''}
+        <div style="width:100%;margin-top:.4rem">${bt}</div>
+        ${notifMsg ? `<p class="text-xs text-slate-300 mt-1">${esc(notifMsg)}</p>` : ''}</div>
+      <div class="card nt-lista"><p class="nt-h">Qué te avisamos</p>${NOTIF_TIPOS.map(t => `<div class="nt-row"><span class="nt-ic">${t[0]}</span><span class="min-w-0 flex-1"><b class="block text-sm text-slate-100">${t[1]}</b><small class="block text-xs text-slate-400">${t[2]}</small></span><span class="nt-on"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Siempre activa</span></div>`).join('')}</div>
+      <div class="card nt-info"><p class="nt-h">Sonido y vibración</p>
+        <p class="text-xs text-slate-400" style="line-height:1.5">Con la app abierta suena el sonido de alerta de Spartan Finance. Con la app cerrada, el sonido lo reproduce tu celular: para cambiarlo, mantené apretada una notificación → Configuración → Sonido.</p></div>`;
+  }
+  function abrirNotif() {
+    const p = pantalla('pantNotif', 'Notificaciones', false); notifMsg = '';
+    notifPintar();
+    if (pushSoporta()) pushApi('pushEstado').then(r => { notifEst = r; notifPintar(); }).catch(() => { });
+  }
+  window.sfAbrirNotif = abrirNotif;
   document.addEventListener('click', async e => {
-    const b = e.target.closest('[data-push]'); if (!b) return;
-    const a = b.dataset.push; b.disabled = true; pushMsg = '';
+    const b = e.target.closest('[data-nt]'); if (!b || notifBusy) return;
+    const a = b.dataset.nt; notifBusy = true; b.disabled = true; b.textContent = 'Un momento…'; notifMsg = '';
     try {
-      if (a === 'on') { await pushActivar(); pushMsg = 'Listo. Probá con "Enviar prueba".'; }
-      else if (a === 'off') { await pushDesactivar(); pushMsg = 'Notificaciones desactivadas en este dispositivo.'; }
+      if (a === 'on') { await pushActivar(); notifMsg = 'Listo, las notificaciones quedaron activas.'; pushApi('pushEstado').then(r => { notifEst = r; notifPintar(); }).catch(() => { }); }
       else if (a === 'probar') {
         const r = await pushApi('pushProbar');
-        pushMsg = r && r.ok > 0 ? 'Prueba enviada (' + r.ok + (r.ok === 1 ? ' dispositivo' : ' dispositivos') + '). Debería llegarte en unos segundos.' : 'No se pudo enviar. ' + ((r && r.detalle) || 'Probá desactivar y volver a activar.');
+        notifMsg = r && r.ok > 0 ? 'Prueba enviada: te llega en unos segundos.' : 'No se pudo enviar. ' + ((r && r.detalle) || 'Intentá de nuevo.');
       }
-    } catch (err) { pushMsg = (err && err.message) || 'No se pudo completar'; }
-    window.sfPushPintar();
+    } catch (err) { notifMsg = (err && err.message) || 'No se pudo completar'; }
+    notifBusy = false; notifPintar();
   });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && SF.token) { try { geoEnviar(); } catch (_) { } } });   // al volver a la app
   function geoTick() {
@@ -10333,6 +10371,116 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   window.resetApp = function () { window.sfNavOn = false; try { sessionStorage.removeItem(K); } catch (_) {} if (r) return r.apply(this, arguments); };
 })();
 </script>
+<script id="sfGate">
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const css = document.createElement('style');
+  css.textContent = `
+  .sfg { position:fixed; inset:0; display:none; align-items:center; justify-content:center; padding:24px; background:rgb(var(--s-900)); overflow-y:auto; }
+  .sfg.on { display:flex; }
+  .sfg-in { width:100%; max-width:380px; display:flex; flex-direction:column; align-items:center; text-align:center; gap:14px; }
+  .sfg-in h2 { font-size:1.35rem; font-weight:800; line-height:1.25; }
+  .sfg-in p { font-size:.92rem; color:rgb(var(--s-300)); line-height:1.5; }
+  .sfg-ico { width:150px; height:150px; border-radius:50%; display:grid; place-items:center; background:radial-gradient(circle,rgb(var(--acc) / .16),transparent 70%); }
+  .sfg-b { width:100%; padding:14px; border-radius:14px; font-weight:700; font-size:1rem; border:0; cursor:pointer; }
+  .sfg-b.p { background:rgb(var(--acc)); color:rgb(var(--onacc)); }
+  .sfg-b.s { background:transparent; border:1px solid rgb(var(--line)); }
+  .sfg-list { width:100%; text-align:left; border-radius:16px; background:rgb(var(--s-800)); border:1px solid rgb(var(--line)); overflow:hidden; }
+  .sfg-li { display:flex; gap:12px; align-items:center; padding:12px 14px; border-top:1px solid rgb(var(--line) / .7); }
+  .sfg-li:first-child { border-top:0; }
+  .sfg-li b { display:block; font-size:.9rem; } .sfg-li small { display:block; font-size:.75rem; color:rgb(var(--s-400)); }
+  .sfg-li > span:first-child { width:38px; height:38px; border-radius:12px; display:grid; place-items:center; background:rgb(var(--s-700) / .6); font-size:1.15rem; flex:none; }
+  .sfg-wf { animation:sfgw 2.6s ease-in-out infinite; } @keyframes sfgw { 0%,100% { opacity:1; } 50% { opacity:.55; } }
+  @media (prefers-reduced-motion: reduce) { .sfg-wf { animation:none; } }`;
+  document.head.appendChild(css);
+  function capa(id, z, html) { let d = $(id); if (!d) { d = document.createElement('div'); d.id = id; d.className = 'sfg'; d.style.zIndex = z; document.body.appendChild(d); } d.innerHTML = '<div class="sfg-in">' + html + '</div>'; return d; }
+
+  // ---------- Sin conexión ----------
+  const SVG_OFF = '<svg width="120" height="120" viewBox="0 0 120 120" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<g class="sfg-wf" stroke="rgb(var(--s-500))" stroke-width="7"><path d="M16 52a62 62 0 0188 0"/><path d="M30 67a42 42 0 0160 0"/><path d="M44 82a22 22 0 0132 0"/></g>' +
+    '<circle cx="60" cy="96" r="6" fill="rgb(var(--s-500))"/><path d="M20 20l80 80" stroke="rgb(239 68 68)" stroke-width="8"/></svg>';
+  let offBoot = false, offVisto = false;
+  function offMostrar() {
+    offVisto = true;
+    const d = capa('sfOff', 9999, '<div class="sfg-ico">' + SVG_OFF + '</div><h2 class="text-white">Sin conexión a internet</h2><p>No pudimos conectarnos. Revisá tu Wi-Fi o tus datos móviles y volvé a intentar. Apenas vuelva la conexión, la app sigue sola.</p><button type="button" class="sfg-b p" id="sfOffR">Reintentar</button>');
+    d.classList.add('on');
+    $('sfOffR').onclick = () => { const b = $('sfOffR'); b.textContent = 'Comprobando…'; setTimeout(() => { b.textContent = 'Reintentar'; if (navigator.onLine) offOcultar(); }, 700); };
+  }
+  function offOcultar() { const d = $('sfOff'); if (d) d.classList.remove('on'); if (offBoot) { offBoot = false; location.reload(); } }
+  window.addEventListener('offline', offMostrar);
+  window.addEventListener('online', offOcultar);
+  if (!navigator.onLine) { offBoot = true; offMostrar(); }
+
+  // ---------- Permisos obligatorios ----------
+  const activo = () => !!(window.SF_WEB || window.SF_GATE_TEST) && window.top === window;
+  const NOMBRES = { notificaciones: 'Notificaciones', ubicacion: 'Ubicación', microfono: 'Micrófono' };
+  async function estado() {
+    const r = {};
+    r.notificaciones = ('Notification' in window) ? ({ granted: 'granted', denied: 'denied' }[Notification.permission] || 'prompt') : 'na';
+    const q = async (name, key) => { try { const s = await navigator.permissions.query({ name }); r[key] = s.state === 'prompt' ? 'prompt' : s.state; } catch (_) { r[key] = null; } };
+    await q('geolocation', 'ubicacion'); await q('microphone', 'microfono');
+    // si el navegador no informa el estado, se usa lo que ya se aceptó antes
+    if (r.ubicacion === null) r.ubicacion = localStorage.getItem('sf_perm_ubi') === '1' ? 'granted' : 'prompt';
+    if (r.microfono === null) r.microfono = localStorage.getItem('sf_perm_mic') === '1' ? 'granted' : 'prompt';
+    if (!navigator.geolocation) r.ubicacion = 'na';
+    if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) r.microfono = 'na';
+    return r;
+  }
+  const faltan = (e, est) => Object.keys(e).filter(k => e[k] !== 'granted' && e[k] !== 'na' && (!est || e[k] === est));
+  async function pedir() {
+    try { if ('Notification' in window && Notification.permission === 'default') await Notification.requestPermission(); } catch (_) { }
+    try { if (navigator.geolocation) await new Promise(ok => navigator.geolocation.getCurrentPosition(() => { try { localStorage.setItem('sf_perm_ubi', '1'); localStorage.setItem('sf_geo', 'si'); } catch (_) { } ok(); }, ok, { timeout: 15000, maximumAge: 600000 })); } catch (_) { }
+    try { if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) { const st = await navigator.mediaDevices.getUserMedia({ audio: true }); st.getTracks().forEach(t => t.stop()); try { localStorage.setItem('sf_perm_mic', '1'); } catch (_) { } } } catch (_) { }
+  }
+  const SVG_LOCK = '<svg width="96" height="96" viewBox="0 0 96 96" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="20" y="42" width="56" height="42" rx="10" fill="rgb(var(--acc) / .14)" stroke="rgb(var(--acc))" stroke-width="5"/><path d="M32 42V30a16 16 0 0132 0v12" stroke="rgb(var(--acc))" stroke-width="5"/><circle cx="48" cy="61" r="5" fill="rgb(var(--acc))"/><path d="M48 64v8" stroke="rgb(var(--acc))" stroke-width="5"/></svg>';
+  const SVG_SHIELD = '<svg width="92" height="92" viewBox="0 0 96 96" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M48 10l30 11v22c0 20-13 34-30 43-17-9-30-23-30-43V21z" fill="rgb(var(--acc) / .14)" stroke="rgb(var(--acc))" stroke-width="5"/><path d="M34 48l10 10 19-21" stroke="rgb(var(--acc))" stroke-width="5"/></svg>';
+  let corriendo = false, ayuda = '';
+  function cerrarCapas() { ['sfPerm', 'sfLock'].forEach(i => { const d = $(i); if (d) d.classList.remove('on'); }); }
+  function bloqueo(mensajeExtra) {
+    const d = capa('sfLock', 9998, '<div class="sfg-ico">' + SVG_LOCK + '</div><h2 class="text-white">No podés continuar desde este dispositivo</h2><p>Para poder ingresar a la app es necesario aceptar los permisos de la misma.</p>' +
+      (mensajeExtra ? '<p style="color:rgb(var(--s-400));font-size:.82rem">' + mensajeExtra + '</p>' : '') +
+      '<p style="font-size:.8rem;color:rgb(var(--s-400))">¿Querés continuar o cerrar?</p><button type="button" class="sfg-b p" id="sfLockC">Continuar</button><button type="button" class="sfg-b s text-white" id="sfLockX">Cerrar</button><p style="font-size:.7rem;color:rgb(var(--s-500))">Código de error: SF-301</p>');
+    const p = $('sfPerm'); if (p) p.classList.remove('on');
+    d.classList.add('on');
+    $('sfLockC').onclick = () => verificar(true);
+    $('sfLockX').onclick = () => { try { window.close(); } catch (_) { } setTimeout(() => bloqueo('Cerrá la app desde la lista de apps recientes de tu celular.'), 300); };
+  }
+  function pregunta(est) {
+    const fila = (k, ic, t, s) => est[k] === 'na' ? '' : '<div class="sfg-li"><span>' + ic + '</span><span><b class="text-white">' + t + '</b><small>' + s + '</small></span></div>';
+    const d = capa('sfPerm', 9997, '<div class="sfg-ico">' + SVG_SHIELD + '</div><h2 class="text-white">¿Aceptás todos los permisos que necesita la app?</h2><p>Los necesitamos para avisarte de tus vencimientos y para que la app funcione completa.</p><div class="sfg-list">' +
+      fila('notificaciones', '🔔', 'Notificaciones', 'Avisos de vencimientos, resúmenes y pagos') + fila('ubicacion', '📍', 'Ubicación aproximada', 'Solo la ciudad, para saber desde dónde se usa') + fila('microfono', '🎙️', 'Micrófono', 'Para cargar movimientos con tu voz') +
+      '</div><p style="font-size:.78rem;color:rgb(var(--s-400))">Tu celular te va a mostrar un aviso por cada uno: tocá “Permitir”.</p><button type="button" class="sfg-b p" id="sfPermSi">Sí, acepto</button><button type="button" class="sfg-b s text-white" id="sfPermNo">No</button>');
+    d.classList.add('on');
+    $('sfPermSi').onclick = async () => { $('sfPermSi').disabled = true; $('sfPermSi').textContent = 'Pidiendo permisos…'; await pedir(); corriendo = false; verificar(false); };
+    $('sfPermNo').onclick = () => bloqueo('');
+  }
+  async function verificar(desdeBloqueo) {
+    if (corriendo || !activo()) return; corriendo = true;
+    try {
+      const est = await estado(), f = faltan(est);
+      if (!f.length) { cerrarCapas(); return; }
+      if (faltan(est, 'denied').length) {
+        if (desdeBloqueo) { bloqueo('Los permisos quedaron bloqueados. Habilitalos desde los ajustes de la app o del sitio (Permisos) y tocá Continuar.'); return; }
+        bloqueo(''); return;
+      }
+      if (desdeBloqueo) { corriendo = false; pregunta(est); return; }
+      pregunta(est);
+    } finally { corriendo = false; }
+  }
+  // ante un cambio hecho desde los ajustes
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && $('sfLock') && $('sfLock').classList.contains('on')) verificar(true); });
+  // arranca cuando el usuario ya ingresó
+  let lanzado = false;
+  function chequearEntrada() {
+    if (lanzado || !activo() || document.body.classList.contains('sf-fuera')) return;
+    lanzado = true; verificar(false);
+  }
+  new MutationObserver(chequearEntrada).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  chequearEntrada();
+  window.sfPermVerificar = () => verificar(false);
+})();
+</script>
 <script id="sfAtras">
 /* Botón "atrás" del celular: vuelve a la pantalla anterior; si no hay a dónde volver, no hace nada (no cierra la app) */
 (function () {
@@ -10388,6 +10536,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>', pct: '<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>',
     repeat: '<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 013-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 01-3 3H3"/>', users: '<circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0114 0M16 4.5a3.5 3.5 0 010 7M22 20a7 7 0 00-4-6.3"/>',
     cog: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/>',
+    bell: '<path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/>',
     out: '<path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/>', search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>', plus: '<path d="M12 5v14M5 12h14"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>', moon: '<path d="M21 13A9 9 0 1111 3a7 7 0 0010 10z"/>',
     dl: '<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>', up: '<path d="M12 20V5M6 11l6-6 6 6"/>', wallet: '<path d="M3 7a2 2 0 012-2h13v4"/><path d="M3 7v11a2 2 0 002 2h15a1 1 0 001-1V10a1 1 0 00-1-1H5a2 2 0 01-2-2z"/><circle cx="16.5" cy="14.5" r="1"/>', calc: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>', trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/>', hist: '<path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 106 5.3L3 8"/><path d="M12 7v5l4 2"/>'
@@ -10397,7 +10546,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   // [clave, texto, ícono, tipo]
   const GRUPOS = [
     ['PRINCIPAL', [['home', 'Inicio', 'home', 'tab', 'Tus finanzas de un vistazo'], ['stats', 'Estadísticas', 'stats', 'tab', 'Ingresos y gastos'], ['invest', 'Inversiones', 'inv', 'tab', 'Seguimiento de tu cartera'], ['cuotas', 'Tarjetas de crédito', 'card', 'tab', 'Gastos, cuotas y disponible']]],
-    ['GESTIÓN', [['movimientos', 'Movimientos', 'list', 'drawer', 'Todos tus ingresos, gastos e inversiones'], ['mercado', 'Mercado', 'globe', 'drawer', 'Tus cotizaciones y activos'], ['resumenes', 'Resúmenes', 'file', 'drawer', 'Lo que pasó cada mes, explicado'], ['comparativas', 'Comparativas', 'scale', 'drawer', 'Compará tus números mes a mes y año a año'], ['historial', 'Historial de inversiones', 'hist', 'drawer', 'Todas tus inversiones, en curso y cerradas'], ['capturas', 'Pendientes', 'inbox', 'drawer', 'Gastos detectados por confirmar']]],
+    ['GESTIÓN', [['movimientos', 'Movimientos', 'list', 'drawer', 'Todos tus ingresos, gastos e inversiones'], ['mercado', 'Mercado', 'globe', 'drawer', 'Tus cotizaciones y activos'], ['resumenes', 'Resúmenes', 'file', 'drawer', 'Lo que pasó cada mes, explicado'], ['notificaciones', 'Notificaciones', 'bell', 'drawer', 'Tus avisos en este dispositivo'], ['comparativas', 'Comparativas', 'scale', 'drawer', 'Compará tus números mes a mes y año a año'], ['historial', 'Historial de inversiones', 'hist', 'drawer', 'Todas tus inversiones, en curso y cerradas'], ['capturas', 'Pendientes', 'inbox', 'drawer', 'Gastos detectados por confirmar']]],
     ['PLANIFICACIÓN', [['prestamos', 'Préstamos', 'bank', 'drawer', 'Lo que te deben y lo que debés'], ['metas', 'Metas', 'target', 'drawer', 'Tus objetivos de ahorro'], ['regla', 'Regla 50/30/20', 'pct', 'drawer', 'Cómo repartís tus ingresos'], ['fijos', 'Gastos fijos', 'repeat', 'drawer', 'Alquiler, servicios y suscripciones']]],
     ['ADMINISTRACIÓN', [['usuarios', 'Usuarios', 'users', 'drawer', 'Administración de cuentas']]]
   ];
@@ -10408,7 +10557,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   const PANTALLAS = [
     ['pantUsuCmp', 'usuarios'], ['pantUbi', 'usuarios'], ['pantUsuSes', 'usuarios'], ['pantUsuDet', 'usuarios'], ['pantUsu', 'usuarios'], ['pantSim', 'prestamos'], ['pantPrest', 'prestamos'], ['pantMetas', 'metas'], ['pantCap', 'capturas'],
     ['pantFijos', 'fijos'], ['pantRegla', 'regla'], ['modalRes', 'cuotas'], ['pantRes', 'resumenes'], ['pantComp', 'comparativas'], ['pantMercado', 'mercado'], ['pantMov', 'movimientos'],
-    ['modalHist', 'historial'], ['pantConf', 'configuracion'], ['pantTarj', 'cuotas']
+    ['modalHist', 'historial'], ['pantNotif', 'notificaciones'], ['pantConf', 'configuracion'], ['pantTarj', 'cuotas']
   ];
   const visible = el => !!el && getComputedStyle(el).display !== 'none' && el.getClientRects().length > 0;
   function claveActual() {
@@ -11344,7 +11493,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     const p = $('pantConf'); if (!p || !visible(p)) return;
     const cu = p.querySelector('.flex-1.overflow-y-auto > div'); if (!cu || cu.dataset.dkCf) return;
     cu.dataset.dkCf = '1';
-    const T = [['Apariencia', 'Elegí cómo se ve la app'], ['Color del tema', 'Color de acentos y botones'], ['Tipografía', 'Elegí la letra de la app'], ['Sonidos', 'Volumen y cada sonido de la app'], ['Alertas', 'Vista previa y personalización'], ['Voz del asistente', 'Quién te pregunta en la carga por voz'], ['Notificaciones', 'Avisos en tu celular']];
+    const T = [['Apariencia', 'Elegí cómo se ve la app'], ['Color del tema', 'Color de acentos y botones'], ['Tipografía', 'Elegí la letra de la app'], ['Sonidos', 'Volumen y cada sonido de la app'], ['Alertas', 'Vista previa y personalización'], ['Voz del asistente', 'Quién te pregunta en la carga por voz']];
     [...cu.children].filter(w => w.classList.contains('cf-sec')).forEach((w, i) => {
       w.classList.add('card', 'dk-cf-c'); if (i === 3 || i === 4) w.classList.add('dk-cf-fix'); w.style.order = String([0, 1, 2, 5, 4, 3, 6][i]); const l = w.querySelector('.cf-lbl'); if (l && T[i]) { l.textContent = T[i][0]; if (T[i][1]) { const s = document.createElement('small'); s.textContent = T[i][1]; l.parentNode.parentNode.insertBefore(s, l.parentNode.nextSibling); s.className = 'dk-cf-sub'; } }
       w.querySelectorAll('.card').forEach(x => x.classList.remove('card'));
