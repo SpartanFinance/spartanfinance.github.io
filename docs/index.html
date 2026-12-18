@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v140';
+  window.SF_VERSION = 'v141';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -369,6 +369,9 @@
   @media (prefers-reduced-motion: reduce) { .sp-ring { animation:none; } }
   .sp-neon-by { position:absolute; left:0; right:0; bottom:7%; margin:0; text-align:center; font-size:.8rem; letter-spacing:.12em; color:#39FF14; text-shadow:0 0 12px rgb(57 255 20 / .4); }
   @media (max-width:360px) { .sp-nombre { font-size:1.8rem; } }
+  .sf-monseg { display:inline-flex; gap:2px; padding:3px; border-radius:.85rem; background:rgb(var(--s-800)); border:1px solid rgb(var(--line)); }
+  .sf-monseg button { min-width:104px; padding:.5rem 1.1rem; border-radius:.65rem; font-size:.85rem; font-weight:700; color:rgb(var(--s-300)); }
+  .sf-monseg button.on { background:rgb(var(--acc)); color:rgb(var(--onacc)); }
   .sf-load { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.9rem; padding:2.2rem 0; color:rgb(var(--s-300)); }
   /* celular: cuando el cargando es lo único en la pantalla, va en el centro vertical */
   body:not(.sf-desk) [id^="pant"] .sf-load:only-child, body:not(.sf-desk) [id^="modal"] .sf-load:only-child { min-height:calc(100dvh - 13rem); }
@@ -1814,6 +1817,12 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
   body.sf-desk .sf-fijo-ed .fe-acc > div > button { flex:1; }
   body.sf-desk .sf-fijo-ed .fe-acc > button { flex:0 0 220px; margin:0 !important; }
 }
+
+/* Comparativas: Pesos | Dólares arriba de "Comparar todas" */
+#dkCmpL .dk-cmp-seg.dk-mon { display:flex; width:100%; height:46px; margin-bottom:8px; }
+#dkCmpL .dk-cmp-seg.dk-mon button { flex:1; justify-content:center; text-align:center; width:auto; gap:0; padding:0 1rem; border:0; background:transparent; border-radius:.6rem; font-size:.9rem; font-weight:700; color:rgb(var(--s-300)); }
+#dkCmpL .dk-cmp-seg.dk-mon button:hover { color:rgb(var(--txt)); }
+#dkCmpL .dk-cmp-seg.dk-mon button.on { background:rgb(var(--acc)); color:rgb(var(--onacc)); }
 /*DESK-CSS-END*/
 </style>
 
@@ -1893,7 +1902,7 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
             return;
           }
           // Escritura (o lectura sin caché): borra lo guardado para no mostrar datos viejos
-          const auto = /^(autoFinalizar|autoCargar|unificar)/.test(nombre);      // tareas automáticas: solo borran si cambiaron algo
+          const auto = /^(autoFinalizar|autoCargar|unificar|usdCompletar)/.test(nombre);      // tareas automáticas: solo borran si cambiaron algo
           const escribe = auto || !SWR_NOINV.test(nombre);
           if (escribe && !auto) swrBorrar();
           let r = gsRunReal;
@@ -2879,7 +2888,18 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
       try { localStorage.setItem('sf_usd', JSON.stringify(r)); } catch (_) {}
       pintarUsdTarjetas(); if (typeof pintarSaldo === 'function') pintarSaldo();
       if (window.sfUsdAlCargar) window.sfUsdAlCargar();
+      usdCompletarRegistros();
     }).withFailureHandler(() => {}).getDolarOficial();
+  }
+  // Cada ingreso, gasto e inversión guarda su valor en USD con el dólar de su fecha: los registros viejos se completan acá (a lo sumo cada 12 h)
+  function usdCompletarRegistros() {
+    try {
+      if (!SF.token) return;
+      const k = 'sf_usd_bf:' + String(SF.token).slice(-8), t = Number(localStorage.getItem(k) || 0);
+      if (Date.now() - t < 12 * 3600e3) return;
+      localStorage.setItem(k, String(Date.now()));
+      gsRun.withSuccessHandler(n => { if (n > 0 && window.sfUsdRegistrado) window.sfUsdRegistrado(n); }).withFailureHandler(() => { try { localStorage.removeItem(k); } catch (_) { } }).usdCompletar();
+    } catch (_) { }
   }
   window.sfCargarUsd = cargarUsd;
   setInterval(() => { if (!document.hidden && typeof SF !== 'undefined' && SF.usuario) cargarUsd(); }, 600000);
@@ -6444,11 +6464,13 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
         filaTk('Cantidad', r.cantidad > 0 ? Number(r.cantidad).toLocaleString('es-AR', { maximumFractionDigits: 4 }) : '') +
         filaTk('Fecha de inicio', r.fecha) + filaTk('Fecha de fin', r.fechaFin) +
         filaTk('TNA', r.pct ? String(Number((r.pct * 100).toFixed(2))).replace('.', ',') + '%' : '') +
+        (r.valUsd > 0 ? filaTk('Valor en USD', 'US$ ' + r.valUsd.toLocaleString('es-AR', { minimumFractionDigits: 2 })) + filaTk('Dólar oficial del día', '$ ' + r.dolar.toLocaleString('es-AR')) : '') +
         filaTk('Estado', r.finalizada ? 'Finalizada' : 'En curso');
     } else {
       filas = filaTk('Tipo', tipoTxt) + filaTk('Fecha', dmy2(it.fecha)) + filaTk('Categoría', it.cat || r.categoria) +
         filaTk('Descripción', it.titulo === (it.cat || r.categoria) ? '' : it.titulo) + filaTk('Cuenta', r.cuenta) +
-        (it.usd ? filaTk('Monto original', 'US$ ' + it.usd.toLocaleString('es-AR', { minimumFractionDigits: 2 })) + filaTk('Dólar oficial usado', '$ ' + it.usdRate.toLocaleString('es-AR')) : '');
+        (it.usd ? filaTk('Monto original', 'US$ ' + it.usd.toLocaleString('es-AR', { minimumFractionDigits: 2 })) + filaTk('Dólar oficial usado', '$ ' + it.usdRate.toLocaleString('es-AR'))
+          : (r.valUsd > 0 ? filaTk('Valor en USD', 'US$ ' + r.valUsd.toLocaleString('es-AR', { minimumFractionDigits: 2 })) + filaTk('Dólar oficial del día', '$ ' + r.dolar.toLocaleString('es-AR')) : ''));
     }
     const m = document.createElement('div');
     m.id = 'sfTicket';
@@ -8276,6 +8298,12 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
   const COL_I = '#34D399', COL_G = '#FB7185', COL_V = '#E5B94E', COL_N = '#A78BFA';
   const SERIES = [{ k: 'i', n: 'Ingresos', c: COL_I }, { k: 'g', n: 'Gastos', c: COL_G }, { k: 'v', n: 'Inversiones', c: COL_V }, { k: 'n', n: 'Ganancias', c: COL_N }];
   let compSer = { i: true, g: true, v: true, n: true }, compTipo = 'barra', compModo = null, compGan = null, compAnio = new Date().getFullYear(), compMes = null, compMov = null, compInv = null, compSel = new Date().getMonth();
+  let compMon = 'ars'; try { if (localStorage.getItem('sf_comp_mon') === 'usd') compMon = 'usd'; } catch (_) { }
+  window.sfCompMon = () => compMon;
+  window.sfCompSetMon = m => { compMon = m === 'usd' ? 'usd' : 'ars'; try { localStorage.setItem('sf_comp_mon', compMon); } catch (_) { } if (compMon === 'usd' && !window.sfUsdRate() && window.sfCargarUsd) window.sfCargarUsd(); if (compModo === null) landingComp(); else pintarComp(); };
+  window.sfUsdAlCargar = (function (prev) { return function () { if (prev) prev(); if (compMon === 'usd' && compMov && compInv && compGan && g('pantComp') && !g('pantComp').classList.contains('hidden')) { if (compModo === null) landingComp(); else pintarComp(); } }; })(window.sfUsdAlCargar);
+  const monSeg = () => `<div class="flex justify-center"><div class="sf-monseg" data-monseg>${[['ars', 'Pesos'], ['usd', 'Dólares']].map(([k, n]) => `<button type="button" data-mon="${k}" class="${compMon === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>`;
+  const monClick = c => c.querySelectorAll('[data-mon]').forEach(b => b.addEventListener('click', () => window.sfCompSetMon(b.dataset.mon)));
   function abrirComparativas() {
     const p = pantalla('pantComp', 'Comparativas', false), c = cuerpoDe(p);
     compAnio = new Date().getFullYear(); compSel = new Date().getMonth(); compMes = null;
@@ -8288,21 +8316,32 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
     gsRun.withSuccessHandler(r => { compInv = r || []; listo(); }).withFailureHandler(e => msgError(c, e)).getHistorialAhorros();
     gsRun.withSuccessHandler(r => { compGan = r || []; listo(); }).withFailureHandler(() => { compGan = []; listo(); }).getIngresosInversiones();
   }
+  const abrevU = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.0', '').replace('.', ',') + 'M' : n >= 1e3 ? (n / 1e3).toFixed(n >= 1e4 ? 0 : 1).replace('.0', '').replace('.', ',') + 'k' : n >= 100 ? String(Math.round(n)) : String(Math.round(n * 10) / 10).replace('.', ',');
   const abrev = n => n >= 1e6 ? (n / 1e6).toFixed(n % 1e6 ? 1 : 0).replace('.', ',') + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : String(Math.round(n));
-  function datosAnio(anio) {
+  // Valor en USD de cada registro: el guardado en la planilla (dólar oficial de su fecha) o, si todavía falta, el dólar de esa fecha
+  const ymdCmp = f => { const m = /^(\d{2})\/(\d{2})\/(\d{4})/.exec(String(f)); return m ? m[3] + '-' + m[2] + '-' + m[1] : String(f).slice(0, 10); };
+  function usdDeMov(r, pesos) {
+    if (r.usd > 0) return r.usd;                                  // cargado en dólares: es el monto original
+    if (r.valUsd > 0 && r.monto > 0) return pesos / r.monto * r.valUsd;
+    const t = window.sfUsdRate(ymdCmp(r.fecha)); return t ? pesos / t : 0;
+  }
+  function datosAnio(anio, mon) {
+    const u = (mon || compMon) === 'usd';
     const D = { i: Array(12).fill(0), g: Array(12).fill(0), v: Array(12).fill(0), n: Array(12).fill(0) };
     compMov.forEach(r => {
       const f = String(r.fecha); if (+f.slice(0, 4) !== anio) return;
-      const k = +f.slice(5, 7) - 1, v = Math.abs(Number(r.monto) || 0);
+      const k = +f.slice(5, 7) - 1, p = Math.abs(Number(r.monto) || 0), v = u ? usdDeMov(r, p) : p;
       if (r.tipo === 'ingreso') D.i[k] += v; else if (r.tipo === 'gasto') D.g[k] += v;
     });
     compInv.forEach(r => {
       const m = /^(\d{2})\/(\d{2})\/(\d{4})/.exec(String(r.fecha)); if (!m || +m[3] !== anio) return;
-      D.v[+m[2] - 1] += Math.abs(r.neto === undefined ? (Number(r.monto) || 0) : Number(r.neto));
+      const p = Math.abs(r.neto === undefined ? (Number(r.monto) || 0) : Number(r.neto));
+      D.v[+m[2] - 1] += u ? usdDeMov(r, p) : p;
     });
     (compGan || []).forEach(r => {
       const f = String(r.fecha || ''); if (+f.slice(0, 4) !== anio) return;
-      D.n[+f.slice(5, 7) - 1] += Math.abs(Number(r.ganancia) || 0);
+      const p = Math.abs(Number(r.ganancia) || 0), t = u ? window.sfUsdRate(f.slice(0, 10)) : 1;
+      D.n[+f.slice(5, 7) - 1] += u ? (t ? p / t : 0) : p;
     });
     return D;
   }
@@ -8318,9 +8357,10 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
     const c = cuerpoDe(g('pantComp'));
     const t = (k, nombre, cls) => `<button type="button" data-cm="${k}" class="card ${cls || ''} flex flex-col items-center justify-center gap-2 text-center" style="padding:1.1rem .75rem;min-height:${k === 'todas' ? '138px' : '150px'}">
         ${LOGO_CMP[k]}<span class="text-base font-extrabold text-white">${nombre}</span></button>`;
-    c.innerHTML = `<p class="text-xs text-slate-400 text-center">Elegí qué querés comparar</p>
+    c.innerHTML = `${monSeg()}<p class="text-xs text-slate-400 text-center">Elegí qué querés comparar</p>
       ${t('todas', 'Comparar todas', 'w-full')}
       <div class="grid grid-cols-2 gap-3">${t('v', 'Inversiones')}${t('g', 'Gastos')}${t('i', 'Ingresos')}${t('n', 'Ganancias')}</div>`;
+    monClick(c);
     c.querySelectorAll('[data-cm]').forEach(b => b.addEventListener('click', () => {
       compModo = b.dataset.cm;
       compSer = { i: false, g: false, v: false, n: false };
@@ -8362,9 +8402,15 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
     const DK = document.body.classList.contains('sf-desk');   // escritorio: gráfico más ancho
     const W = DK ? 860 : 360, H = DK ? 310 : 230, L = DK ? 66 : 34, R = DK ? 12 : 8, T = 16, B = DK ? 30 : 26, pw = W - L - R, ph = H - T - B;
     let grafico = '', detalle = '';
-    const D = datosAnio(compAnio);
-    const grilla = (mx, y) => { let s = ''; for (let i = 0; i <= 4; i++) { const v = mx * i / 4, yy = y(v); s += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="rgb(var(--line))" stroke-width="1"/><text x="${L - 4}" y="${yy + 3}" text-anchor="end" font-size="8" fill="rgb(var(--s-400))">${abrev(v)}</text>`; } return s; };
-    const escala = vals => { let mx = Math.max(1, ...vals); const paso = Math.pow(10, Math.floor(Math.log10(mx))); return Math.ceil(mx / paso) * paso; };
+    const usd = compMon === 'usd', ab = usd ? abrevU : abrev, fm = usd ? window.sfUsdFmt : money, fo = usd ? money : window.sfUsdFmt;   // fm: moneda del gráfico · fo: la otra, en chico
+    if (usd && !window.sfUsdRate() && !compMov.some(r => r.valUsd > 0)) {
+      if (window.sfCargarUsd) window.sfCargarUsd();
+      c.innerHTML = monSeg() + '<div class="card p-4"><p class="text-sm text-slate-400 text-center py-10">Cargando la cotización del dólar…</p></div>'; monClick(c); return;
+    }
+    const Dar = datosAnio(compAnio, 'ars'), Dus = datosAnio(compAnio, 'usd');
+    const D = usd ? Dus : Dar, Dotro = usd ? Dar : Dus, hayOtro = !usd ? !!window.sfUsdRate() || compMov.some(r => r.valUsd > 0) : true;
+    const grilla = (mx, y) => { let s = ''; for (let i = 0; i <= 4; i++) { const v = mx * i / 4, yy = y(v); s += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="rgb(var(--line))" stroke-width="1"/><text x="${L - 4}" y="${yy + 3}" text-anchor="end" font-size="8" fill="rgb(var(--s-400))">${ab(v)}</text>`; } return s; };
+    const escala = vals => { let mx = Math.max(usd ? 1 : 1, ...vals); const paso = Math.pow(10, Math.floor(Math.log10(mx))); return Math.ceil(mx / paso) * paso; };
     if (!act.length) {
       grafico = '<p class="text-sm text-slate-400 text-center py-16">Tildá al menos una opción para ver el gráfico.</p>';
     } else if (compMes === null) {
@@ -8393,20 +8439,21 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
         svg += `<rect data-mes="${k}" x="${L + slot * k}" y="${T}" width="${slot}" height="${ph + B}" fill="transparent" style="cursor:pointer"/>`;
       });
       grafico = svg + '</svg>';
-      const tot = s => {
-        if (s.k !== 'v') return D[s.k].reduce((a, b) => a + b, 0);
+      const tot = (s, mon) => {
+        const U = (mon || compMon) === 'usd';
+        if (s.k !== 'v') return (U ? Dus : Dar)[s.k].reduce((a, b) => a + b, 0);
         // Inversiones: capital realmente invertido (vigente) al cierre del año o a hoy
         const E = new Date(Math.min(Date.now(), new Date(compAnio, 11, 31).getTime()));
-        return compInv.reduce((a, r) => a + (window.sfVigenteEn(r, E) ? Math.abs(Number(r.monto) || 0) : 0), 0);
+        return compInv.reduce((a, r) => { if (!window.sfVigenteEn(r, E)) return a; const p = Math.abs(Number(r.monto) || 0); return a + (U ? usdDeMov(r, p) : p); }, 0);
       };
       detalle = (compSel >= 0 ? `<div class="mt-2 pt-3 border-t" style="border-color:rgb(var(--line))"><p class="text-xs text-slate-400 mb-2">${MESES[compSel]} ${compAnio}</p>
-          <div class="grid gap-1.5">${act.map(s => `<div class="grid items-center text-sm" style="grid-template-columns:1fr auto 1fr"><span style="color:${s.c}">${s.n}</span><span class="text-center text-xs text-slate-400">${window.sfUsdTxt(D[s.k][compSel], compAnio + '-' + String(compSel + 1).padStart(2, '0') + '-31')}</span><span class="font-semibold text-slate-100 text-right">${money(D[s.k][compSel])}</span></div>`).join('')}</div></div>` : '')
+          <div class="grid gap-1.5">${act.map(s => `<div class="grid items-center text-sm" style="grid-template-columns:1fr auto 1fr"><span style="color:${s.c}">${s.n}</span><span class="text-center text-xs text-slate-400">${hayOtro ? fo(Dotro[s.k][compSel]) : ''}</span><span class="font-semibold text-slate-100 text-right">${fm(D[s.k][compSel])}</span></div>`).join('')}</div></div>` : '')
         + `<div class="mt-3 pt-3 border-t" style="border-color:rgb(var(--line))"><p class="text-xs text-slate-400 mb-2">Total ${compAnio}</p>
-          <div class="grid gap-1.5">${act.map(s => `<div class="grid items-center text-sm" style="grid-template-columns:1fr auto 1fr"><span style="color:${s.c}">${s.n}</span><span class="text-center text-xs text-slate-400">${window.sfUsdTxt(tot(s))}</span><span class="font-semibold text-slate-100 text-right">${money(tot(s))}</span></div>`).join('')}</div></div>`;
+          <div class="grid gap-1.5">${act.map(s => `<div class="grid items-center text-sm" style="grid-template-columns:1fr auto 1fr"><span style="color:${s.c}">${s.n}</span><span class="text-center text-xs text-slate-400">${hayOtro ? fo(tot(s, usd ? 'ars' : 'usd')) : ''}</span><span class="font-semibold text-slate-100 text-right">${fm(tot(s))}</span></div>`).join('')}</div></div>`;
     } else {
       // Mes contra mes anterior
       const pa = compMes === 0 ? compAnio - 1 : compAnio, pm = compMes === 0 ? 11 : compMes - 1;
-      const Dp = pa === compAnio ? D : datosAnio(pa);
+      const Dp = pa === compAnio ? D : datosAnio(pa, compMon);
       const A = act.map(s => D[s.k][compMes]), Pv = act.map(s => Dp[s.k][pm]);
       const mx = escala(A.concat(Pv)), y = v => T + ph - (v / mx) * ph, slot = pw / act.length, bw = Math.min(DK ? 64 : 36, slot * 0.3);
       let svg = `<svg viewBox="0 0 ${W} ${H}" class="w-full">` + grilla(mx, y);
@@ -8416,7 +8463,7 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
           svg += `<path d="M${x1},${y(Pv[j])} L${x2},${y(A[j])}" fill="none" stroke="${s.c}" stroke-width="2.2" stroke-linecap="round"/>`;
           [[x1, Pv[j], true], [x2, A[j], false]].forEach(([x, v, prev]) => {
             svg += `<circle cx="${x}" cy="${y(v)}" r="4" fill="${prev ? 'rgb(var(--s-900))' : s.c}" stroke="${s.c}" stroke-width="2"/>`;
-            if (v > 0) svg += `<text x="${x}" y="${y(v) - 8 - (j % 2) * 9}" text-anchor="middle" font-size="8.5" fill="${s.c}">${abrev(v)}</text>`;
+            if (v > 0) svg += `<text x="${x}" y="${y(v) - 8 - (j % 2) * 9}" text-anchor="middle" font-size="8.5" fill="${s.c}">${ab(v)}</text>`;
           });
         });
         svg += `<text x="${x1}" y="${H - 8}" text-anchor="middle" font-size="10" fill="rgb(var(--s-400))">${MESES[pm].slice(0, 3)}</text><text x="${x2}" y="${H - 8}" text-anchor="middle" font-size="10" font-weight="700" style="fill:rgb(var(--acc))">${MESES[compMes].slice(0, 3)}</text>`;
@@ -8426,7 +8473,7 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
         [[Pv[j], -bw - 2, .07, .5, true], [A[j], 2, .22, 1, false]].forEach(([v, dx, fo, so, prev]) => {
           const x = cx + dx, h = Math.max(v > 0 ? 2 : 0, T + ph - y(v));
           svg += `<rect x="${x}" y="${T + ph - h}" width="${bw}" height="${h}" rx="4" fill="${s.c}" fill-opacity="${fo}" stroke="${s.c}" stroke-opacity="${so}" stroke-width="1.6" ${prev ? 'stroke-dasharray="4 3"' : ''}/>`;
-          if (v > 0) svg += `<text x="${x + bw / 2}" y="${T + ph - h - 4}" text-anchor="middle" font-size="8.5" fill="rgb(var(--s-200))">${abrev(v)}</text>`;
+          if (v > 0) svg += `<text x="${x + bw / 2}" y="${T + ph - h - 4}" text-anchor="middle" font-size="8.5" fill="rgb(var(--s-200))">${ab(v)}</text>`;
         });
         svg += `<text x="${cx}" y="${H - 8}" text-anchor="middle" font-size="10" font-weight="600" fill="${s.c}">${s.n}</text>`;
       });
@@ -8437,10 +8484,10 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
         const d = (a - b) / b * 100, sube = d >= 0, bueno = malaSube ? !sube : sube;
         return `<span class="text-xs font-bold" style="color:rgb(var(${Math.abs(d) < 0.5 ? '--s-400' : bueno ? '--pos' : '--neg'}))">${sube ? '▲' : '▼'} ${Math.abs(d).toFixed(0)}%</span>`;
       };
-      detalle = `<div class="mt-3 pt-3 border-t space-y-2" style="border-color:rgb(var(--line))">${act.map((s, j) => `<div class="grid items-center gap-2" style="grid-template-columns:1fr auto 1fr"><span class="text-sm" style="color:${s.c}">${s.n}</span><span class="text-center text-xs text-slate-400">${window.sfUsdTxt(A[j], compAnio + '-' + String(compMes + 1).padStart(2, '0') + '-31')}</span>
-        <span class="text-right text-xs"><span class="block font-semibold text-slate-100">${money(A[j])}</span><span class="text-slate-400">${money(Pv[j])} · </span>${delta(A[j], Pv[j], s.k === 'g')}</span></div>`).join('')}</div>`;
+      detalle = `<div class="mt-3 pt-3 border-t space-y-2" style="border-color:rgb(var(--line))">${act.map((s, j) => `<div class="grid items-center gap-2" style="grid-template-columns:1fr auto 1fr"><span class="text-sm" style="color:${s.c}">${s.n}</span><span class="text-center text-xs text-slate-400">${hayOtro ? fo(Dotro[s.k][compMes]) : ''}</span>
+        <span class="text-right text-xs"><span class="block font-semibold text-slate-100">${fm(A[j])}</span><span class="text-slate-400">${fm(Pv[j])} · </span>${delta(A[j], Pv[j], s.k === 'g')}</span></div>`).join('')}</div>`;
     }
-    c.innerHTML = `
+    c.innerHTML = `${monSeg()}
       <div class="card flex items-center justify-between p-2" style="padding-inline:.5rem">
         ${flecha(-1, 'data-nav="-1"')}
         <button type="button" data-elegir class="flex-1 py-2 text-center font-bold text-white text-lg">${compMes === null ? compAnio : MESES[compMes] + ' ' + compAnio} <span class="text-xs text-slate-400">▾</span></button>
@@ -8451,6 +8498,7 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
         <div class="flex justify-center gap-2 mb-3">${[['barra', 'Barras'], ['linea', 'Líneas']].map(([k, n]) => `<button type="button" data-tipo="${k}" class="px-4 py-1.5 rounded-full text-xs font-semibold" style="${compTipo === k ? 'background:rgb(var(--acc));color:rgb(var(--onacc))' : 'background:rgb(var(--s-700) / .6);color:rgb(var(--s-200))'}">${n}</button>`).join('')}</div>` : ''}
         ${grafico}${detalle}
       </div>`;
+    monClick(c);
     c.querySelectorAll('[data-tipo]').forEach(b => b.addEventListener('click', () => { compTipo = b.dataset.tipo; pintarComp(); }));
     c.querySelectorAll('[data-ser]').forEach(b => b.addEventListener('click', () => { compSer[b.dataset.ser] = !compSer[b.dataset.ser]; pintarComp(); }));
     c.querySelectorAll('[data-mes]').forEach(r => r.addEventListener('click', () => { compSel = +r.dataset.mes; pintarComp(); }));
@@ -10773,13 +10821,19 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
     const nav = c.querySelector(':scope > .card [data-nav]'); if (!nav) return;
     const navCard = nav.closest('.card'), chart = navCard.nextElementSibling; if (!chart) return;
     const modo = window.sfCompModo();
+    const monW = c.querySelector(':scope > div > [data-monseg]'), monSeg = monW ? monW.cloneNode(true) : null;
     const L = document.createElement('div'); L.id = 'dkCmpL';
     L.innerHTML = CN.map(x => '<button type="button" data-dkc="' + x[0] + '" class="' + (x[0] === modo ? 'on' : '') + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + CI[x[0]] + '</svg><span>' + x[1] + '</span></button>').join('');
     L.addEventListener('click', e => { const b = e.target.closest('[data-dkc]'); if (b) window.sfCompIr(b.dataset.dkc); });
+    if (monSeg) {   // Pesos | Dólares, arriba de "Comparar todas"
+      monSeg.className = 'dk-cmp-seg dk-mon';
+      monSeg.addEventListener('click', e => { const b = e.target.closest('[data-mon]'); if (b) window.sfCompSetMon(b.dataset.mon); });
+      L.insertBefore(monSeg, L.firstChild);
+    }
     const R = document.createElement('div'); R.id = 'dkCmpR';
     const top = document.createElement('div'); top.className = 'dk-cmp-top';
     const anio = window.sfCompMes() === null, h1 = p.querySelector('h1'), yr = (navCard.querySelector('[data-elegir]').textContent || '').replace('▾', '').trim();
-    const tt = document.createElement('span'); tt.className = 'dk-cmp-t'; tt.textContent = ((h1 && h1.textContent) || '') + ' · ' + yr;
+    const tt = document.createElement('span'); tt.className = 'dk-cmp-t'; tt.textContent = ((h1 && h1.textContent) || '') + ' · ' + yr + (window.sfCompMon && window.sfCompMon() === 'usd' ? ' · USD' : '');
     const seg = document.createElement('div'); seg.className = 'dk-cmp-seg';
     seg.innerHTML = '<button type="button" data-v="mes" class="' + (anio ? '' : 'on') + '">Mes</button><button type="button" data-v="anio" class="' + (anio ? 'on' : '') + '">Año</button>';
     seg.addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) window.sfCompVista(b.dataset.v); });
