@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v135';
+  window.SF_VERSION = 'v136';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -1209,9 +1209,9 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
 /* ===== Historial de inversiones ===== */
 @media (min-width: 1024px) {
   body.sf-desk #histBody { display:flex; flex-direction:column; align-items:stretch; gap:18px; padding-top:8px; }
-  #dkHistK { margin:18px 0 18px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; }
-  #dkHistK .dk-kpi2 { padding:20px 24px !important; }
-  #dkHistK .dk-kpi2 .dk-kpi-v { margin-top:14px; }
+  #dkHistK { margin:30px 0 30px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:26px; }
+  #dkHistK .dk-kpi2 { padding:26px 32px 24px !important; min-height:218px; }
+  #dkHistK .dk-kpi2 .dk-kpi-v { margin-top:22px; }
   #dkHistT { padding:1.25rem 1.5rem 1rem; }
   #dkHistT .dk-inv-r { grid-template-columns:minmax(0,1.6fr) minmax(0,1.1fr) 100px 100px minmax(0,1.1fr) minmax(0,1fr) 96px !important; font-size:.9rem; }
   #dkHistT .dk-inv-r:not(.dk-ult-th):hover { background:rgb(var(--s-700) / .25); }
@@ -1223,12 +1223,14 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
   #dkHistK .dk-kpi-f { justify-content:space-between; align-items:flex-end; }
   #dkHistK .dk-hk-pie { display:flex; flex-direction:column; gap:4px; align-self:flex-end; min-width:0; }
   #dkHistK .dk-hk-n { font-size:.9rem !important; font-weight:700; color:rgb(var(--txt)) !important; }
-  #dkHistK .dk-hk-go { margin-left:auto; flex:none; width:36px; height:36px; border-radius:9999px; border:0; cursor:pointer; display:flex; align-items:center; justify-content:center; background:rgb(var(--acc)); color:rgb(var(--onacc)); transition:transform .15s, filter .15s; }
-  #dkHistK .dk-hk-go:hover { transform:translateX(2px) scale(1.06); filter:brightness(1.08); }
-  #dkHistK .dk-hk-go svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; }
+  #dkHistK .dk-hk-go { margin-left:auto; flex:none; width:auto; height:auto; padding:4px 0 4px 8px; border:0; background:none !important; box-shadow:none !important; cursor:pointer; display:flex; align-items:center; color:rgb(var(--acc)); transition:transform .15s; }
+  #dkHistK .dk-hk-go:hover { transform:translateX(4px); }
+  #dkHistK .dk-hk-go svg { width:28px; height:28px; fill:none; stroke:currentColor; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; }
   #dkHistK .dk-hk .dk-kpi-h { min-height:36px; }
+  #dkHistK .dk-hk-ico { display:block; line-height:0; margin:-6px -8px -12px 0; }
+  #dkHistK .dk-hk-ico svg { width:112px; height:86px; }
   body.sf-desk #histBody { gap:0; padding-top:0; }
-  body.sf-desk #histBody > .dk-hv-bar { position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:28px; padding:14px 0 14px; background:rgb(var(--s-900)); border-bottom:1px solid rgb(var(--line)); margin-bottom:18px; }
+  body.sf-desk #histBody > .dk-hv-bar { position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:28px; padding:16px 0 22px; background:rgb(var(--s-900)); border-bottom:1px solid rgb(var(--line)); margin-bottom:28px; }
   .dk-hv-bar .dk-volver { margin:0; flex:none; }
   .dk-hv-t { display:flex; align-items:center; gap:14px; min-width:0; }
   .dk-hv-ico { display:block; line-height:0; flex:none; }
@@ -1236,8 +1238,12 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
   .dk-hv-t b { display:block; font-size:1.3rem; font-weight:800; color:rgb(var(--txt)); line-height:1.15; }
   .dk-hv-t small { display:block; font-size:.82rem; color:rgb(var(--s-400)); margin-top:2px; }
   body.sf-desk #histBody > .dk-hv { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:0; align-items:stretch; }
-  .dk-hv-l { padding-right:22px; border-right:1px solid rgb(var(--line)); display:flex; flex-direction:column; gap:12px; min-height:420px; }
-  .dk-hv-r { padding-left:22px; display:flex; flex-direction:column; gap:12px; min-width:0; }
+  .dk-hv-l { position:sticky; top:122px; align-self:start; max-height:calc(100vh - 220px); overflow-y:auto; padding-right:22px; display:flex; flex-direction:column; gap:12px; }
+  .dk-hv-r { padding-left:22px; border-left:1px solid rgb(var(--line)); display:flex; flex-direction:column; gap:12px; min-width:0; }
+  .dk-hv-r .card-inv .space-y-1 { max-width:none; margin:6px 0 0; padding:14px max(0px, calc((100% - 330px) / 2)) 4px !important; display:flex; flex-direction:column; gap:7px; }
+  .dk-hv-r .card-inv .space-y-1 > div { font-size:.92rem !important; gap:28px; }
+  .dk-hv-r .card-inv .space-y-1 > div > span:first-child { color:rgb(var(--s-300)); }
+  .dk-hv-r .card-inv .space-y-1 > div > span:last-child { font-weight:700; }
   .dk-hv-vacio { min-height:300px; display:flex; align-items:center; justify-content:center; border:1px dashed rgb(var(--line)); border-radius:18px; color:rgb(var(--s-400)); font-size:.95rem; text-align:center; padding:24px; }
   #dkHistSeg { display:inline-flex; gap:4px; padding:4px; border-radius:14px; background:rgb(var(--s-900)); border:1px solid rgb(var(--line)); }
   #dkHistSeg button { border:0 !important; box-shadow:none !important; padding:8px 20px; border-radius:10px; font-size:.85rem; font-weight:600; color:rgb(var(--s-300)); background:transparent; cursor:pointer; transition:background .15s,color .15s; }
@@ -3914,6 +3920,44 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
       tarj('gan', 'Ganancias', 'Total ganado', money(tGan), ganH.length + ' cierre' + (ganH.length === 1 ? '' : 's'), SVG_PLANTA) +
       (ga.n ? tarj('act', 'Ganancias activas', 'Total ganado', ga.falta ? 'Calculando…' : money(ga.t), ga.n + ' en curso', SVG_GRAF) : '');
   }
+  // Web: todos los tickets de vencimientos juntos, uno al lado del otro
+  function abrirVencs() {
+    const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+    const lista = histRows.filter(abiertaH).map(r => ({ r, fin: dmyD(r.fechaFin), x: histGV[r.fila] })).filter(o => o.fin)
+      .sort((a, b) => a.fin.getTime() - b.fin.getTime());
+    if (!lista.length) return;
+    const nom = r => (window.sfPartirInst ? window.sfPartirInst(r.instrumento).nombre : r.instrumento) || r.instrumento;
+    const fk = (k, v, c) => v ? `<div class="flex justify-between gap-4 py-1.5 text-sm"><span class="text-slate-400 shrink-0">${k}</span><span class="${c || 'text-slate-100'} text-right break-words min-w-0 font-semibold">${v}</span></div>` : '';
+    const tk = o => {
+      const r = o.r, inv = Math.abs(Number(r.monto) || 0), g = o.x ? o.x.g : null, v = o.x ? o.x.v : null, d = Math.round((o.fin - hoy) / 864e5);
+      const part = window.sfPartirInst ? window.sfPartirInst(r.instrumento) : { nombre: r.instrumento, detalle: '' };
+      return `<div class="ticket" style="flex:0 0 330px;scroll-snap-align:start">
+        <div class="text-center"><div class="mx-auto flex items-center justify-center rounded-full text-3xl" style="width:3.8rem;height:3.8rem;background:rgb(var(--s-700) / .6)">${icoInvH(r)}</div>
+          <p class="mt-2 font-semibold text-white break-words">${esc(nom(r))}</p>
+          <p class="text-2xl font-extrabold mt-1 text-white">${money(inv)}</p>
+          <p class="text-xs font-bold mt-1" style="color:rgb(var(--acc))">${d <= 0 ? 'Vence hoy' : d === 1 ? 'Vence mañana' : 'Faltan ' + d + ' días'}</p></div>
+        <div class="grid grid-cols-2 gap-3 mt-4">
+          <div class="card p-3 text-center"><p class="text-[10px] uppercase tracking-wide text-slate-400">Ganado en pesos</p><p class="mt-1 text-sm font-bold text-pos">${g === null ? '…' : '+' + money(g)}</p></div>
+          <div class="card p-3 text-center"><p class="text-[10px] uppercase tracking-wide text-slate-400">Ganado en %</p><p class="mt-1 text-sm font-bold text-pos">${g === null || !inv ? '…' : '+' + (g / inv * 100).toFixed(2).replace('.', ',') + ' %'}</p></div></div>
+        <div class="tk-sep"></div>
+        <div>${fk('Detalle', esc(part.detalle || '')) + fk('Banco', esc(r.banco || 'Sin banco')) + fk('Inicio', esc(r.fecha)) + fk('Vencimiento', esc(r.fechaFin)) +
+          fk('TNA', r.pct ? String(Number((r.pct * 100).toFixed(2))).replace('.', ',') + ' %' : '') + fk('Capital invertido', money(inv)) + fk('Valor hoy', v === null ? '…' : money(v))}</div>
+        <div class="tk-sep"></div><p class="text-center text-sm font-semibold text-slate-300">Inversión en curso</p></div>`;
+    };
+    const ov = document.createElement('div');
+    ov.id = 'sfVencs'; ov.style.cssText = 'position:fixed;inset:0;z-index:140;display:flex;flex-direction:column;background:rgb(8 10 16 / .94)';
+    ov.innerHTML = `<div style="display:flex;align-items:center;gap:1rem;padding:1.1rem 2rem"><button type="button" data-x class="dk-volver" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg><span>Cerrar</span></button>
+      <p class="text-lg font-bold text-white" style="color:#fff">Próximos vencimientos · ${lista.length} ${lista.length === 1 ? 'inversión' : 'inversiones'}</p></div>
+      <div data-sc style="flex:1;min-height:0;display:flex;gap:22px;align-items:flex-start;overflow-x:auto;overflow-y:auto;padding:.5rem 2rem 2.5rem;scroll-snap-type:x proximity">${lista.map(tk).join('')}</div>`;
+    document.body.appendChild(ov);
+    const cerrar = () => { ov.remove(); document.removeEventListener('keydown', esc2); };
+    const esc2 = ev => { if (ev.key === 'Escape') cerrar(); };
+    document.addEventListener('keydown', esc2);
+    ov.addEventListener('click', ev => { if (ev.target === ov || ev.target.closest('[data-x]')) cerrar(); });
+    const sc = ov.querySelector('[data-sc]');
+    ov.addEventListener('click', ev => { if (ev.target === sc) cerrar(); });
+    sc.addEventListener('wheel', ev => { if (!ev.shiftKey && Math.abs(ev.deltaY) > Math.abs(ev.deltaX) && sc.scrollWidth > sc.clientWidth && sc.scrollHeight <= sc.clientHeight + 2) { sc.scrollLeft += ev.deltaY; ev.preventDefault(); } }, { passive: false });
+  }
   function vistaGanAct() {
     const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
     const ab = histRows.filter(abiertaH).map(r => ({ r, fin: dmyD(r.fechaFin), x: histGV[r.fila] }))
@@ -3929,7 +3973,8 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
         <p class="text-[11px] text-slate-400">${ga.n} en curso</p></div>`;
     if (prox) {
       const v = prox.x ? prox.x.v : Math.abs(Number(prox.r.monto) || 0), d = dias(prox);
-      html += `<div class="card card-inv cursor-pointer" data-fila="${prox.r.fila}" style="padding:1rem 1.1rem;border:1px solid rgb(var(--acc) / .5)">
+      const dkV = document.body.classList.contains('sf-desk');
+      html += `<div class="card ${dkV ? '' : 'card-inv '}cursor-pointer" ${dkV ? 'data-venc="1"' : 'data-fila="' + prox.r.fila + '"'} style="padding:1rem 1.1rem;border:1px solid rgb(var(--acc) / .5)">
         <p class="text-[11px] uppercase tracking-wider text-slate-400">Próximo vencimiento</p>
         <div class="flex items-center justify-between gap-2 mt-1"><span class="font-bold text-white truncate">${icoInvH(prox.r)} ${esc(nom(prox.r))}</span><span class="font-extrabold whitespace-nowrap" style="color:rgb(var(--acc))">${money(v)}</span></div>
         <p class="text-xs text-slate-400 mt-0.5">${esc(prox.r.banco || '')}</p>
@@ -4334,6 +4379,7 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
       }
       return;
     }
+    if (e.target.closest('[data-venc]')) return abrirVencs();
     const hv = e.target.closest('[data-hv]');
     if (hv) { histVista = hv.dataset.hv; histMes = null; histDia = null; return renderHist(); }
     const hm = e.target.closest('[data-hm]');
@@ -10593,20 +10639,22 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
     const usd = window.sfUsdTxt ? window.sfUsdTxt(tInv) : '';
     const k = (ico, col, tit, v, sub, cls) => '<div class="card dk-kpi dk-kpi2"><div class="dk-kpi-h" style="--ic:' + col + '">' + svg(ico) + '<span>' + tit + '</span></div><b class="dk-kpi-v">' + v + '</b><div class="dk-kpi-f"><small class="' + cls + '">' + sub + '</small></div></div>';
     const nI = H.rows.length, nG = H.gan.length;
-    const kh = (v, ico, col, tit, valor, pie, extra, cls, id) => '<div class="card dk-kpi dk-kpi2 dk-hk"><div class="dk-kpi-h" style="--ic:' + col + '">' + svg(ico) + '<span>' + tit + '</span>' +
+    const IC = window.sfHistIco || {};
+    const kh = (v, ico, col, tit, valor, pie, extra, cls, id, idx) => '<div class="card dk-kpi dk-kpi2 dk-hk"><div class="dk-kpi-h" style="--ic:' + col + '">' + svg(ico) + '<span>' + tit + '</span>' +
       '<button type="button" class="dk-hk-go" data-hv="' + v + '" aria-label="Ver ' + tit + '"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>' +
       '<b class="dk-kpi-v"' + (id ? ' id="' + id + '"' : '') + '>' + valor + '</b>' +
-      '<div class="dk-kpi-f"><div class="dk-hk-pie"><small class="dk-hk-n">' + pie + '</small>' + (extra ? '<small class="' + (cls || '') + '">' + extra + '</small>' : '') + '</div></div></div>';
+      '<div class="dk-kpi-f"><div class="dk-hk-pie"><small class="dk-hk-n">' + pie + '</small>' + (extra ? '<small' + (idx ? ' id="' + idx + '"' : '') + ' class="' + (cls || '') + '">' + extra + '</small>' : '') + '</div><span class="dk-hk-ico">' + (IC[v] || '') + '</span></div></div>';
     b.innerHTML = '<div id="dkHistK">' +
       kh('inv', 'inv', '#60a5fa', 'Total inversiones', pesos(tInv), nI + (nI === 1 ? ' inversión' : ' inversiones'), usd ? '≈ ' + usd + ' · dólar oficial' : '', '') +
       kh('gan', 'card', '#34d399', 'Ganancias', pesos(tGan), nG + (nG === 1 ? ' cierre' : ' cierres'), cap > 0 ? '+' + (tGan / cap * 100).toFixed(2).replace('.', ',') + ' % sobre capital' : '', 'text-emerald-400') +
-      kh('act', 'inv', '#34d399', 'Ganancias activas', '…', filas.filter(f => f.abierta).length + ' en curso', '', '', 'dkHistAct') + '</div>' +
+      kh('act', 'inv', '#34d399', 'Ganancias activas', '…', filas.filter(f => f.abierta).length + ' en curso', '…', 'text-emerald-400', 'dkHistAct', 'dkHistActPct') + '</div>' +
       '<section class="card" id="dkHistT"></section>';
     const pintarAct = () => {
       const el = $('dkHistAct'); if (!el) return;
       const ab = filas.filter(f => f.abierta); let t = 0, falta = 0;
       ab.forEach(f => { const v = (window.__dkHistGV || {})[f.r.fila]; if (typeof v === 'number') t += v; else falta++; });
       el.textContent = falta ? (ab.length ? 'Calculando…' : pesos(0)) : pesos(t);
+      const pc = $('dkHistActPct'); if (pc) pc.textContent = falta ? 'Calculando…' : (tInv > 0 ? (t >= 0 ? '+' : '') + (t / tInv * 100).toFixed(2).replace('.', ',') + ' % sobre capital' : '');
     };
     const T = $('dkHistT'); window.__dkHistF = window.__dkHistF || 'todas';
     const GV = window.__dkHistGV = window.__dkHistGV || {};
