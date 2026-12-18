@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v142';
+  window.SF_VERSION = 'v143';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -1825,6 +1825,11 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
 #dkCmpL .dk-cmp-seg.dk-mon button.on { background:rgb(var(--acc)); color:rgb(var(--onacc)); }
 
 body:not(.sf-desk) #dkWizR { display:none !important; }
+
+/* Editor de gasto fijo (web): ícono, nombre y monto centrados verticalmente */
+@media (min-width: 1024px) {
+  body.sf-desk .sf-fijo-ed .fe-head { display:flex !important; flex-direction:column; justify-content:center; align-items:center; text-align:center; }
+}
 /*DESK-CSS-END*/
 </style>
 
