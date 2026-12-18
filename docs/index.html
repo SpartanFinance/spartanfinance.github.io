@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v134';
+  window.SF_VERSION = 'v135';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -1209,7 +1209,7 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
 /* ===== Historial de inversiones ===== */
 @media (min-width: 1024px) {
   body.sf-desk #histBody { display:flex; flex-direction:column; align-items:stretch; gap:18px; padding-top:8px; }
-  #dkHistK { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; }
+  #dkHistK { margin:18px 0 18px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; }
   #dkHistK .dk-kpi2 { padding:20px 24px !important; }
   #dkHistK .dk-kpi2 .dk-kpi-v { margin-top:14px; }
   #dkHistT { padding:1.25rem 1.5rem 1rem; }
@@ -10579,7 +10579,7 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
       W.appendChild(L); W.appendChild(R);
       b.innerHTML = ''; b.appendChild(bar); b.appendChild(W);
     }
-    if (!b || !b.querySelector('[data-hv]')) return;
+    if (!b || !b.querySelector('[data-hv]') || b.querySelector('#dkHistK')) return;
     const H = window.__sfHist(), esc = window.sfEsc || (z => String(z)), hoy = new Date(), vig = r => !r.finalizada && (window.sfVigenteEn ? window.sfVigenteEn(r, hoy) : true);
     const nombre = r => (window.sfPartirInst ? window.sfPartirInst(r.instrumento).nombre : r.instrumento) || r.instrumento || '';
     const usados = new Set();
