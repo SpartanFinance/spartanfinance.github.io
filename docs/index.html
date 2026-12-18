@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v136';
+  window.SF_VERSION = 'v137';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -1209,7 +1209,7 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
 /* ===== Historial de inversiones ===== */
 @media (min-width: 1024px) {
   body.sf-desk #histBody { display:flex; flex-direction:column; align-items:stretch; gap:18px; padding-top:8px; }
-  #dkHistK { margin:30px 0 30px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:26px; }
+  #dkHistK { padding:32px 0 32px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:26px; }
   #dkHistK .dk-kpi2 { padding:26px 32px 24px !important; min-height:218px; }
   #dkHistK .dk-kpi2 .dk-kpi-v { margin-top:22px; }
   #dkHistT { padding:1.25rem 1.5rem 1rem; }
@@ -1230,20 +1230,23 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
   #dkHistK .dk-hk-ico { display:block; line-height:0; margin:-6px -8px -12px 0; }
   #dkHistK .dk-hk-ico svg { width:112px; height:86px; }
   body.sf-desk #histBody { gap:0; padding-top:0; }
-  body.sf-desk #histBody > .dk-hv-bar { position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:28px; padding:16px 0 22px; background:rgb(var(--s-900)); border-bottom:1px solid rgb(var(--line)); margin-bottom:28px; }
+  body.sf-desk #histBody > .dk-hv-bar { position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:28px; padding:16px 0 22px; background:rgb(var(--s-900)); border-bottom:1px solid rgb(var(--line)); margin-bottom:0; }
   .dk-hv-bar .dk-volver { margin:0; flex:none; }
   .dk-hv-t { display:flex; align-items:center; gap:14px; min-width:0; }
   .dk-hv-ico { display:block; line-height:0; flex:none; }
   .dk-hv-ico svg { width:70px; height:54px; }
   .dk-hv-t b { display:block; font-size:1.3rem; font-weight:800; color:rgb(var(--txt)); line-height:1.15; }
   .dk-hv-t small { display:block; font-size:.82rem; color:rgb(var(--s-400)); margin-top:2px; }
-  body.sf-desk #histBody > .dk-hv { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:0; align-items:stretch; }
+  body.sf-desk #histBody > .dk-hv { padding-top:34px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:0; align-items:stretch; }
   .dk-hv-l { position:sticky; top:122px; align-self:start; max-height:calc(100vh - 220px); overflow-y:auto; padding-right:22px; display:flex; flex-direction:column; gap:12px; }
   .dk-hv-r { padding-left:22px; border-left:1px solid rgb(var(--line)); display:flex; flex-direction:column; gap:12px; min-width:0; }
   .dk-hv-r .card-inv .space-y-1 { max-width:none; margin:6px 0 0; padding:14px max(0px, calc((100% - 330px) / 2)) 4px !important; display:flex; flex-direction:column; gap:7px; }
   .dk-hv-r .card-inv .space-y-1 > div { font-size:.92rem !important; gap:28px; }
   .dk-hv-r .card-inv .space-y-1 > div > span:first-child { color:rgb(var(--s-300)); }
   .dk-hv-r .card-inv .space-y-1 > div > span:last-child { font-weight:700; }
+  .dk-hv-r .dk-dias { display:block !important; position:absolute; left:50%; transform:translateX(-50%); font-size:.82rem; font-weight:700; color:rgb(var(--acc)); background:rgb(var(--acc) / .12); padding:3px 12px; border-radius:9999px; white-space:nowrap; }
+  .dk-hv-r .card-inv > .flex:first-child { position:relative; }
+  .dk-hv-l .dk-prox-f { text-align:center; }
   .dk-hv-vacio { min-height:300px; display:flex; align-items:center; justify-content:center; border:1px dashed rgb(var(--line)); border-radius:18px; color:rgb(var(--s-400)); font-size:.95rem; text-align:center; padding:24px; }
   #dkHistSeg { display:inline-flex; gap:4px; padding:4px; border-radius:14px; background:rgb(var(--s-900)); border:1px solid rgb(var(--line)); }
   #dkHistSeg button { border:0 !important; box-shadow:none !important; padding:8px 20px; border-radius:10px; font-size:.85rem; font-weight:600; color:rgb(var(--s-300)); background:transparent; cursor:pointer; transition:background .15s,color .15s; }
@@ -3923,9 +3926,10 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
   // Web: todos los tickets de vencimientos juntos, uno al lado del otro
   function abrirVencs() {
     const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
-    const lista = histRows.filter(abiertaH).map(r => ({ r, fin: dmyD(r.fechaFin), x: histGV[r.fila] })).filter(o => o.fin)
+    const todas = histRows.filter(abiertaH).map(r => ({ r, fin: dmyD(r.fechaFin), x: histGV[r.fila] })).filter(o => o.fin && o.fin >= hoy)
       .sort((a, b) => a.fin.getTime() - b.fin.getTime());
-    if (!lista.length) return;
+    if (!todas.length) return;
+    const lista = todas.filter(o => o.fin.getTime() === todas[0].fin.getTime());     // solo las que vencen ese mismo día
     const nom = r => (window.sfPartirInst ? window.sfPartirInst(r.instrumento).nombre : r.instrumento) || r.instrumento;
     const fk = (k, v, c) => v ? `<div class="flex justify-between gap-4 py-1.5 text-sm"><span class="text-slate-400 shrink-0">${k}</span><span class="${c || 'text-slate-100'} text-right break-words min-w-0 font-semibold">${v}</span></div>` : '';
     const tk = o => {
@@ -3945,9 +3949,9 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
         <div class="tk-sep"></div><p class="text-center text-sm font-semibold text-slate-300">Inversión en curso</p></div>`;
     };
     const ov = document.createElement('div');
-    ov.id = 'sfVencs'; ov.style.cssText = 'position:fixed;inset:0;z-index:140;display:flex;flex-direction:column;background:rgb(8 10 16 / .94)';
+    ov.id = 'sfVencs'; ov.style.cssText = 'position:fixed;inset:0;z-index:140;display:flex;flex-direction:column;background:rgb(8 10 16 / .985)';
     ov.innerHTML = `<div style="display:flex;align-items:center;gap:1rem;padding:1.1rem 2rem"><button type="button" data-x class="dk-volver" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg><span>Cerrar</span></button>
-      <p class="text-lg font-bold text-white" style="color:#fff">Próximos vencimientos · ${lista.length} ${lista.length === 1 ? 'inversión' : 'inversiones'}</p></div>
+      <p class="text-lg font-bold text-white" style="color:#fff">Vencen el ${lista[0].r.fechaFin} · ${lista.length} ${lista.length === 1 ? 'inversión' : 'inversiones'}</p></div>
       <div data-sc style="flex:1;min-height:0;display:flex;gap:22px;align-items:flex-start;overflow-x:auto;overflow-y:auto;padding:.5rem 2rem 2.5rem;scroll-snap-type:x proximity">${lista.map(tk).join('')}</div>`;
     document.body.appendChild(ov);
     const cerrar = () => { ov.remove(); document.removeEventListener('keydown', esc2); };
@@ -3978,7 +3982,7 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
         <p class="text-[11px] uppercase tracking-wider text-slate-400">Próximo vencimiento</p>
         <div class="flex items-center justify-between gap-2 mt-1"><span class="font-bold text-white truncate">${icoInvH(prox.r)} ${esc(nom(prox.r))}</span><span class="font-extrabold whitespace-nowrap" style="color:rgb(var(--acc))">${money(v)}</span></div>
         <p class="text-xs text-slate-400 mt-0.5">${esc(prox.r.banco || '')}</p>
-        <p class="text-sm font-semibold text-slate-200 mt-1">${prox.r.fechaFin} · ${d <= 0 ? 'vence hoy' : d === 1 ? 'mañana' : 'faltan ' + d + ' días'}</p></div>`;
+        <p class="dk-prox-f text-sm font-semibold text-slate-200 mt-1">${prox.r.fechaFin} · ${d <= 0 ? 'vence hoy' : d === 1 ? 'mañana' : 'faltan ' + d + ' días'}</p></div>`;
     }
     let mesAct = '';
     ab.forEach(o => {
@@ -3989,6 +3993,7 @@ body.sf-mb-home:not(.sf-desk):not(.sf-fuera) #titulo { display:none; }
       html += `<div class="card card-inv p-4 space-y-2 cursor-pointer" data-fila="${r.fila}">
         <div class="flex justify-between items-center gap-2">
           <span class="flex items-center gap-2.5 min-w-0"><span class="flex items-center justify-center rounded-xl text-xl shrink-0" style="width:2.4rem;height:2.4rem;background:rgb(var(--s-700) / .6)">${icoInvH(r)}</span><span class="font-semibold text-slate-100 truncate">${esc(nom(r))}</span></span>
+          ${d === null ? '' : `<span class="dk-dias" style="display:none">${d <= 0 ? 'Vence hoy' : d === 1 ? 'Vence mañana' : 'Faltan ' + d + ' días'}</span>`}
           <span class="font-bold whitespace-nowrap text-pos">${g === null ? '…' : '+' + money(g)}</span></div>
         <p class="text-xs text-slate-400 truncate">${esc(r.banco || 'Sin banco')}${window.sfPartirInst && window.sfPartirInst(r.instrumento).detalle ? ' · ' + esc(window.sfPartirInst(r.instrumento).detalle) : ''}</p>
         <div class="space-y-1 pt-1" style="border-top:1px solid rgb(var(--s-700) / .7)">
