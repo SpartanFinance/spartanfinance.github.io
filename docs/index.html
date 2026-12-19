@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v154';
+  window.SF_VERSION = 'v155';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -1872,7 +1872,7 @@ body:not(.sf-desk) #dkWizR { display:none !important; }
 /* Historial · tiles de próximos vencimientos: en la web la fecha va centrada en la fila */
 body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%); margin-left:0 !important; }
 
-  body.sf-desk #pantNotif .flex-1.overflow-y-auto > div { display:grid; grid-template-columns:minmax(300px,5fr) 7fr; gap:18px; align-items:start; }
+  body.sf-desk #pantNotif .flex-1.overflow-y-auto > div { display:grid; grid-template-columns:minmax(300px,5fr) 7fr; gap:18px; align-items:stretch; }
   body.sf-desk #pantNotif .flex-1.overflow-y-auto > div > * { grid-column:auto; }
   body.sf-desk #pantNotif [data-p="cuerpo"] { padding-top:20px; }
   body.sf-desk #pantNotif .nt-cards { display:flex; flex-direction:column; gap:10px; }
@@ -1883,7 +1883,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   body.sf-desk #pantNotif .nt-bell svg { width:24px; height:24px; }
   body.sf-desk #pantNotif .nt-row { padding:.55rem 0; }
   body.sf-desk #pantNotif .nt-ic { width:2.1rem; height:2.1rem; font-size:1rem; }
-  body.sf-desk #pantNotif #ntInbox { padding:1rem 1.2rem; max-height:calc(100vh - 150px); overflow-y:auto; }
+  body.sf-desk #pantNotif #ntInbox { padding:1rem 1.2rem; margin:0 !important; align-self:stretch; height:0; min-height:100%; overflow-y:auto; }
   body.sf-desk #pantNotif .nt-hero { padding:2rem; }
 /*DESK-CSS-END*/
 </style>
