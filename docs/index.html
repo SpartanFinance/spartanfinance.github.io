@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v155';
+  window.SF_VERSION = 'v156';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -381,6 +381,7 @@
   @keyframes ntflap { 0%,60%,100% { transform:scaleY(1); } 75% { transform:scaleY(-.55) translateY(-1px); } }
   @media (prefers-reduced-motion: reduce) { .nt-env, .nt-flap { animation:none; } }
   .nt-lista { padding:1.1rem 1.1rem .5rem; }
+  .av-reenv:hover { border-color:rgb(var(--acc) / .6); }
   .av-lbl { display:flex; justify-content:space-between; align-items:center; margin-bottom:.4rem; font-size:.8rem; color:rgb(var(--s-300)); } .av-lbl b { color:rgb(var(--acc)); font-size:.75rem; }
   .av-dest { border-radius:1rem; border:1px solid rgb(var(--line)); background:rgb(var(--s-800)); overflow:hidden; }
   .av-dest-h { display:flex; gap:.5rem; padding:.55rem; border-bottom:1px solid rgb(var(--line) / .7); }
@@ -1878,6 +1879,17 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   body.sf-desk #pantNotif .nt-cards { display:flex; flex-direction:column; gap:10px; }
   body.sf-desk #pantNotif #ntInbox .av-tabs, body.sf-desk #pantNotif #ntInbox .av-enviarbtn, body.sf-desk #pantNotif #ntInbox .av-volver { display:none; }
   body.sf-desk #pantNotif #ntTop { gap:14px; }
+  body.sf-desk #pantNotif #ntInbox .av-form { display:flex; flex-direction:column; height:100%; gap:18px; margin:0; }
+  body.sf-desk #pantNotif #ntInbox .av-form > * { margin:0 !important; }
+  body.sf-desk #pantNotif #ntInbox .av-paraw { flex:1.4; display:flex; flex-direction:column; min-height:0; }
+  body.sf-desk #pantNotif #ntInbox .av-dest { flex:1; display:flex; flex-direction:column; min-height:0; }
+  body.sf-desk #pantNotif #ntInbox .av-dest-l { flex:1; max-height:none; display:grid; grid-template-columns:1fr 1fr; align-content:start; gap:0; padding:0; }
+  body.sf-desk #pantNotif #ntInbox .av-u { border-radius:0; padding:.7rem .9rem; border-bottom:1px dotted rgb(var(--s-500) / .7); }
+  body.sf-desk #pantNotif #ntInbox .av-u:nth-child(odd) { border-right:1px dotted rgb(var(--s-500) / .7); }
+  body.sf-desk #pantNotif #ntInbox .av-msg { flex:1; display:flex; flex-direction:column; min-height:9rem; }
+  body.sf-desk #pantNotif #ntInbox .av-msg textarea { flex:1; resize:none; }
+  body.sf-desk #pantNotif #ntInbox #avTxt::placeholder { text-align:center; }
+  body.sf-desk #pantNotif #ntInbox .av-form > button[data-av="enviar-ok"] { padding:1rem; }
   body.sf-desk #pantNotif .nt-hero { padding:1rem 1.2rem; flex-direction:row; flex-wrap:wrap; justify-content:center; gap:.6rem 1rem; }
   body.sf-desk #pantNotif .nt-bell { width:3rem; height:3rem; }
   body.sf-desk #pantNotif .nt-bell svg { width:24px; height:24px; }
@@ -7934,14 +7946,16 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
       <button type="button" data-av="tab-enviadas" class="py-1.5 rounded-full text-xs font-semibold ${avTab === 'enviadas' ? on : off}">Enviadas</button></div>`;
   }
   // Historial de las notificaciones que envió el administrador
+  let avEnvLista = [];
   function vistaEnviadas() {
     avTab = 'enviadas';
     avTitulo.textContent = 'Notificaciones';
     avBody.innerHTML = pestanasAvisos() + sfCarga();
     gsRun
       .withSuccessHandler(lista => {
+        avEnvLista = lista;
         avBody.innerHTML = pestanasAvisos() +
-          `<button type="button" data-av="enviar" class="mb-3 w-full py-2.5 rounded-xl bg-emerald-400 text-onacc text-sm font-bold">✉️ Enviar notificación</button>` +
+          (avK === 'screen' && lista.length ? `<button type="button" data-av="reenviar" class="av-reenviar mb-3 w-full py-2.5 rounded-xl bg-emerald-400 text-onacc text-sm font-bold">↻ Reenviar notificación</button>` : '') +
           (lista.length ? `<div class="space-y-2">${lista.slice(0, avLim).map(a => `
             <div class="rounded-2xl bg-slate-900/60 p-3">
               <div class="flex items-start gap-2">
@@ -8026,7 +8040,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     }).withFailureHandler(err => { avBody.innerHTML = `<p class="py-6 text-center text-sm text-rose-400">${esc(limpio(err))}</p>`; }).avisosPapelera();
   }
 
-  function vistaEnviar() {
+  function vistaEnviar(pre) {
     avTitulo.textContent = 'Enviar notificación';
     avBody.innerHTML = sfCarga();
     gsRun
@@ -8034,17 +8048,22 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
         const dest = res.usuarios.filter(u => u.activo && u.usuario !== SF.usuario);
         avSel = new Set(); avDestN = dest.length;
         avBody.innerHTML = `
-          <div class="space-y-3">
-            <div><div class="av-lbl"><span>Para</span><b id="avCnt">Ninguno seleccionado</b></div>
+          <div class="av-form space-y-3">
+            <div class="av-paraw"><div class="av-lbl"><span>Para</span><b id="avCnt">Ninguno seleccionado</b></div>
               <div class="av-dest">
                 <div class="av-dest-h"><input id="avBuscar" type="text" autocomplete="off" placeholder="Buscar usuario…"><button type="button" data-av="sel-todos" id="avTodos">Elegir todos</button></div>
                 <div class="av-dest-l">${dest.length ? dest.map(u => `<button type="button" data-av="sel" data-u="${esc(u.usuario)}" class="av-u"><span class="av-av">${esc(String(u.usuario).charAt(0).toUpperCase())}</span><span class="av-n">${esc(u.usuario)}</span><span class="av-ck"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>`).join('') : '<p class="py-6 text-center text-sm text-slate-400">No hay otros usuarios activos.</p>'}</div>
               </div></div>
             <label class="block"><span>Título</span><input id="avTit" type="text" maxlength="80" autocomplete="off" placeholder="Ej: Novedades"></label>
-            <label class="block"><span>Mensaje</span><textarea id="avTxt" rows="4" maxlength="500" placeholder="Escribí el mensaje…"></textarea></label>
+            <label class="block av-msg"><span>Mensaje</span><textarea id="avTxt" rows="4" maxlength="500" placeholder="Escribí el mensaje…"></textarea></label>
             <button type="button" data-av="enviar-ok" class="w-full py-3 rounded-xl bg-emerald-400 text-onacc font-bold">Enviar</button>
             <button type="button" data-av="lista" class="av-volver w-full py-3 rounded-xl border border-slate-600 text-slate-200 font-semibold">Volver</button>
           </div>`;
+        if (pre) {   // reenvío: ya vienen cargados el título, el mensaje y el destinatario original
+          avBody.querySelector('#avTit').value = pre.titulo || ''; avBody.querySelector('#avTxt').value = pre.texto || '';
+          if (pre.para === '@todos') dest.forEach(u => avSel.add(u.usuario)); else if (dest.some(u => u.usuario === pre.para)) avSel.add(pre.para);
+          avSelPintar();
+        }
       })
       .withFailureHandler(err => { avBody.innerHTML = `<p class="py-6 text-center text-sm text-rose-400">${esc(limpio(err))}</p>`; })
       .adminListar();
@@ -8070,6 +8089,14 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     switch (b.dataset.av) {
       case 'vermas': { cerrarAvisos(); const d = document.querySelector('#drawer [data-drawer="notificaciones"]'); if (d) d.click(); return; }
       case 'enviar': return vistaEnviar();
+      case 'reenviar':
+        avBody.innerHTML = pestanasAvisos() + `<p class="mb-2 text-sm font-semibold text-white">Elegí la notificación que querés reenviar</p><div class="space-y-2">${avEnvLista.map(a => `
+          <button type="button" data-av="reenv-sel" data-id="${a.id}" class="av-reenv w-full text-left rounded-2xl bg-slate-900/60 p-3 border border-transparent">
+            <b class="block text-sm text-white">${esc(a.titulo)}</b><span class="block mt-1 text-xs text-slate-300 break-words">${esc(a.texto)}</span>
+            <small class="block mt-1 text-[10px] text-slate-500">Para: ${a.para === '@todos' ? 'todos los usuarios' : esc(a.para)} · ${fechaCorta(a.fecha)}</small></button>`).join('')}</div>
+          <button type="button" data-av="lista" class="mt-3 w-full py-2.5 rounded-xl border border-slate-600 text-slate-200 text-sm font-semibold">Cancelar</button>`;
+        return;
+      case 'reenv-sel': { const a = avEnvLista.find(x => String(x.id) === String(b.dataset.id)); if (a) vistaEnviar({ titulo: a.titulo, texto: a.texto, para: a.para }); return; }
       case 'sel': { const u = b.dataset.u; avSel.has(u) ? avSel.delete(u) : avSel.add(u); return avSelPintar(); }
       case 'sel-todos': { if (avSel.size === avDestN) avSel.clear(); else avBody.querySelectorAll('.av-u').forEach(x => avSel.add(x.dataset.u)); return avSelPintar(); }
       case 'borrar':
