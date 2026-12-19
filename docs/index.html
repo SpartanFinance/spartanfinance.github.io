@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v164';
+  window.SF_VERSION = 'v165';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -1922,6 +1922,11 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   body.sf-desk form.card:has(.sfav-dd) > div.grid { grid-column:1 / -1; order:70; grid-template-columns:1fr 1fr; width:100%; max-width:420px; justify-self:end; margin:6px 0 0 !important; }
   body.sf-desk form.card:has(.sfav-dd) .sfav-grid { grid-template-columns:repeat(11, 1fr); gap:8px; }
   body.sf-desk form.card:has(.sfav-dd) .sfav-b svg:not(.x) { width:100%; height:auto; }
+  /* Sin destellos de la pantalla vieja: mientras el diseño de escritorio no está armado, el contenido del celular queda oculto (el "Cargando" se ve) */
+  body.sf-desk #pantComp .flex-1.overflow-y-auto > div:not(:has(#dkCmpL)) > *:not(.sf-load) { visibility:hidden; }
+  body.sf-desk #pantMetas [data-p="cuerpo"]:not(:has(#dkMetW)) > *:not(.sf-load) { visibility:hidden; }
+  body.sf-desk #pantRegla [data-p="cuerpo"]:not(:has(#dkRegW)) > *:not(.sf-load) { visibility:hidden; }
+  body.sf-desk #pantPrest [data-p="cuerpo"]:not(:has(#dkPreW)) > *:not(.sf-load) { visibility:hidden; }
 /*DESK-CSS-END*/
 </style>
 
@@ -6692,7 +6697,9 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
 <script>
 (function () {
   const DURACION = 1000;
-  const VENTANA = 2500;      // tiempo (ms) desde que abre la app en que los números nuevos todavía cuentan
+  const VENTANA = 2500;
+  const VENTANA_PANT = 12000;   // cuánto tiempo, desde que se abre una pantalla, siguen contando los números que llegan
+  const apertura = new Map();  // id de pantalla -> momento en que se abrió      // tiempo (ms) desde que abre la app en que los números nuevos todavía cuentan
 
   const PANTALLAS = ['tab-home', 'tab-stats', 'tab-invest', 'tab-nuevo', 'tab-cuotas',
     'pantTarj', 'pantMov', 'pantComp', 'pantMetas', 'pantPrest', 'pantSim', 'modalDet', 'modalHist', 'modalRes', 'modalRet', 'modalGas',
@@ -6707,7 +6714,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   // Primera vez que se abre una pantalla: sus números cuentan de 0 al valor final
   function habilitar(el) {
     if (!el || !el.id || habilitadas.has(el.id)) return;
-    habilitadas.add(el.id);
+    habilitadas.add(el.id); apertura.set(el.id, performance.now());
     activo = true;
     hasta = Math.max(hasta, performance.now() + 3500);
     el.querySelectorAll('*').forEach(x => { if (!x.children.length) animar(x); });
@@ -6757,7 +6764,8 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   }
 
   const esNumero = p => p.render !== undefined;
-  const textoCon = (partes, e) => partes.map(p => (esNumero(p) ? p.render(p.v * e) : p.s)).join('');
+  const valorEn = (p, e) => (p.v0 || 0) + (p.v - (p.v0 || 0)) * e;
+  const textoCon = (partes, e) => partes.map(p => (esNumero(p) ? p.render(valorEn(p, e)) : p.s)).join('');
 
   function animar(el) {
     if (el.closest && el.closest('#mLista')) return;   // la lista de movimientos no se anima (cientos de filas)
@@ -6773,19 +6781,28 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     // desde donde iba en lugar de arrancar de nuevo; si ya terminó, queda con su valor final.
     const k = clave(el, original);
     const ahora0 = performance.now();
+    // Si el número ya venía contando (llegaron datos nuevos mientras tanto), sigue desde el valor que mostraba hasta el nuevo,
+    // sin volver a 0: así no "sube, baja y se acomoda".
+    const prev = el._sfPrev; el._sfPrev = null;
+    const nums = partes.filter(esNumero);
+    const sigue = !!(prev && prev.length === nums.length);
+    if (sigue) nums.forEach((p, i) => { p.v0 = prev[i]; });
+    const dur = sigue ? 700 : DURACION;
     let t0 = iniciados.get(k);
-    if (t0 === undefined) { t0 = ahora0; iniciados.set(k, t0); }
-    if (ahora0 - t0 >= DURACION) { animando.delete(el); return; }
+    if (t0 === undefined || sigue) { t0 = ahora0; iniciados.set(k, t0); }
+    if (ahora0 - t0 >= dur) { animando.delete(el); return; }
 
-    const progreso = ahora => 1 - Math.pow(1 - Math.min(1, (ahora - t0) / DURACION), 3);
-    const estado = { id: null, last: textoCon(partes, progreso(ahora0)) };
+    const progreso = ahora => 1 - Math.pow(1 - Math.min(1, (ahora - t0) / dur), 3);
+    const actuales = e => nums.map(p => valorEn(p, e));
+    const estado = { id: null, last: textoCon(partes, progreso(ahora0)), cur: actuales(progreso(ahora0)), fin: original };
     animando.set(el, estado);
     el.textContent = estado.last;
 
     const paso = ahora => {
       if (el.textContent !== estado.last) { estado.id = null; return; }   // otro código lo cambió: no pisarlo
-      const p = Math.min(1, (ahora - t0) / DURACION);
+      const p = Math.min(1, (ahora - t0) / dur);
       estado.last = p < 1 ? textoCon(partes, progreso(ahora)) : original;
+      estado.cur = p < 1 ? actuales(progreso(ahora)) : nums.map(x => x.v);
       el.textContent = estado.last;
       estado.id = p < 1 ? requestAnimationFrame(paso) : null;
     };
@@ -6793,14 +6810,19 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   }
 
   function revisar(el) {
-    if (!activo || performance.now() > hasta) return;
+    if (!activo) return;
     if (!el || el.nodeType !== 1 || el.children.length) return;
     const pant = el.closest(SELECTOR_PANTALLAS);
     if (!pant || !habilitadas.has(pant.id)) return;   // solo números de pantallas ya abiertas
+    // cada pantalla cuenta durante unos segundos desde que se abre (los datos pueden tardar en llegar)
+    if (performance.now() - (apertura.get(pant.id) || 0) > VENTANA_PANT) return;
+    // en la versión de escritorio, lo que está oculto es solo la fuente de los paneles espejo: se deja con su valor final
+    if (document.body.classList.contains('sf-desk') && !el.getClientRects().length) return;
     const estado = animando.get(el);
     if (estado && el.textContent === estado.last) return;
     if (estado) {
       if (estado.id) cancelAnimationFrame(estado.id);
+      el._sfPrev = estado.cur || null;
       animando.delete(el);
     }
     animar(el);
@@ -6817,7 +6839,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     activo = true;
     hasta = performance.now() + VENTANA;
     window.__contadoresListos = true;
-    habilitadas.clear();
+    habilitadas.clear(); apertura.clear();
     PANTALLAS.forEach(id => { const el = document.getElementById(id); if (visible(el)) habilitar(el); });
   };
   // Detecta cuándo se abre cada pantalla (pestañas, pantallas y ventanas)
@@ -6830,7 +6852,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'style'] });
 
   new MutationObserver(muts => {
-    if (!activo || performance.now() > hasta) return;
+    if (!activo) return;
     muts.forEach(m => {
       if (m.type === 'characterData') {
         revisar(m.target.parentElement);
@@ -10524,7 +10546,11 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
             (v, ok, ko) => gsRun.withSuccessHandler(() => ok()).withFailureHandler(ko).adminRestablecer(u.usuario, v.c));
         } else if (a === 'email') {
           formulario('Gmail de ' + u.usuario, [{ id: 'email', label: 'Gmail (tunombre@gmail.com)', type: 'email', valor: u.email || '' }],
-            (v, ok, ko) => gsRun.withSuccessHandler(() => ok(cargarUsuariosPant)).withFailureHandler(ko).adminEmail(u.usuario, v.email));
+            (v, ok, ko) => gsRun.withSuccessHandler(r => ok(() => {
+              cargarUsuariosPant();
+              toast(r && r.compartida ? 'Gmail actualizado. Su planilla (con todos sus datos) ya está compartida con el Gmail nuevo' + (r.quitado ? ' y se le quitó el acceso al viejo.' : '.')
+                : r && !r.conPlanilla ? 'Gmail actualizado. Se le comparte su planilla cuando entre por primera vez.' : 'Gmail actualizado, pero no se pudo compartir la planilla. Probá de nuevo o revisá que sea un Gmail válido.', !!(r && (r.compartida || !r.conPlanilla)));
+            })).withFailureHandler(ko).adminEmail(u.usuario, v.email));
         } else if (a === 'cobrar') {
           formulario('Cobrar · ' + u.usuario, [
             { id: 'monto', label: 'Monto mensual a cobrar ($) · 0 para dejar de cobrar', miles: true, valor: u.cobro && u.cobro.monto ? u.cobro.monto : '' },
