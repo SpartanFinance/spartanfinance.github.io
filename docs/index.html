@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v156';
+  window.SF_VERSION = 'v158';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -369,6 +369,9 @@
   @media (prefers-reduced-motion: reduce) { .sp-ring { animation:none; } }
   .sp-neon-by { position:absolute; left:0; right:0; bottom:7%; margin:0; text-align:center; font-size:.8rem; letter-spacing:.12em; color:#39FF14; text-shadow:0 0 12px rgb(57 255 20 / .4); }
   @media (max-width:360px) { .sp-nombre { font-size:1.8rem; } }
+  .udet-sep { display:none; }
+  .sfav-grid { margin-top:.25rem; }
+  #lgAv .sfav-b svg { width:56px; height:56px; }
   .nt-cards { display:none; }
   .nt-card { display:flex; align-items:center; gap:.8rem; width:100%; padding:.8rem 1rem; border-radius:1.1rem; background:rgb(var(--s-800)); border:1px solid rgb(var(--line)); color:inherit; cursor:pointer; text-align:left; transition:border-color .15s, background .15s; }
   .nt-card:hover { border-color:rgb(var(--acc) / .6); }
@@ -1888,6 +1891,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   body.sf-desk #pantNotif #ntInbox .av-u:nth-child(odd) { border-right:1px dotted rgb(var(--s-500) / .7); }
   body.sf-desk #pantNotif #ntInbox .av-msg { flex:1; display:flex; flex-direction:column; min-height:9rem; }
   body.sf-desk #pantNotif #ntInbox .av-msg textarea { flex:1; resize:none; }
+  body.sf-desk #pantNotif #ntInbox #avTxt { text-align:center; line-height:1.5; }
   body.sf-desk #pantNotif #ntInbox #avTxt::placeholder { text-align:center; }
   body.sf-desk #pantNotif #ntInbox .av-form > button[data-av="enviar-ok"] { padding:1rem; }
   body.sf-desk #pantNotif .nt-hero { padding:1rem 1.2rem; flex-direction:row; flex-wrap:wrap; justify-content:center; gap:.6rem 1rem; }
@@ -1897,6 +1901,14 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   body.sf-desk #pantNotif .nt-ic { width:2.1rem; height:2.1rem; font-size:1rem; }
   body.sf-desk #pantNotif #ntInbox { padding:1rem 1.2rem; margin:0 !important; align-self:stretch; height:0; min-height:100%; overflow-y:auto; }
   body.sf-desk #pantNotif .nt-hero { padding:2rem; }
+
+  body.sf-desk .dk-av.dk-av-img { background:transparent !important; padding:0 !important; overflow:visible; }
+  body.sf-desk .dk-av.dk-av-img > svg { width:100%; height:100%; }
+  body.sf-desk .dk-usu-c { position:relative; }
+  body.sf-desk .dk-mas { position:absolute; right:14px; bottom:14px; width:30px; height:30px; border-radius:50%; display:grid; place-items:center; font-size:1.3rem; line-height:1; font-weight:600; color:rgb(var(--acc)); background:rgb(var(--acc) / .12); border:1px solid rgb(var(--acc) / .45); cursor:pointer; }
+  body.sf-desk .dk-mas:hover { background:rgb(var(--acc)); color:rgb(var(--onacc)); }
+  body.sf-desk .dk-usu-c .dk-usu-a { padding-right:44px; }
+  body.sf-desk .udet-sep { display:block; align-self:stretch; height:0; flex:none; border-top:1px solid rgb(var(--line)); margin:.1rem 0; }
 /*DESK-CSS-END*/
 </style>
 
@@ -2026,6 +2038,11 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
             <button id="lgOjo2" type="button" aria-label="Mostrar contraseña" data-ojo="lgPass2" class="ojo-btn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg></button>
           </div>
         </label>
+        <label class="block"><span>Nombre y apellido</span>
+          <input id="lgNombre" name="nombre" type="text" autocomplete="name" maxlength="60" placeholder="Ej: Matías Gallardo">
+        </label>
+        <div><span class="text-xs text-slate-300">Elegí tu imagen de seguridad</span>
+          <div id="lgAv" class="mt-2"></div><input id="lgImg" type="hidden"></div>
         <label class="block"><span>Tu Gmail</span>
           <input id="lgEmail" name="email" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="tunombre@gmail.com">
         </label>
@@ -6926,13 +6943,15 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   function entrarApp(info) {
     saldoOculto = true; try { pintarSaldo(); } catch (_) {}
     { const du = document.querySelector('[data-drawer=usuarios]'); if (du) du.style.display = info.rol === 'admin' ? '' : 'none'; }
-    SF.usuario = info.usuario; SF.rol = info.rol; SF.planilla = info.planilla || ''; SF.esMaestra = !!info.esMaestra; SF.email = info.email || '';
+    SF.usuario = info.usuario; SF.rol = info.rol; SF.planilla = info.planilla || ''; SF.esMaestra = !!info.esMaestra; SF.email = info.email || ''; SF.nombre = info.nombre || ''; SF.imagen = info.imagen || '';
     document.body.classList.remove('sf-fuera');
     g('btnMenu').classList.remove('hidden');
     g('btnCampana').classList.remove('hidden');
     g('drawerAvatar').textContent = info.usuario.charAt(0);
     g('drawerUsuario').textContent = info.usuario;
     g('drawerRol').textContent = info.rol === 'admin' ? '🛡️ Administrador' : 'Usuario';
+    pintarAvatares();
+    setTimeout(() => { if (!SF.nombre) pedirNombre(); }, 1200);
     arrancar();
     actualizarCampana();
     setTimeout(revisarCierres, 1500);
@@ -7085,6 +7104,8 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     }, 700);
   }
 
+  const pintarLgAv = () => { try { if (window.sfAvGrid && !g('lgAv').firstChild) g('lgAv').innerHTML = window.sfAvGrid('', 'lgImg'); } catch (_) { } };
+  pintarLgAv(); window.addEventListener('load', pintarLgAv); setTimeout(pintarLgAv, 400);
   g('lgForm').addEventListener('submit', e => {
     e.preventDefault();
     const u = g('lgUser').value.trim(), p = g('lgPass').value, rec = g('lgRec').checked;
@@ -7094,6 +7115,9 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     if (modoRegistro) {
       if (p !== g('lgPass2').value) return errorLogin('Las contraseñas no coinciden');
       const mail = g('lgEmail').value.trim().toLowerCase();
+      const nom = g('lgNombre').value.replace(/\s+/g, ' ').trim();
+      if (!/^\S+(\s\S+)+$/.test(nom)) return errorLogin('Escribí tu nombre y apellido: es obligatorio para crear tu cuenta');
+      if (!g('lgImg').value) return errorLogin('Elegí tu imagen de seguridad');
       if (!mail) return errorLogin('Escribí tu Gmail: es obligatorio para crear tu cuenta');
       if (!/^[^\s@]+@(gmail|googlemail)\.com$/.test(mail)) return errorLogin('Ingresá un Gmail válido (tunombre@gmail.com)');
       setCargando(true, 'Enviando tu solicitud…');
@@ -7106,7 +7130,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
           okLogin('¡Solicitud enviada! El administrador tiene que aprobar tu cuenta antes de que puedas ingresar.');
         })
         .withFailureHandler(err => { setCargando(false); errorLogin(limpio(err)); })
-        .registrar(u, p, g('lgEmail').value.trim(), rec);
+        .registrar(u, p, g('lgEmail').value.trim(), rec, nom, g('lgImg').value);
       return;
     }
 
@@ -7167,6 +7191,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
             </div>
             <div class="cf-tiles">
               <button type="button" data-cf="usuarios" class="card cf-tile cf-t-usu cf-solo-mov" id="cfTUsuM"><span class="cf-ti">👥</span><span class="cf-tt"><b>Administrar usuarios</b><small>Altas, bajas y actividad</small></span><i class="cf-go">›</i></button>
+              <button type="button" data-cf="usuario" class="card cf-tile cf-t-clave"><span class="cf-ti">👤</span><span class="cf-tt"><b>Cambiar nombre de usuario</b><small>Elegí otro nombre para ingresar</small></span><i class="cf-go">›</i></button>
               <button type="button" data-cf="clave" class="card cf-tile cf-t-clave"><span class="cf-ti">🔑</span><span class="cf-tt"><b>Cambiar contraseña</b><small>Actualizá tu clave de acceso</small></span><i class="cf-go">›</i></button>
               <div class="card cf-tile cf-t-hoja" id="cfTHoja"><button type="button" data-cf="planilla" class="cf-hoja"><span class="cf-ti">📄</span><span class="cf-tt"><b>Abrir mi planilla</b><small>Tus datos en Google Sheets</small></span><i class="cf-go">↗</i></button>
                 <button type="button" data-cf="compartir" class="cf-comp" id="cfComp">📧 Compartir con mi Gmail</button></div>
@@ -7253,6 +7278,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
         if (!c) return;
         const k = c.dataset.cf;
         if (k === 'vozprobar') { const sv = g('cfVoz'); try { localStorage.setItem('sf_voz', sv.value); } catch (_) { } marcarAlertas(); return window.sfVozProbar(sv.value); }
+        if (k === 'usuario') return cambiarUsuario();
         if (k === 'clave') { abrirCuenta(); return vistaClave(); }
         if (k === 'compartir') { abrirCuenta(); return vistaCompartir(); }
         if (k === 'usuarios') return abrirUsuariosPant();
@@ -8064,6 +8090,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
           if (pre.para === '@todos') dest.forEach(u => avSel.add(u.usuario)); else if (dest.some(u => u.usuario === pre.para)) avSel.add(pre.para);
           avSelPintar();
         }
+        avCentrarTxt(); setTimeout(avCentrarTxt, 60);
       })
       .withFailureHandler(err => { avBody.innerHTML = `<p class="py-6 text-center text-sm text-rose-400">${esc(limpio(err))}</p>`; })
       .adminListar();
@@ -8162,6 +8189,18 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   };
   modalAv.addEventListener('click', avClick);
   document.addEventListener('click', e => { if (e.target.closest('#ntInbox')) avClick(e); });
+  // en la web, el mensaje se escribe centrado horizontal y verticalmente (un textarea no lo hace solo: se ajusta el relleno)
+  function avCentrarTxt() {
+    const t = document.getElementById('avTxt'); if (!t || !document.body.classList.contains('sf-desk')) return;
+    const fl = t.style.flex, hh = t.style.height;
+    t.style.paddingTop = '0px'; t.style.paddingBottom = '0px'; t.style.flex = 'none'; t.style.height = '0px';
+    const lh = parseFloat(getComputedStyle(t).lineHeight) || 22, cont = t.value ? t.scrollHeight : lh;
+    t.style.flex = fl; t.style.height = hh;
+    const p = Math.max(10, Math.floor((t.clientHeight - cont) / 2));
+    t.style.paddingTop = p + 'px'; t.style.paddingBottom = p + 'px';
+  }
+  window.addEventListener('resize', avCentrarTxt);
+  document.addEventListener('input', e => { if (e.target.id === 'avTxt') avCentrarTxt(); });
   document.addEventListener('input', e => { if (e.target.id !== 'avBuscar') return; const q = e.target.value.trim().toLowerCase(); e.target.closest('.av-dest').querySelectorAll('.av-u').forEach(x => { x.style.display = x.dataset.u.toLowerCase().includes(q) ? '' : 'none'; }); });
   // tarjetas de la pantalla Notificaciones (web): Enviar / Recibidas / Enviadas abren su panel a la derecha
   document.addEventListener('click', e => {
@@ -8474,12 +8513,96 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   const dmCorto = s => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; };
 
   // Formulario emergente genérico (guardar = loader verde con tilde)
+  // ---------- Perfil: imagen de seguridad, nombre y apellido, nombre de usuario ----------
+  function pintarAvatares() {
+    const a = g('drawerAvatar');
+    if (a) { if (SF.imagen && window.sfAvSvg) { a.innerHTML = window.sfAvSvg(SF.imagen, 48); a.style.background = 'transparent'; } else { a.textContent = (SF.usuario || '?').charAt(0); a.style.background = ''; } }
+    const d = document.getElementById('dkAv');
+    if (d) { if (SF.imagen && window.sfAvSvg) { d.innerHTML = window.sfAvSvg(SF.imagen, 40); d.classList.add('dk-av-img'); } else { d.classList.remove('dk-av-img'); d.textContent = (SF.usuario || '?').charAt(0).toUpperCase(); } }
+  }
+  window.sfPintarAvatar = pintarAvatares;
+  function modalPerfil(html, cerrable) {
+    const m = document.createElement('div');
+    m.style.cssText = 'position:fixed;inset:0;z-index:130;display:flex;align-items:center;justify-content:center;padding:1.25rem;background:rgb(0 0 0 / .6);overflow-y:auto';
+    m.innerHTML = '<div class="card p-5 w-full max-w-[380px]" style="padding-inline:1.25rem;max-height:92vh;overflow-y:auto">' + html + '</div>';
+    document.body.appendChild(m);
+    if (cerrable) m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-x]')) m.remove(); });
+    return m;
+  }
+  function abrirImagenSeguridad() {
+    if (document.getElementById('sfImgSeg')) return;
+    let sel = SF.imagen || '';
+    const cur = () => sel && window.sfAvSvg ? window.sfAvSvg(sel, 96) : '<div class="flex items-center justify-center rounded-full font-extrabold text-3xl" style="width:96px;height:96px;background:rgb(var(--acc) / .2);color:rgb(var(--acc))">' + esc((SF.usuario || '?').charAt(0).toUpperCase()) + '</div>';
+    const m = modalPerfil(`<p class="font-semibold text-white text-center">${SF.imagen ? 'Imagen de seguridad actual' : 'Imagen de seguridad'}</p>
+      <div id="isCur" class="flex justify-center my-3">${cur()}</div>
+      <p class="text-sm text-slate-300 mb-3">Seleccioná la imagen para ${SF.imagen ? 'reemplazar tu avatar' : 'tu avatar'}. Esta es una medida de seguridad para proteger tu cuenta.</p>
+      ${window.sfAvGrid(sel)}
+      <p data-e class="text-xs text-rose-400 hidden mt-3"></p>
+      <div class="grid grid-cols-2 gap-2 pt-4"><button type="button" data-x class="py-2.5 rounded-xl text-sm font-semibold text-slate-200" style="background:rgb(var(--s-700))">Cancelar</button><button type="button" data-ok class="py-2.5 rounded-xl text-sm font-semibold" style="background:rgb(var(--pos));color:#fff">Guardar</button></div>`, true);
+    m.id = 'sfImgSeg';
+    m.addEventListener('sfav', e => { sel = e.detail; m.querySelector('#isCur').innerHTML = cur(); });
+    m.querySelector('[data-ok]').addEventListener('click', ev => {
+      const b = ev.currentTarget, er = m.querySelector('[data-e]');
+      if (!sel) { er.textContent = 'Elegí una imagen'; er.classList.remove('hidden'); return; }
+      if (sel === SF.imagen) return m.remove();
+      b.disabled = true; b.textContent = 'Guardando…';
+      gsRun.withSuccessHandler(r => { SF.imagen = (r && r.imagen) || sel; pintarAvatares(); m.remove(); toast('Imagen de seguridad guardada'); })
+        .withFailureHandler(err => { b.disabled = false; b.textContent = 'Guardar'; er.textContent = limpio(err); er.classList.remove('hidden'); })
+        .miPerfilGuardar('', sel);
+    });
+  }
+  window.sfImagenSeguridad = abrirImagenSeguridad;
+  function pedirNombre() {
+    if (document.getElementById('sfNomPed') || !SF.token) return;
+    const m = modalPerfil(`<p class="font-semibold text-white text-center">Completá tu nombre y apellido</p>
+      <p class="text-sm text-slate-300 text-center my-3">Para seguir usando la app necesitamos que cargues tu nombre y apellido.</p>
+      <input id="npNom" class="sf-inp" type="text" autocomplete="name" maxlength="60" placeholder="Ej: Matías Gallardo">
+      <p data-e class="text-xs text-rose-400 hidden mt-2"></p>
+      <button type="button" data-ok class="w-full mt-4 py-2.5 rounded-xl text-sm font-semibold" style="background:rgb(var(--pos));color:#fff">Guardar</button>`, false);
+    m.id = 'sfNomPed'; m.style.zIndex = 131;
+    const inp = m.querySelector('#npNom'), er = m.querySelector('[data-e]'), b = m.querySelector('[data-ok]');
+    const guardar = () => {
+      const n = inp.value.replace(/\s+/g, ' ').trim();
+      if (!/^\S+(\s\S+)+$/.test(n)) { er.textContent = 'Escribí tu nombre y apellido'; er.classList.remove('hidden'); return; }
+      b.disabled = true; b.textContent = 'Guardando…';
+      gsRun.withSuccessHandler(r => { SF.nombre = (r && r.nombre) || n; m.remove(); toast('Listo, ¡gracias!'); if (!SF.imagen) setTimeout(abrirImagenSeguridad, 400); })
+        .withFailureHandler(err => { b.disabled = false; b.textContent = 'Guardar'; er.textContent = limpio(err); er.classList.remove('hidden'); })
+        .miPerfilGuardar(n, '');
+    };
+    b.addEventListener('click', guardar); inp.addEventListener('keydown', e => { if (e.key === 'Enter') guardar(); });
+    setTimeout(() => inp.focus(), 100);
+  }
+  function cambiarUsuario() {
+    formulario('Cambiar nombre de usuario', [
+      { id: 'u', label: 'Nuevo nombre de usuario', valor: '' },
+      { id: 'p', label: 'Tu contraseña (para confirmar)', type: 'password' }
+    ], (v, ok, ko) => {
+      const rec = tokenRecordado(), viejo = SF.usuario;
+      gsRun.withSuccessHandler(t => {
+        guardarToken(t.token, rec);
+        if (t.dispositivo && leerCuentas().some(c => c.u === viejo)) guardarCuenta(t.usuario, t.dispositivo);
+        SF.usuario = t.usuario; SF.email = t.email || SF.email;
+        const du = g('drawerUsuario'); if (du) du.textContent = t.usuario;
+        const dk = document.getElementById('dkUser'); if (dk) dk.textContent = t.usuario;
+        const cu = g('cfUn'); if (cu) cu.textContent = t.usuario;
+        pintarAvatares();
+        ok(() => toast('Nombre de usuario actualizado'));
+      }).withFailureHandler(ko).cambiarMiUsuario(v.u, v.p, rec);
+    });
+  }
+  // tocar tu usuario en el menú abre la imagen de seguridad
+  document.addEventListener('click', e => {
+    if (!SF.usuario) return;
+    const t = e.target.closest('#drawerAvatar, #drawerUsuario, #drawerRol, .dk-user'); if (!t || e.target.closest('button')) return;
+    abrirImagenSeguridad();
+  });
+
   function formulario(titulo, campos, enviar) {
     const m = document.createElement('div');
     m.style.cssText = 'position:fixed;inset:0;z-index:110;display:flex;align-items:center;justify-content:center;padding:1.25rem;background:rgb(0 0 0 / .6)';
     m.innerHTML = `<form class="card p-5 w-full max-w-[360px] space-y-3" style="padding-inline:1.25rem" novalidate>
       <p class="font-semibold text-white text-center">${esc(titulo)}</p>
-      ${campos.map(c => `<label class="block"><span class="text-xs text-slate-400">${esc(c.label)}</span>
+      ${campos.map(c => c.avatar ? `<div class="block"><span class="text-xs text-slate-400">${esc(c.label)}</span><div class="mt-2">${window.sfAvGrid(c.valor || '', 'fmi_' + c.id)}</div><input type="hidden" name="${c.id}" id="fmi_${c.id}"></div>` : `<label class="block"><span class="text-xs text-slate-400">${esc(c.label)}</span>
         ${c.opciones ? `<select class="sf-inp mt-1" name="${c.id}">${c.opciones.map(o => `<option value="${esc(o[0])}" ${o[0] === c.valor ? 'selected' : ''}>${esc(o[1])}</option>`).join('')}</select><i hidden` : `<input class="sf-inp mt-1" name="${c.id}" type="${c.miles ? 'text' : (c.type || 'text')}" ${c.miles ? 'data-miles inputmode="decimal" autocomplete="off"' : c.type === 'number' ? 'inputmode="decimal" step="any"' : ''} ${/opcional/i.test(c.label) ? 'data-opcional' : ''} placeholder="${esc(c.ph || '')}" ${c.valor !== undefined ? 'value="' + esc(c.miles ? fmtMiles(String(c.valor).replace('.', ',')) : c.valor) + '"' : ''}`}></${c.opciones ? 'i' : 'input'}></label>`).join('')}
       <p data-e class="text-xs text-rose-400 hidden"></p>
       <div class="grid grid-cols-2 gap-2 pt-1">
@@ -10054,7 +10177,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
         ${flecha(-1, 'data-pn="-1" ' + fija)}
         <button type="button" data-pelegir class="flex-1 py-2 text-center font-bold text-white text-lg">${etiquetaPer(per)} <span class="text-xs text-slate-400">▾</span></button>
         ${flecha(1, 'data-pn="1" ' + fija)}
-      </div>
+      </div><i class="udet-sep" aria-hidden="true"></i>
       <div class="grid grid-cols-3 gap-1 p-1 rounded-full" style="background:rgb(var(--s-800))">${[7, 14, 30].map(d => `<button type="button" data-per="${d}" class="py-1.5 rounded-full text-xs font-semibold ${per.tipo === 'rodante' && per.dias === d ? 'bg-emerald-400 text-onacc' : 'text-slate-300'}">${d} días</button>`).join('')}</div>`;
   }
   function elegirPeriodo(per, alElegir) {
@@ -10335,8 +10458,10 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
       p._ok = true;
       p.querySelector('[data-p="mas"]').addEventListener('click', () => formulario('Nuevo usuario', [
         { id: 'usuario', label: 'Usuario' },
+        { id: 'nombre', label: 'Nombre y apellido' },
         { id: 'clave', label: 'Contraseña (mínimo 8 caracteres)', type: 'password' },
         { id: 'email', label: 'Gmail para compartirle su planilla (opcional)', type: 'email' },
+        { id: 'imagen', label: 'Imagen de seguridad', avatar: true },
         { id: 'rol', label: 'Rol', opciones: [['usuario', 'Usuario'], ['admin', 'Administrador']], valor: 'usuario' }
       ], (v, ok, ko) => gsRun.withSuccessHandler(() => ok(cargarUsuariosPant)).withFailureHandler(ko).adminCrear(v)));
       cuerpoDe(p).addEventListener('click', e => {
@@ -10357,6 +10482,9 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
         } else if (a === 'clave') {
           formulario('Nueva contraseña · ' + u.usuario, [{ id: 'c', label: 'Contraseña nueva (mínimo 8 caracteres)', type: 'password' }],
             (v, ok, ko) => gsRun.withSuccessHandler(() => ok()).withFailureHandler(ko).adminRestablecer(u.usuario, v.c));
+        } else if (a === 'email') {
+          formulario('Gmail de ' + u.usuario, [{ id: 'email', label: 'Gmail (tunombre@gmail.com)', type: 'email', valor: u.email || '' }],
+            (v, ok, ko) => gsRun.withSuccessHandler(() => ok(cargarUsuariosPant)).withFailureHandler(ko).adminEmail(u.usuario, v.email));
         } else if (a === 'cobrar') {
           formulario('Cobrar · ' + u.usuario, [
             { id: 'monto', label: 'Monto mensual a cobrar ($) · 0 para dejar de cobrar', miles: true, valor: u.cobro && u.cobro.monto ? u.cobro.monto : '' },
@@ -10407,9 +10535,9 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
           return `<div class="card p-4 cursor-pointer ${u.activo || pend ? '' : 'opacity-70'}" data-u-card="${i}" style="position:relative">
             <span title="${u.online ? 'En línea' : 'Sin conexión'}" style="position:absolute;top:14px;right:14px;display:inline-flex;align-items:center;gap:5px;font-size:10px;color:rgb(var(--s-400))">${u.online ? 'En línea' : 'Offline'}<span style="width:10px;height:10px;border-radius:50%;background:${u.online ? '#22C55E' : '#EF4444'};box-shadow:0 0 7px ${u.online ? '#22C55E' : '#EF4444'}"></span></span>
             <div class="flex items-center gap-3">
-              <div class="shrink-0 flex items-center justify-center rounded-full font-extrabold text-lg" style="width:2.8rem;height:2.8rem;background:rgb(var(--acc) / .2);color:rgb(var(--acc))">${esc(String(u.usuario).charAt(0).toUpperCase())}</div>
+              <div class="shrink-0 flex items-center justify-center rounded-full font-extrabold text-lg" style="width:2.8rem;height:2.8rem;background:rgb(var(--acc) / .2);color:rgb(var(--acc));overflow:hidden">${u.imagen && window.sfAvSvg ? window.sfAvSvg(u.imagen, 45) : esc(String(u.usuario).charAt(0).toUpperCase())}</div>
               <div class="min-w-0 flex-1"><p class="font-semibold text-white truncate">${esc(u.usuario)}${yo ? ' <span class="text-xs text-slate-400">(vos)</span>' : ''}</p>
-                <p class="text-xs text-slate-400">${u.rol === 'admin' ? '🛡️ Administrador' : '👤 Usuario'} · <span style="color:${col}">${est}</span></p></div>
+                <p class="text-xs text-slate-400">${u.nombre ? esc(u.nombre) + ' · ' : ''}${u.rol === 'admin' ? '🛡️ Administrador' : '👤 Usuario'} · <span style="color:${col}">${est}</span></p></div>
             </div>
             <div class="mt-3 text-[11px] text-slate-400 space-y-0.5">
               ${u.email ? `<p class="truncate">✉️ ${esc(u.email)}</p>` : ''}
@@ -10484,6 +10612,44 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   const r = window.resetApp;
   window.resetApp = function () { window.sfNavOn = false; try { sessionStorage.removeItem(K); } catch (_) {} if (r) return r.apply(this, arguments); };
 })();
+</script>
+<script id="sfAv">
+(function () {
+  'use strict';
+  // Imágenes de seguridad: ilustraciones propias (mismos motivos para todos los usuarios)
+  const A = {
+    av1: ['Pez', '<rect width="100" height="100" fill="#3d4a47"/><circle cx="20" cy="88" r="14" fill="#5b6a66"/><circle cx="48" cy="94" r="16" fill="#4a5855"/><circle cx="80" cy="90" r="15" fill="#6b7a75"/><path d="M26 52c14-18 40-18 52 0-12 18-38 18-52 0z" fill="#f26a1b"/><path d="M76 52l18-14v28z" fill="#f98a2b"/><path d="M46 36c6-8 16-8 20-2-8 0-14 0-20 2z" fill="#f9a03f"/><circle cx="38" cy="49" r="3.2" fill="#111"/><circle cx="37" cy="48" r="1" fill="#fff"/><path d="M52 44c4 6 4 12 0 18" stroke="#c9500f" stroke-width="2" fill="none"/>'],
+    av2: ['Mariposa', '<rect width="100" height="100" fill="#8fa35a"/><rect y="62" width="100" height="38" fill="#6f8c3f"/><path d="M50 50C30 22 10 30 12 50c2 16 20 20 38 8z" fill="#8a5a36"/><path d="M50 50c20-28 40-20 38 0-2 16-20 20-38 8z" fill="#8a5a36"/><path d="M50 56C34 58 18 70 26 82c10 6 20-4 24-26z" fill="#a8734a"/><path d="M50 56c16 2 32 14 24 26-10 6-20-4-24-26z" fill="#a8734a"/><circle cx="30" cy="46" r="8" fill="#e6cf9a"/><circle cx="30" cy="46" r="4" fill="#3a2414"/><circle cx="70" cy="46" r="8" fill="#e6cf9a"/><circle cx="70" cy="46" r="4" fill="#3a2414"/><rect x="48" y="38" width="4" height="34" rx="2" fill="#3a2414"/><path d="M49 38l-8-12M51 38l8-12" stroke="#3a2414" stroke-width="2" fill="none"/>'],
+    av3: ['Ballena', '<defs><linearGradient id="avg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fb3c9"/><stop offset="1" stop-color="#2d5d86"/></linearGradient></defs><rect width="100" height="100" fill="url(#avg3)"/><rect y="68" width="100" height="32" fill="#1f4a73"/><path d="M0 68c12-5 24 5 36 0s24-5 36 0 20 3 28 0v6H0z" fill="#3b78a6"/><path d="M50 78c0-18-4-28-14-38 8-2 12 4 14 10 2-6 6-12 14-10-10 10-14 20-14 38z" fill="#23303a"/><path d="M30 40c4-8 12-10 18-2M70 40c-4-8-12-10-18-2" stroke="#23303a" stroke-width="5" fill="none" stroke-linecap="round"/>'],
+    av4: ['Lagarto', '<rect width="100" height="100" fill="#d9b98c"/><ellipse cx="50" cy="92" rx="48" ry="16" fill="#b99870"/><path d="M26 84c0-10 6-14 12-16l4-22c2-10 8-14 14-14 7 0 10 5 10 11 6 2 10 6 12 14l2 12c0 6-4 12-12 12H34z" fill="#8a7f5a"/><ellipse cx="55" cy="31" rx="10" ry="8" fill="#9c9168"/><circle cx="58" cy="29" r="2.4" fill="#111"/><path d="M42 52l-10 6M66 54l10 6M36 70l-10 8M70 70l10 8" stroke="#6e6446" stroke-width="3" stroke-linecap="round"/><path d="M40 48c4 6 14 8 24 2" stroke="#b3a778" stroke-width="2" fill="none"/>'],
+    av5: ['Rana', '<rect width="100" height="100" fill="#7a9440"/><path d="M0 80c20-20 60-20 100-4v24H0z" fill="#4f7326"/><ellipse cx="50" cy="62" rx="32" ry="22" fill="#9bb47a"/><circle cx="34" cy="40" r="11" fill="#9bb47a"/><circle cx="66" cy="40" r="11" fill="#9bb47a"/><circle cx="34" cy="39" r="6.5" fill="#f4e7a6"/><circle cx="66" cy="39" r="6.5" fill="#f4e7a6"/><ellipse cx="34" cy="39" rx="2.2" ry="5" fill="#111"/><ellipse cx="66" cy="39" rx="2.2" ry="5" fill="#111"/><path d="M32 62c10 8 26 8 36 0" stroke="#4e5f35" stroke-width="2.4" fill="none" stroke-linecap="round"/><ellipse cx="26" cy="78" rx="12" ry="5" fill="#8aa46a"/><ellipse cx="74" cy="78" rx="12" ry="5" fill="#8aa46a"/>'],
+    av6: ['Estrella de mar', '<rect width="100" height="100" fill="#e2cdb1"/><circle cx="20" cy="82" r="5" fill="#d3b998"/><circle cx="82" cy="20" r="4" fill="#d3b998"/><path d="M50 12l9 26 27 1-21 17 8 27-23-15-23 15 8-27-21-17 27-1z" fill="#e8761f"/><path d="M50 22l5 16 16 1-13 10 5 16-13-9-13 9 5-16-13-10 16-1z" fill="#f29a4a"/><g fill="#fcd9a8"><circle cx="50" cy="40" r="1.6"/><circle cx="44" cy="50" r="1.4"/><circle cx="57" cy="50" r="1.4"/><circle cx="50" cy="60" r="1.4"/></g>'],
+    av7: ['Zorro', '<defs><linearGradient id="avg7" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a9096"/><stop offset="1" stop-color="#3b4246"/></linearGradient></defs><rect width="100" height="100" fill="url(#avg7)"/><path d="M0 70c20-12 40-6 60-14 14-6 30-2 40 4v40H0z" fill="#2c3235"/><path d="M34 90c-4-20 0-42 16-48 16 6 20 28 16 48z" fill="#e0701e"/><path d="M42 90c-2-14 0-26 8-32 8 6 10 18 8 32z" fill="#f6efe4"/><path d="M36 42l-6-20 14 10zM64 42l6-20-14 10z" fill="#d85f12"/><path d="M36 44c4-8 24-8 28 0l-14 20z" fill="#e0701e"/><path d="M40 50c4 2 8 6 10 14 2-8 6-12 10-14-4 12-10 16-10 16s-6-4-10-16z" fill="#f6efe4"/><circle cx="42" cy="47" r="2" fill="#111"/><circle cx="58" cy="47" r="2" fill="#111"/><circle cx="50" cy="63" r="2.6" fill="#111"/><path d="M66 86c14-4 20-14 14-22-4 6-10 10-18 10z" fill="#e0701e"/>'],
+    av8: ['Cañón', '<defs><linearGradient id="avg8" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fb7e0"/><stop offset="1" stop-color="#d9e9f3"/></linearGradient></defs><rect width="100" height="100" fill="#8a3a1a"/><path d="M0 0h100v40c-14 8-26-2-40 6-8 4-12 12-28 10C20 54 10 44 0 48z" fill="url(#avg8)"/><path d="M0 48c10-4 20 6 32 8 16 2 20-6 28-10 14-8 26 2 40-6v22c-20 10-40 0-56 14-18 12-30 8-44 22z" fill="#d1521f"/><path d="M0 70c18-10 34 0 50-12 18-12 32-6 50-12v30c-14 10-30 4-46 14-18 10-34 4-54 14z" fill="#b83a14"/><path d="M0 88c20-10 40 0 60-8 16-6 30-2 40-6v26H0z" fill="#7d2b10"/>'],
+    av9: ['Llama', '<defs><linearGradient id="avg9" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8c773"/><stop offset="1" stop-color="#b88a2c"/></linearGradient></defs><rect width="100" height="100" fill="url(#avg9)"/><path d="M0 78c20-8 40-4 60-10 16-4 28-2 40 2v30H0z" fill="#8a6a22"/><path d="M30 90c-2-16 2-26 8-32l2-24c0-8 4-12 10-12s8 6 8 12l-2 12c4 4 8 12 8 26l-4 18z" fill="#efe2c4"/><path d="M44 36c-4-4-4-14 2-18l8 2c4 4 4 14-2 18z" fill="#e0d0a8"/><path d="M46 20l-3-8 6 4zM54 20l3-8-6 4z" fill="#d6c598"/><circle cx="52" cy="28" r="1.8" fill="#222"/><ellipse cx="56" cy="34" rx="3" ry="2.2" fill="#d4b890"/><path d="M38 58c8 6 22 6 30 0" stroke="#d9c79e" stroke-width="2.4" fill="none"/>'],
+    av10: ['Atardecer', '<defs><linearGradient id="avg10" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2236"/><stop offset=".55" stop-color="#b24a2a"/><stop offset="1" stop-color="#e98a3c"/></linearGradient></defs><rect width="100" height="100" fill="url(#avg10)"/><circle cx="50" cy="60" r="9" fill="#ffd89a"/><rect y="62" width="100" height="40" fill="#2a1a20"/><path d="M0 62h100" stroke="#e98a3c" stroke-width="1.5" opacity=".6"/><path d="M30 68h40M38 74h24" stroke="#ffd89a" stroke-width="1.6" opacity=".45"/>'],
+    av11: ['Montañas', '<defs><linearGradient id="avg11" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a96d1"/><stop offset="1" stop-color="#cfe3f3"/></linearGradient></defs><rect width="100" height="100" fill="url(#avg11)"/><path d="M0 60l14-22 8 8 10-24 12 20 8-10 14 22 10-14 24 24v26H0z" fill="#7f8c97"/><path d="M32 22l-5 14 5-4 4 4zM14 38l-4 8 4-3 3 3zM70 36l-4 8 4-3 4 3z" fill="#f4f7fa"/><path d="M0 68c20-6 40-6 60-2 16 3 30 3 40-2v36H0z" fill="#79a94a"/><path d="M0 80c24-8 50-6 100-2v22H0z" fill="#5f9438"/><path d="M62 90l-8-4 6-6-6-2 8-12 8 12-6 2 6 6z" fill="#2c5a2a"/><rect x="61" y="88" width="2" height="6" fill="#4b3320"/>'],
+    av12: ['Girasol', '<rect width="100" height="100" fill="#5b7a32"/><path d="M0 70c20-10 40-6 60-2 20 4 30 2 40-2v34H0z" fill="#3f5c22"/><g fill="#f6c21a"><ellipse cx="50" cy="16" rx="8" ry="14"/><ellipse cx="50" cy="84" rx="8" ry="14"/><ellipse cx="16" cy="50" rx="14" ry="8"/><ellipse cx="84" cy="50" rx="14" ry="8"/><ellipse cx="26" cy="26" rx="8" ry="14" transform="rotate(-45 26 26)"/><ellipse cx="74" cy="26" rx="8" ry="14" transform="rotate(45 74 26)"/><ellipse cx="26" cy="74" rx="8" ry="14" transform="rotate(45 26 74)"/><ellipse cx="74" cy="74" rx="8" ry="14" transform="rotate(-45 74 74)"/></g><g fill="#e59a0f"><ellipse cx="50" cy="20" rx="4" ry="9"/><ellipse cx="50" cy="80" rx="4" ry="9"/><ellipse cx="20" cy="50" rx="9" ry="4"/><ellipse cx="80" cy="50" rx="9" ry="4"/></g><circle cx="50" cy="50" r="19" fill="#4a2c12"/><circle cx="50" cy="50" r="13" fill="#6b3f1a"/><g fill="#2f1a0a"><circle cx="45" cy="45" r="1.6"/><circle cx="55" cy="46" r="1.6"/><circle cx="50" cy="52" r="1.6"/><circle cx="43" cy="55" r="1.6"/><circle cx="57" cy="57" r="1.6"/></g>']
+  };
+  const IDS = Object.keys(A);
+  window.SF_AV = { ids: IDS, nombre: id => (A[id] || [''])[0] };
+  // <svg> redondo con la imagen; sin id válido devuelve ''
+  window.sfAvSvg = (id, px) => A[id] ? '<svg viewBox="0 0 100 100" width="' + (px || 48) + '" height="' + (px || 48) + '" style="border-radius:50%;display:block" role="img" aria-label="' + A[id][0] + '">' + A[id][1] + '</svg>' : '';
+  // cuadrícula de 12 imágenes para elegir (4 por fila)
+  window.sfAvGrid = (sel, inputId) => '<div class="sfav-grid" data-sel="' + (sel || '') + '"' + (inputId ? ' data-inp="' + inputId + '"' : '') + '>' + IDS.map(id =>
+    '<button type="button" class="sfav-b' + (id === sel ? ' on' : '') + '" data-avid="' + id + '" aria-label="' + A[id][0] + '">' + window.sfAvSvg(id, 64) + '<i><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></button>').join('') + '</div>';
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.sfav-b'); if (!b) return;
+    const g = b.closest('.sfav-grid'); g.dataset.sel = b.dataset.avid;
+    g.querySelectorAll('.sfav-b').forEach(x => x.classList.toggle('on', x === b));
+    if (g.dataset.inp) { const i = document.getElementById(g.dataset.inp); if (i) i.value = b.dataset.avid; }
+    g.dispatchEvent(new CustomEvent('sfav', { bubbles: true, detail: b.dataset.avid }));
+  });
+  const st = document.createElement('style');
+  st.textContent = '.sfav-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;justify-items:center}.sfav-b{position:relative;border:0;background:none;padding:0;border-radius:50%;cursor:pointer;line-height:0;transition:transform .12s}.sfav-b:hover{transform:scale(1.06)}.sfav-b svg{max-width:100%;height:auto}.sfav-b i{position:absolute;right:-1px;bottom:-1px;width:22px;height:22px;border-radius:50%;background:rgb(var(--acc));display:none;place-items:center;border:2px solid rgb(var(--s-800))}.sfav-b.on i{display:grid}.sfav-b.on{box-shadow:0 0 0 2.5px rgb(var(--acc));}';
+  document.head.appendChild(st);
+})();
+
 </script>
 <script id="sfGate">
 (function () {
@@ -10793,7 +10959,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
       const main = document.querySelector('main'); if (main) main.setAttribute('data-vista', k);
       document.body.setAttribute('data-vista', k);
     }
-    const u = $('drawerUsuario'); if (u && $('dkUser')) { $('dkUser').textContent = u.textContent; $('dkAv').textContent = $('drawerAvatar').textContent; $('dkRol').textContent = $('drawerRol').textContent; }
+    const u = $('drawerUsuario'); if (u && $('dkUser')) { $('dkUser').textContent = u.textContent; if (window.sfPintarAvatar) window.sfPintarAvatar(); else $('dkAv').textContent = $('drawerAvatar').textContent; $('dkRol').textContent = $('drawerRol').textContent; }
     const g = document.querySelector('#dkSide [data-g="ADMINISTRACIÓN"]'); if (g) g.style.display = esAdmin() ? '' : 'none';
     const r = window.sfUsdRate && window.sfUsdRate(); const v = $('dkUsdV'); if (v) v.textContent = r ? '$ ' + r.toLocaleString('es-AR') : '—';
     pintarTema();
@@ -11561,10 +11727,10 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
       const cob = u.cobro && u.cobro.monto > 0 ? '<span>Cobro mensual <b>$ ' + Number(u.cobro.monto).toLocaleString('es-AR') + '</b> · ' + (u.cobro.estado === 'pagado' ? '<u class="ok">Pagado este mes</u>' : re ? '<u class="vi">Transferencia en revisión</u>' : '<u class="wa">Pendiente de pago</u>') + '</span>' : '';
       const acc = pe ? bt('resolver', '1', i, 'Aprobar', 'pos') + bt('resolver', '0', i, 'Rechazar', 'neg')
         : (u.rol !== 'admin' && u.cobro && (u.cobro.estado === 'pendiente' || re) ? bt('confirmar', '', i, 'Confirmar pago', 'pos') : '') + bt('clave', '', i, 'Cambiar clave', '') + (u.rol !== 'admin' ? bt('cobrar', '', i, 'Cobrar', 'pos') : '') + (yo ? '' : bt('estado', u.activo ? '0' : '1', i, u.activo ? 'Desactivar' : 'Activar', u.activo ? 'neg' : 'pos'));
-      return '<div class="card dk-usu-c' + (u.activo || pe ? '' : ' off') + '" data-u-card="' + i + '"><div class="dk-pre-h"><i class="dk-av dk-av2">' + esc(String(u.usuario).charAt(0).toUpperCase()) + '<s class="' + (u.online ? 'on' : '') + '"></s></i>' +
-        '<div class="dk-pre-n0"><b>' + esc(u.usuario) + (yo ? ' <small>(vos)</small>' : '') + '</b><small>' + (u.rol === 'admin' ? 'Administrador' : 'Usuario') + ' · último acceso ' + rel(u.ultimo || u.visto) + '</small></div><em class="dk-bdg ' + st[1] + '">' + st[0] + '</em></div>' +
+      return '<div class="card dk-usu-c' + (u.activo || pe ? '' : ' off') + '" data-u-card="' + i + '"><div class="dk-pre-h"><i class="dk-av dk-av2' + (u.imagen ? ' dk-av-img' : '') + '">' + (u.imagen && window.sfAvSvg ? window.sfAvSvg(u.imagen, 40) : esc(String(u.usuario).charAt(0).toUpperCase())) + '<s class="' + (u.online ? 'on' : '') + '"></s></i>' +
+        '<div class="dk-pre-n0"><b>' + esc(u.usuario) + (yo ? ' <small>(vos)</small>' : '') + '</b><small>' + (u.nombre ? esc(u.nombre) + ' · ' : '') + (u.rol === 'admin' ? 'Administrador' : 'Usuario') + ' · último acceso ' + rel(u.ultimo || u.visto) + '</small></div><em class="dk-bdg ' + st[1] + '">' + st[0] + '</em></div>' +
         ((u.email || cob || u.planilla) ? '<div class="dk-usu-m">' + (u.email ? '<span>✉️ ' + esc(u.email) + '</span>' : '') + cob + (u.planilla ? '<a href="' + esc(u.planilla) + '" target="_blank" rel="noopener">Abrir su planilla ↗</a>' : '') + '</div>' : '') +
-        '<div class="dk-usu-a">' + acc + '</div></div>';
+        '<div class="dk-usu-a">' + acc + '</div><button type="button" class="dk-mas" data-u-a="email" data-v="" data-i="' + i + '" title="Modificar el Gmail" aria-label="Modificar el Gmail">+</button></div>';
     };
     c.innerHTML = '<div id="dkUsuW">' +
       '<div id="dkUsuK">' + k('users', '#60a5fa', 'Usuarios', String(L.length), act.length + (act.length === 1 ? ' activo' : ' activos'), '') + k('bank', '#fbbf24', 'Pendientes', String(pend.length), 'Esperan aprobación', '') +
