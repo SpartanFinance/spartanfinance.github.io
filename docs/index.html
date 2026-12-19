@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v162';
+  window.SF_VERSION = 'v163';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -1913,6 +1913,15 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   body.sf-desk .dk-mas:hover { background:none !important; color:rgb(var(--acc)); transform:scale(1.15); }
   body.sf-desk .dk-usu-c .dk-usu-a { padding-right:44px; }
   body.sf-desk .udet-sep { display:block; align-self:stretch; height:0; flex:none; border-top:1px solid rgb(var(--line)); margin:.1rem 0; }
+  /* Nuevo usuario (administrador): formulario en horizontal */
+  body.sf-desk form.card:has(.sfav-dd) { max-width:740px !important; display:grid !important; grid-template-columns:1fr 1fr; gap:14px 18px; align-items:start; }
+  body.sf-desk form.card:has(.sfav-dd) > * { margin:0 !important; min-width:0; }
+  body.sf-desk form.card:has(.sfav-dd) > p:first-child { grid-column:1 / -1; font-size:1.15rem; margin-bottom:4px !important; }
+  body.sf-desk form.card:has(.sfav-dd) > div.block:has(.sfav-dd) { grid-column:1 / -1; order:50; }
+  body.sf-desk form.card:has(.sfav-dd) > p[data-e] { grid-column:1 / -1; order:60; }
+  body.sf-desk form.card:has(.sfav-dd) > div.grid { grid-column:1 / -1; order:70; grid-template-columns:1fr 1fr; width:100%; max-width:420px; justify-self:end; margin:6px 0 0 !important; }
+  body.sf-desk form.card:has(.sfav-dd) .sfav-grid { grid-template-columns:repeat(11, 1fr); gap:8px; }
+  body.sf-desk form.card:has(.sfav-dd) .sfav-b svg:not(.x) { width:100%; height:auto; }
 /*DESK-CSS-END*/
 </style>
 
