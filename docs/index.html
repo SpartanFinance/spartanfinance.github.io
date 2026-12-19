@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v153';
+  window.SF_VERSION = 'v154';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -369,6 +369,31 @@
   @media (prefers-reduced-motion: reduce) { .sp-ring { animation:none; } }
   .sp-neon-by { position:absolute; left:0; right:0; bottom:7%; margin:0; text-align:center; font-size:.8rem; letter-spacing:.12em; color:#39FF14; text-shadow:0 0 12px rgb(57 255 20 / .4); }
   @media (max-width:360px) { .sp-nombre { font-size:1.8rem; } }
+  .nt-cards { display:none; }
+  .nt-card { display:flex; align-items:center; gap:.8rem; width:100%; padding:.8rem 1rem; border-radius:1.1rem; background:rgb(var(--s-800)); border:1px solid rgb(var(--line)); color:inherit; cursor:pointer; text-align:left; transition:border-color .15s, background .15s; }
+  .nt-card:hover { border-color:rgb(var(--acc) / .6); }
+  .nt-card.on { border-color:rgb(var(--acc)); background:rgb(var(--acc) / .1); }
+  .nt-cic { width:2.6rem; height:2.6rem; border-radius:.9rem; display:grid; place-items:center; flex:none; color:rgb(var(--acc)); background:rgb(var(--acc) / .13); }
+  .nt-chev { color:rgb(var(--s-400)); flex:none; transition:transform .15s; } .nt-card:hover .nt-chev { transform:translateX(3px); }
+  .nt-env { animation:ntenv 2.8s ease-in-out infinite; transform-origin:50% 60%; }
+  .nt-flap { animation:ntflap 2.8s ease-in-out infinite; transform-origin:12px 7.6px; }
+  @keyframes ntenv { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-2px); } }
+  @keyframes ntflap { 0%,60%,100% { transform:scaleY(1); } 75% { transform:scaleY(-.55) translateY(-1px); } }
+  @media (prefers-reduced-motion: reduce) { .nt-env, .nt-flap { animation:none; } }
+  .nt-lista { padding:1.1rem 1.1rem .5rem; }
+  .av-lbl { display:flex; justify-content:space-between; align-items:center; margin-bottom:.4rem; font-size:.8rem; color:rgb(var(--s-300)); } .av-lbl b { color:rgb(var(--acc)); font-size:.75rem; }
+  .av-dest { border-radius:1rem; border:1px solid rgb(var(--line)); background:rgb(var(--s-800)); overflow:hidden; }
+  .av-dest-h { display:flex; gap:.5rem; padding:.55rem; border-bottom:1px solid rgb(var(--line) / .7); }
+  .av-dest-h input { flex:1; min-width:0; padding:.5rem .75rem !important; font-size:.85rem !important; }
+  .av-dest-h button { flex:none; padding:0 .8rem; border-radius:.75rem; font-size:.75rem; font-weight:700; color:rgb(var(--acc)); border:1px solid rgb(var(--acc) / .5); background:transparent; }
+  .av-dest-l { max-height:14rem; overflow-y:auto; padding:.3rem; display:flex; flex-direction:column; gap:2px; }
+  .av-u { display:flex; align-items:center; gap:.7rem; padding:.5rem .6rem; border-radius:.8rem; background:transparent; border:0; text-align:left; color:inherit; width:100%; }
+  .av-u.on { background:rgb(var(--acc) / .12); }
+  .av-av { width:2rem; height:2rem; border-radius:50%; display:grid; place-items:center; font-weight:800; font-size:.8rem; flex:none; background:rgb(var(--s-700)); color:rgb(var(--s-200, var(--s-300))); }
+  .av-u.on .av-av { background:rgb(var(--acc)); color:rgb(var(--onacc)); }
+  .av-n { flex:1; min-width:0; font-size:.9rem; font-weight:600; overflow:hidden; text-overflow:ellipsis; }
+  .av-ck { width:1.35rem; height:1.35rem; border-radius:.45rem; border:1.5px solid rgb(var(--s-500)); display:grid; place-items:center; flex:none; color:transparent; }
+  .av-u.on .av-ck { background:rgb(var(--acc)); border-color:rgb(var(--acc)); color:rgb(var(--onacc)); }
   #ntTop { display:flex; flex-direction:column; gap:.75rem; }
   .nt-hero { display:flex; flex-direction:column; align-items:center; text-align:center; gap:.6rem; padding:1.5rem 1.1rem 1.25rem; border-radius:1.15rem; background:linear-gradient(150deg,rgb(var(--s-800)),rgb(var(--s-900))); border:1px solid rgb(var(--line)); }
   .nt-bell { width:4.4rem; height:4.4rem; border-radius:50%; display:grid; place-items:center; position:relative; }
@@ -1533,9 +1558,8 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
   body.sf-desk #modalAvisos #avisosBody { padding:0; }
   body.sf-desk #modalAvisos #avisosBody > div:first-child { margin:0 1.25rem .7rem !important; }
   body.sf-desk #modalAvisos #avisosBody > button[data-av="enviar"] { margin:0 1.25rem .8rem; width:calc(100% - 2.5rem); }
-  body.sf-desk #modalAvisos #avisosBody > .grid:not(:first-child) { margin:0 1.25rem .4rem !important; display:inline-flex !important; gap:2px !important; padding:3px; border-radius:.7rem; background:rgb(var(--s-900,0 0 0) / .5); border:1px solid rgb(var(--line)); }
-  body.sf-desk #modalAvisos #avisosBody > .grid:not(:first-child) button { border:0 !important; border-radius:.5rem !important; padding:.3rem .8rem !important; background:transparent; }
-  body.sf-desk #modalAvisos #avisosBody > .grid:not(:first-child) button.text-emerald-400 { background:rgb(var(--acc)) !important; color:rgb(var(--onacc, 255 255 255)) !important; }
+  body.sf-desk #modalAvisos #avisosBody > .av-seg { margin:0 1.25rem .6rem !important; }
+  body.sf-desk .av-seg button.bg-emerald-400 { background:rgb(var(--acc)) !important; color:rgb(var(--onacc)) !important; }
   body.sf-desk #modalAvisos #avisosBody > .space-y-2 { margin-top:.3rem; }
   body.sf-desk #modalAvisos #avisosBody > .space-y-2 > div { background:transparent !important; border:0 !important; border-top:1px solid rgb(var(--line)) !important; border-radius:0 !important; padding:.85rem 1.25rem !important; }
   body.sf-desk #modalAvisos #avisosBody > .space-y-2 > div:hover { background:rgb(var(--acc) / .05) !important; }
@@ -1850,6 +1874,9 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
 
   body.sf-desk #pantNotif .flex-1.overflow-y-auto > div { display:grid; grid-template-columns:minmax(300px,5fr) 7fr; gap:18px; align-items:start; }
   body.sf-desk #pantNotif .flex-1.overflow-y-auto > div > * { grid-column:auto; }
+  body.sf-desk #pantNotif [data-p="cuerpo"] { padding-top:20px; }
+  body.sf-desk #pantNotif .nt-cards { display:flex; flex-direction:column; gap:10px; }
+  body.sf-desk #pantNotif #ntInbox .av-tabs, body.sf-desk #pantNotif #ntInbox .av-enviarbtn, body.sf-desk #pantNotif #ntInbox .av-volver { display:none; }
   body.sf-desk #pantNotif #ntTop { gap:14px; }
   body.sf-desk #pantNotif .nt-hero { padding:1rem 1.2rem; flex-direction:row; flex-wrap:wrap; justify-content:center; gap:.6rem 1rem; }
   body.sf-desk #pantNotif .nt-bell { width:3rem; height:3rem; }
@@ -7546,12 +7573,13 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   // al entrar a la app: si ya estaban activas, se renueva el código del dispositivo (a lo sumo una vez al día)
   function pushRefrescar() {
     try {
-      if (!pushSoporta() || !SF.token || Notification.permission !== 'granted' || !pushTok()) return;
+      if (!pushSoporta() || !SF.token || Notification.permission !== 'granted') return;
       fcmListo().catch(() => { });          // deja armado el aviso con la app abierta
-      if (Date.now() - Number(localStorage.getItem('sf_push_t') || 0) < 864e5) return;
+      if (pushTok() && Date.now() - Number(localStorage.getItem('sf_push_t') || 0) < 864e5) return;   // sin código guardado (permiso dado desde la pantalla de permisos): se registra ahora
       pushTokenNuevo().catch(() => { });
     } catch (_) { }
   }
+  window.sfPushRefrescar = pushRefrescar;
   // ----- Pantalla "Notificaciones" (menú): las notificaciones son obligatorias, no se pueden desactivar -----
   const NOTIF_TIPOS = [
     ['⏰', 'Vencimientos', 'Inversiones, cuotas y tarjetas que están por vencer'],
@@ -7563,6 +7591,15 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   ];
   let notifEst = null, notifBusy = false, notifMsg = '';
   const BELL = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>';
+  const CHEV = '<svg class="nt-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
+  const IC_SOBRE = '<svg class="nt-env" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path class="nt-flap" d="M3.6 7.6L12 13.6l8.4-6"/></svg>';
+  const IC_REC = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13l2.6-7.2A2 2 0 017.5 4.5h9a2 2 0 011.9 1.3L21 13"/><path d="M3 13v5a2 2 0 002 2h14a2 2 0 002-2v-5h-5.5a2 2 0 01-2 1.5h-3a2 2 0 01-2-1.5z"/></svg>';
+  const IC_ENV = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2.5L10.5 13.5"/><path d="M21.5 2.5l-6.8 19-4.2-8-8-4.2z"/></svg>';
+  function ntCards() {
+    const adm = SF.rol === 'admin', v = window.sfNtV || 'recibidas';
+    const c = (k, ic, t, sub) => `<button type="button" data-nv="${k}" class="nt-card${v === k ? ' on' : ''}"><span class="nt-cic">${ic}</span><span class="min-w-0 flex-1 text-left"><b class="block text-sm text-slate-100">${t}</b><small class="block text-xs text-slate-400">${sub}</small></span>${CHEV}</button>`;
+    return (adm ? c('enviar', IC_SOBRE, 'Enviar notificación', 'Elegí a quién y escribí el mensaje') : '') + c('recibidas', IC_REC, 'Recibidas', 'Lo que te llegó') + (adm ? c('enviadas', IC_ENV, 'Enviadas', 'Lo que enviaste a los usuarios') : '');
+  }
   function notifPintar() {
     const p = g('pantNotif'); if (!p || p.style.display === 'none') return;
     const soporta = pushSoporta(), perm = soporta ? Notification.permission : 'na', activa = soporta && perm === 'granted' && !!pushTok();
@@ -7578,7 +7615,8 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
         ${activa ? '' : `<p class="text-sm text-slate-300" style="max-width:30rem">${esc(sub)}</p>`}
         ${bt ? `<div style="width:100%;margin-top:.4rem">${bt}</div>` : ''}
         ${notifMsg ? `<p class="text-xs text-slate-300 mt-1">${esc(notifMsg)}</p>` : ''}</div>
-      <div class="card nt-lista"><p class="nt-h">Qué te avisamos</p>${NOTIF_TIPOS.map(t => `<div class="nt-row"><span class="nt-ic">${t[0]}</span><span class="min-w-0 flex-1"><b class="block text-sm text-slate-100">${t[1]}</b><small class="block text-xs text-slate-400">${t[2]}</small></span></div>`).join('')}</div>`;
+      <div class="card nt-lista"><p class="nt-h">Qué te avisamos</p>${NOTIF_TIPOS.map(t => `<div class="nt-row"><span class="nt-ic">${t[0]}</span><span class="min-w-0 flex-1"><b class="block text-sm text-slate-100">${t[1]}</b><small class="block text-xs text-slate-400">${t[2]}</small></span></div>`).join('')}</div>
+      <div class="nt-cards">${ntCards()}</div>`;
   }
   function abrirNotif() {
     const p = pantalla('pantNotif', 'Notificaciones', false); notifMsg = '';
@@ -7820,7 +7858,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   }
   document.addEventListener('click', e => { if (e.target.closest('[data-ubi]') && SF.rol === 'admin') abrirUbicaciones(); });
   // ----- Notificaciones (campanita) -----
-  const modalAv = g('modalAvisos'), avBody = g('avisosBody'), avTitulo = g('avisosTitulo');
+  const modalAv = g('modalAvisos'); let avBody = g('avisosBody'), avTitulo = g('avisosTitulo');
   const fechaCorta = f => esc(f || '');
 
   function pintarCampana(n) {
@@ -7879,9 +7917,8 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   }
   window.sfAvisosRefrescar = actualizarCampana;
   let avLim = 4;   // en la campanita: hasta 4; en la pantalla Notificaciones del menú: todas
-  function cerrarAvisos() { modalAv.classList.add('hidden'); avBody.innerHTML = ''; const pn = g('pantNotif'); if (pn && pn.style.display !== 'none' && window.sfNotifBandeja) window.sfNotifBandeja(); }
-  const avHome = avBody.parentNode;
-  function abrirAvisos() { avLim = 4; avHome.appendChild(avBody); modalAv.classList.remove('hidden'); avFiltro = 'noleidas'; vistaAvisos(); }
+  function cerrarAvisos() { modalAv.classList.add('hidden'); AVC.modal.body.innerHTML = ''; }
+  function abrirAvisos() { avUsar('modal'); modalAv.classList.remove('hidden'); avFiltro = 'noleidas'; vistaAvisos(); }
   g('btnCampana').addEventListener('click', abrirAvisos);
   g('avisosCerrar').addEventListener('click', cerrarAvisos);
   modalAv.addEventListener('click', e => { if (e.target === modalAv) cerrarAvisos(); });
@@ -7892,7 +7929,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   function pestanasAvisos() {
     if (SF.rol !== 'admin') return '';
     const on = 'bg-emerald-400 text-onacc', off = 'text-slate-300';
-    return `<div class="mb-3 grid grid-cols-2 gap-1 p-1 rounded-full bg-slate-900/60">
+    return `<div class="av-tabs mb-3 grid grid-cols-2 gap-1 p-1 rounded-full bg-slate-900/60">
       <button type="button" data-av="tab-recibidas" class="py-1.5 rounded-full text-xs font-semibold ${avTab === 'recibidas' ? on : off}">Recibidas</button>
       <button type="button" data-av="tab-enviadas" class="py-1.5 rounded-full text-xs font-semibold ${avTab === 'enviadas' ? on : off}">Enviadas</button></div>`;
   }
@@ -7946,10 +7983,10 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   };
   function pintarAvisos() {
     const esAdmin = SF.rol === 'admin', pend = a => esAdmin && a.tipo === 'registro' && a.estado === 'pendiente', ver = avLista.filter(a => avFiltro === 'leidas' ? (a.leido && !pend(a)) : (!a.leido || pend(a)));
-    const bf = (k, t) => `<button type="button" data-av="filtro-${k}" class="py-2 rounded-xl border text-xs font-semibold ${avFiltro === k ? 'border-emerald-400 text-emerald-400' : 'border-slate-600 text-slate-300'}">${t}</button>`;
+    const bf = (k, t) => `<button type="button" data-av="filtro-${k}" class="py-2 rounded-xl text-xs font-semibold ${avFiltro === k ? 'bg-emerald-400 text-onacc' : 'text-slate-300'}">${t}</button>`;
     avBody.innerHTML = pestanasAvisos() + `
-      ${esAdmin ? `<button type="button" data-av="enviar" class="mb-3 w-full py-2.5 rounded-xl bg-emerald-400 text-onacc text-sm font-bold">✉️ Enviar notificación</button>` : ''}
-      <div class="mb-3 grid grid-cols-3 gap-2">${bf('noleidas', 'No leídas')}${bf('leidas', 'Leídas')}<button type="button" data-av="papelera" class="py-2 rounded-xl border border-slate-600 text-xs font-semibold text-slate-300">Eliminadas</button></div>
+      ${esAdmin && avK === 'screen' ? `<button type="button" data-av="enviar" class="av-enviarbtn mb-3 w-full py-2.5 rounded-xl bg-emerald-400 text-onacc text-sm font-bold">✉️ Enviar notificación</button>` : ''}
+      <div class="av-seg mb-3 grid grid-cols-3 gap-1 p-1 rounded-2xl bg-slate-900/60">${bf('noleidas', 'No leídas')}${bf('leidas', 'Leídas')}<button type="button" data-av="papelera" class="py-2 rounded-xl text-xs font-semibold text-slate-300">Eliminadas</button></div>
       ${ver.length ? `<div class="space-y-2">${ver.slice(0, avLim).map(a => tarjetaAviso(a, esAdmin, false)).join('')}</div>${ver.length > avLim ? masAvisos(ver.length - avLim) : ''}`
         : `<p class="py-8 text-center text-sm text-slate-400">${avFiltro === 'leidas' ? 'No tenés notificaciones leídas.' : 'No tenés notificaciones sin leer.'}</p>`}
       <div class="mt-4 flex items-center gap-2">
@@ -7995,27 +8032,46 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     gsRun
       .withSuccessHandler(res => {
         const dest = res.usuarios.filter(u => u.activo && u.usuario !== SF.usuario);
+        avSel = new Set(); avDestN = dest.length;
         avBody.innerHTML = `
           <div class="space-y-3">
-            <label class="block"><span>Para</span>
-              <select id="avPara"><option value="@todos">Todos los usuarios</option>${dest.map(u => `<option value="${esc(u.usuario)}">${esc(u.usuario)}</option>`).join('')}</select>
-            </label>
+            <div><div class="av-lbl"><span>Para</span><b id="avCnt">Ninguno seleccionado</b></div>
+              <div class="av-dest">
+                <div class="av-dest-h"><input id="avBuscar" type="text" autocomplete="off" placeholder="Buscar usuario…"><button type="button" data-av="sel-todos" id="avTodos">Elegir todos</button></div>
+                <div class="av-dest-l">${dest.length ? dest.map(u => `<button type="button" data-av="sel" data-u="${esc(u.usuario)}" class="av-u"><span class="av-av">${esc(String(u.usuario).charAt(0).toUpperCase())}</span><span class="av-n">${esc(u.usuario)}</span><span class="av-ck"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>`).join('') : '<p class="py-6 text-center text-sm text-slate-400">No hay otros usuarios activos.</p>'}</div>
+              </div></div>
             <label class="block"><span>Título</span><input id="avTit" type="text" maxlength="80" autocomplete="off" placeholder="Ej: Novedades"></label>
             <label class="block"><span>Mensaje</span><textarea id="avTxt" rows="4" maxlength="500" placeholder="Escribí el mensaje…"></textarea></label>
             <button type="button" data-av="enviar-ok" class="w-full py-3 rounded-xl bg-emerald-400 text-onacc font-bold">Enviar</button>
-            <button type="button" data-av="lista" class="w-full py-3 rounded-xl border border-slate-600 text-slate-200 font-semibold">Volver</button>
+            <button type="button" data-av="lista" class="av-volver w-full py-3 rounded-xl border border-slate-600 text-slate-200 font-semibold">Volver</button>
           </div>`;
       })
       .withFailureHandler(err => { avBody.innerHTML = `<p class="py-6 text-center text-sm text-rose-400">${esc(limpio(err))}</p>`; })
       .adminListar();
   }
 
+  // Dos bandejas independientes: la campanita (ventana, hasta 4) y la pantalla Notificaciones del menú (todas)
+  const AVC = { modal: { body: avBody, titulo: avTitulo, tab: 'recibidas', filtro: 'noleidas', lista: [], lim: 4 }, screen: { body: null, titulo: document.createElement('span'), tab: 'recibidas', filtro: 'noleidas', lista: [], lim: Infinity } };
+  let avK = 'modal', avSel = new Set(), avDestN = 0;
+  function avUsar(k) {
+    const o = AVC[avK]; o.tab = avTab; o.filtro = avFiltro; o.lista = avLista; o.lim = avLim;
+    avK = k; const n = AVC[k]; avTab = n.tab; avFiltro = n.filtro; avLista = n.lista; avLim = n.lim; avBody = n.body; avTitulo = n.titulo;
+  }
+  const avSelPintar = () => {
+    const c = avBody.querySelector('#avCnt'); if (!c) return;
+    c.textContent = avSel.size ? (avSel.size === avDestN ? 'Todos (' + avSel.size + ')' : avSel.size + (avSel.size === 1 ? ' seleccionado' : ' seleccionados')) : 'Ninguno seleccionado';
+    avBody.querySelectorAll('.av-u').forEach(x => x.classList.toggle('on', avSel.has(x.dataset.u)));
+    const t = avBody.querySelector('#avTodos'); if (t) t.textContent = avSel.size === avDestN ? 'Quitar todos' : 'Elegir todos';
+  };
   const avClick = e => {
     const b = e.target.closest('[data-av]');
     if (!b) return;
+    avUsar(e.target.closest('#ntInbox') ? 'screen' : 'modal');
     switch (b.dataset.av) {
       case 'vermas': { cerrarAvisos(); const d = document.querySelector('#drawer [data-drawer="notificaciones"]'); if (d) d.click(); return; }
       case 'enviar': return vistaEnviar();
+      case 'sel': { const u = b.dataset.u; avSel.has(u) ? avSel.delete(u) : avSel.add(u); return avSelPintar(); }
+      case 'sel-todos': { if (avSel.size === avDestN) avSel.clear(); else avBody.querySelectorAll('.av-u').forEach(x => avSel.add(x.dataset.u)); return avSelPintar(); }
       case 'borrar':
         morph(b, 'neg');
         return gsRun
@@ -8051,11 +8107,18 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
       case 'tab-recibidas': return vistaAvisos();
       case 'tab-enviadas': return vistaEnviadas();
       case 'enviar-ok': {
-        const para = g('avPara').value, tit = g('avTit').value.trim(), txt = g('avTxt').value.trim();
+        const tit = avBody.querySelector('#avTit').value.trim(), txt = avBody.querySelector('#avTxt').value.trim();
+        if (!avSel.size) return toast('Elegí al menos un usuario', false);
         if (!tit || !txt) return toast('Completá el título y el mensaje', false);
+        const para = avSel.size === avDestN ? '@todos' : Array.from(avSel).join(',');
         b.disabled = true;
         return gsRun
-          .withSuccessHandler(() => { toast('Notificación enviada'); vistaEnviadas(); })
+          .withSuccessHandler(r => {
+            const n = r && r.n ? (r.todos ? 'todos los usuarios' : r.n + (r.n === 1 ? ' usuario' : ' usuarios')) : '';
+            toast(!r || typeof r !== 'object' ? 'Notificación enviada' : (r.ok > 0 ? 'Enviada a ' + n + ' · push a ' + r.ok + (r.ok === 1 ? ' dispositivo' : ' dispositivos') : 'Enviada a ' + n + ', pero sin push: ' + (r.detalle || 'ese usuario no tiene el celular registrado (que abra la app)')));
+            document.querySelectorAll('[data-nv]').forEach(x => x.classList.toggle('on', x.dataset.nv === 'enviadas')); window.sfNtV = 'enviadas';
+            vistaEnviadas();
+          })
           .withFailureHandler(err => { b.disabled = false; toast(limpio(err), false); })
           .adminEnviarAviso(para, tit, txt);
       }
@@ -8072,8 +8135,16 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   };
   modalAv.addEventListener('click', avClick);
   document.addEventListener('click', e => { if (e.target.closest('#ntInbox')) avClick(e); });
+  document.addEventListener('input', e => { if (e.target.id !== 'avBuscar') return; const q = e.target.value.trim().toLowerCase(); e.target.closest('.av-dest').querySelectorAll('.av-u').forEach(x => { x.style.display = x.dataset.u.toLowerCase().includes(q) ? '' : 'none'; }); });
+  // tarjetas de la pantalla Notificaciones (web): Enviar / Recibidas / Enviadas abren su panel a la derecha
+  document.addEventListener('click', e => {
+    const c = e.target.closest('[data-nv]'); if (!c) return;
+    avUsar('screen'); AVC.screen.body = g('ntInbox'); window.sfNtV = c.dataset.nv;
+    document.querySelectorAll('[data-nv]').forEach(x => x.classList.toggle('on', x === c));
+    if (c.dataset.nv === 'enviar') vistaEnviar(); else if (c.dataset.nv === 'enviadas') vistaEnviadas(); else { avFiltro = 'noleidas'; vistaAvisos(); }
+  });
   // la bandeja completa también se muestra dentro de la pantalla Notificaciones del menú
-  window.sfNotifBandeja = () => { const h = g('ntInbox'); if (!h) return; avLim = Infinity; h.appendChild(avBody); avFiltro = 'noleidas'; vistaAvisos(); };
+  window.sfNotifBandeja = () => { const h = g('ntInbox'); if (!h) return; AVC.screen.body = h; avUsar('screen'); avFiltro = 'noleidas'; window.sfNtV = 'recibidas'; vistaAvisos(); };
 
   // ----- Mi cuenta -----
   const modal = g('modalCuenta'), body = g('cuentaBody'), titulo = g('cuentaTitulo');
@@ -10446,9 +10517,11 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   const faltan = (e, est) => Object.keys(e).filter(k => e[k] !== 'granted' && e[k] !== 'na' && (!est || e[k] === est));
   async function pedir() {
     try { if ('Notification' in window && Notification.permission === 'default') await Notification.requestPermission(); } catch (_) { }
+    regPush();
     try { if (navigator.geolocation) await new Promise(ok => navigator.geolocation.getCurrentPosition(() => { try { localStorage.setItem('sf_perm_ubi', '1'); localStorage.setItem('sf_geo', 'si'); } catch (_) { } ok(); }, ok, { timeout: 15000, maximumAge: 600000 })); } catch (_) { }
     try { if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) { const st = await navigator.mediaDevices.getUserMedia({ audio: true }); st.getTracks().forEach(t => t.stop()); try { localStorage.setItem('sf_perm_mic', '1'); } catch (_) { } } } catch (_) { }
   }
+  const regPush = () => { try { if (window.sfPushRefrescar) window.sfPushRefrescar(); } catch (_) { } };
   const SVG_LOCK = '<svg width="96" height="96" viewBox="0 0 96 96" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="20" y="42" width="56" height="42" rx="10" fill="rgb(var(--acc) / .14)" stroke="rgb(var(--acc))" stroke-width="5"/><path d="M32 42V30a16 16 0 0132 0v12" stroke="rgb(var(--acc))" stroke-width="5"/><circle cx="48" cy="61" r="5" fill="rgb(var(--acc))"/><path d="M48 64v8" stroke="rgb(var(--acc))" stroke-width="5"/></svg>';
   const SVG_SHIELD = '<svg width="92" height="92" viewBox="0 0 96 96" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M48 10l30 11v22c0 20-13 34-30 43-17-9-30-23-30-43V21z" fill="rgb(var(--acc) / .14)" stroke="rgb(var(--acc))" stroke-width="5"/><path d="M34 48l10 10 19-21" stroke="rgb(var(--acc))" stroke-width="5"/></svg>';
   let corriendo = false, ayuda = '';
@@ -10491,7 +10564,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     if (corriendo || !activo()) return; corriendo = true;
     try {
       const est = await estado(), f = faltan(est);
-      if (!f.length) { cerrarCapas(); return; }
+      if (!f.length) { cerrarCapas(); regPush(); return; }
       if (faltan(est, 'denied').length) { bloqueo(est, ''); return; }
       pregunta(est);
     } finally { corriendo = false; }
