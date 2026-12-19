@@ -1,4 +1,4 @@
-/* Service worker de Spartan Finance. Versión: v158
+/* Service worker de Spartan Finance. Versión: v159
    - Páginas y archivos propios: primero la red (siempre la última versión), con copia por si no hay internet.
    - Librerías externas (Tailwind, fuentes, OCR): se guardan y se refrescan en segundo plano.
    - Las llamadas al servidor (Apps Script) nunca se guardan. */
@@ -18,7 +18,7 @@ self.addEventListener('notificationclick', e => {
     return clients.openWindow((e.notification.data && e.notification.data.url) || './');
   }));
 });
-const V = 'sf-v158';
+const V = 'sf-v159';
 const BASE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(BASE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
