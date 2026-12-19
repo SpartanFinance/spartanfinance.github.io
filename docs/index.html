@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v160';
+  window.SF_VERSION = 'v161';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -1907,8 +1907,10 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   body.sf-desk .dk-av.dk-av-img { background:transparent !important; padding:0 !important; overflow:visible; }
   body.sf-desk .dk-av.dk-av-img > svg { width:100%; height:100%; }
   body.sf-desk .dk-usu-c { position:relative; }
-  body.sf-desk .dk-mas { position:absolute; right:14px; bottom:14px; width:30px; height:30px; border-radius:50%; display:grid; place-items:center; font-size:1.3rem; line-height:1; font-weight:600; color:rgb(var(--acc)); background:rgb(var(--acc) / .12); border:1px solid rgb(var(--acc) / .45); cursor:pointer; }
-  body.sf-desk .dk-mas:hover { background:rgb(var(--acc)); color:rgb(var(--onacc)); }
+  body.sf-desk .dk-mas { position:absolute; right:22px; bottom:20px; width:26px; height:26px; padding:0; border:0; border-radius:0; background:none !important; box-shadow:none !important; font-size:0; line-height:0; color:rgb(var(--acc)); cursor:pointer; transition:transform .15s, color .15s; }
+  body.sf-desk .dk-mas::before, body.sf-desk .dk-mas::after { content:''; position:absolute; left:0; top:50%; width:26px; height:3px; margin-top:-1.5px; border-radius:2px; background:currentColor; }
+  body.sf-desk .dk-mas::after { transform:rotate(90deg); }
+  body.sf-desk .dk-mas:hover { background:none !important; color:rgb(var(--acc)); transform:scale(1.15); }
   body.sf-desk .dk-usu-c .dk-usu-a { padding-right:44px; }
   body.sf-desk .udet-sep { display:block; align-self:stretch; height:0; flex:none; border-top:1px solid rgb(var(--line)); margin:.1rem 0; }
 /*DESK-CSS-END*/
