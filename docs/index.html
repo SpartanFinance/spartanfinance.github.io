@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v163';
+  window.SF_VERSION = 'v164';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -8550,6 +8550,9 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   // Formulario emergente genérico (guardar = loader verde con tilde)
   // ---------- Perfil: imagen de seguridad, nombre y apellido, nombre de usuario ----------
   function pintarAvatares() {
+    const clave = (SF.imagen || '') + '|' + (SF.usuario || '') + '|' + !!g('drawerAvatar') + !!document.getElementById('dkAv');
+    if (pintarAvatares._k === clave && g('drawerAvatar') && g('drawerAvatar').firstChild && (!document.getElementById('dkAv') || document.getElementById('dkAv').firstChild)) return;
+    pintarAvatares._k = clave;
     const a = g('drawerAvatar');
     if (a) { if (SF.imagen && window.sfAvSvg) { a.innerHTML = window.sfAvSvg(SF.imagen, 48); a.style.background = 'transparent'; } else { a.textContent = (SF.usuario || '?').charAt(0); a.style.background = ''; } }
     const d = document.getElementById('dkAv');
@@ -10670,7 +10673,20 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   const IDS = Object.keys(A);
   window.SF_AV = { ids: IDS, nombre: id => (A[id] || [''])[0] };
   // <svg> redondo con la imagen; sin id válido devuelve ''
-  window.sfAvSvg = (id, px) => A[id] ? '<svg viewBox="0 0 100 100" width="' + (px || 48) + '" height="' + (px || 48) + '" style="border-radius:50%;display:block" role="img" aria-label="' + A[id][0] + '">' + A[id][1] + '</svg>' : '';
+  const URLS = {};
+  const urlDe = id => {
+    if (URLS[id]) return URLS[id];
+    try {
+      const m = /href="data:image\/jpeg;base64,([^"]+)"/.exec(A[id][1]); if (!m) return '';
+      const bin = atob(m[1]), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      return (URLS[id] = URL.createObjectURL(new Blob([u8], { type: 'image/jpeg' })));
+    } catch (_) { return ''; }
+  };
+  window.sfAvSvg = (id, px) => {
+    if (!A[id]) return '';
+    const u = urlDe(id), cuerpo = u ? '<image href="' + u + '" width="100" height="100"/>' : A[id][1];
+    return '<svg viewBox="0 0 100 100" width="' + (px || 48) + '" height="' + (px || 48) + '" style="border-radius:50%;display:block" role="img" aria-label="' + A[id][0] + '">' + cuerpo + '</svg>';
+  };
   // cuadrícula de 12 imágenes para elegir (4 por fila)
   window.sfAvGrid = (sel, inputId) => '<div class="sfav-grid" data-sel="' + (sel || '') + '"' + (inputId ? ' data-inp="' + inputId + '"' : '') + '>' + IDS.map(id =>
     '<button type="button" class="sfav-b' + (id === sel ? ' on' : '') + '" data-avid="' + id + '" aria-label="' + A[id][0] + '">' + window.sfAvSvg(id, 64) + '<i><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></button>').join('') + '</div>';
