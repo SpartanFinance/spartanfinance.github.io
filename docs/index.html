@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v159';
+  window.SF_VERSION = 'v160';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -372,6 +372,8 @@
   .udet-sep { display:none; }
   .sfav-grid { margin-top:.25rem; }
   #lgAv .sfav-b svg { width:56px; height:56px; }
+  #login { align-items:flex-start !important; } #login > .lg-in { margin-top:auto; margin-bottom:auto; padding:.5rem 0 1.5rem; }
+  #login .sfav-tg { color:#e2e8f0; }
   .nt-cards { display:none; }
   .nt-card { display:flex; align-items:center; gap:.8rem; width:100%; padding:.8rem 1rem; border-radius:1.1rem; background:rgb(var(--s-800)); border:1px solid rgb(var(--line)); color:inherit; cursor:pointer; text-align:left; transition:border-color .15s, background .15s; }
   .nt-card:hover { border-color:rgb(var(--acc) / .6); }
@@ -1614,7 +1616,7 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
   #login #lgForm label.flex { justify-content:flex-start; }
   #login #lgBtn { height:50px; border-radius:.8rem; font-size:1rem; box-shadow:0 8px 28px rgb(57 255 20 / .22); }
   #login #lgAlt { text-align:center; }
-  #login #lgForm input#lgUser, #login #lgForm input#lgPass, #login #lgForm input#lgPass2, #login #lgForm input#lgEmail { text-align:left !important; text-indent:0; }
+  #login #lgForm input#lgNombre, #login #lgForm input#lgApellido, #login #lgForm input#lgUser, #login #lgForm input#lgPass, #login #lgForm input#lgPass2, #login #lgForm input#lgEmail { text-align:left !important; text-indent:0; }
   #login #lgForm input::placeholder { text-align:left !important; }
   #login #lgForm input::-webkit-input-placeholder { text-align:left !important; text-align-last:left !important; }
   #login #lgForm input { text-align-last:left !important; }
@@ -2038,11 +2040,13 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
             <button id="lgOjo2" type="button" aria-label="Mostrar contraseña" data-ojo="lgPass2" class="ojo-btn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg></button>
           </div>
         </label>
-        <label class="block"><span>Nombre y apellido</span>
-          <input id="lgNombre" name="nombre" type="text" autocomplete="name" maxlength="60" placeholder="Ej: Matías Gallardo">
+        <label class="block"><span>Nombre</span>
+          <input id="lgNombre" name="given-name" type="text" autocomplete="given-name" maxlength="30" placeholder="Ej: Franco">
         </label>
-        <div><span class="text-xs text-slate-300">Elegí tu imagen de seguridad</span>
-          <div id="lgAv" class="mt-2"></div><input id="lgImg" type="hidden"></div>
+        <label class="block"><span>Apellido</span>
+          <input id="lgApellido" name="family-name" type="text" autocomplete="family-name" maxlength="30" placeholder="Ej: Perez">
+        </label>
+        <div id="lgAv"></div><input id="lgImg" type="hidden">
         <label class="block"><span>Tu Gmail</span>
           <input id="lgEmail" name="email" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="tunombre@gmail.com">
         </label>
@@ -7104,7 +7108,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     }, 700);
   }
 
-  const pintarLgAv = () => { try { if (window.sfAvGrid && !g('lgAv').firstChild) g('lgAv').innerHTML = window.sfAvGrid('', 'lgImg'); } catch (_) { } };
+  const pintarLgAv = () => { try { if (window.sfAvGrid && !g('lgAv').firstChild) g('lgAv').innerHTML = window.sfAvDd('', 'lgImg'); } catch (_) { } };
   pintarLgAv(); window.addEventListener('load', pintarLgAv); setTimeout(pintarLgAv, 400);
   g('lgForm').addEventListener('submit', e => {
     e.preventDefault();
@@ -7115,8 +7119,10 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     if (modoRegistro) {
       if (p !== g('lgPass2').value) return errorLogin('Las contraseñas no coinciden');
       const mail = g('lgEmail').value.trim().toLowerCase();
-      const nom = g('lgNombre').value.replace(/\s+/g, ' ').trim();
-      if (!/^\S+(\s\S+)+$/.test(nom)) return errorLogin('Escribí tu nombre y apellido: es obligatorio para crear tu cuenta');
+      const nomP = g('lgNombre').value.replace(/\s+/g, ' ').trim(), apeP = g('lgApellido').value.replace(/\s+/g, ' ').trim();
+      if (nomP.length < 2) return errorLogin('Escribí tu nombre: es obligatorio para crear tu cuenta');
+      if (apeP.length < 2) return errorLogin('Escribí tu apellido: es obligatorio para crear tu cuenta');
+      const nom = nomP + ' ' + apeP;
       if (!g('lgImg').value) return errorLogin('Elegí tu imagen de seguridad');
       if (!mail) return errorLogin('Escribí tu Gmail: es obligatorio para crear tu cuenta');
       if (!/^[^\s@]+@(gmail|googlemail)\.com$/.test(mail)) return errorLogin('Ingresá un Gmail válido (tunombre@gmail.com)');
@@ -8556,20 +8562,21 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     if (document.getElementById('sfNomPed') || !SF.token) return;
     const m = modalPerfil(`<p class="font-semibold text-white text-center">Completá tu nombre y apellido</p>
       <p class="text-sm text-slate-300 text-center my-3">Para seguir usando la app necesitamos que cargues tu nombre y apellido.</p>
-      <input id="npNom" class="sf-inp" type="text" autocomplete="name" maxlength="60" placeholder="Ej: Matías Gallardo">
+      <label class="block text-xs text-slate-400">Nombre<input id="npNom" class="sf-inp mt-1" type="text" autocomplete="given-name" maxlength="30" placeholder="Ej: Franco"></label>
+      <label class="block text-xs text-slate-400 mt-2">Apellido<input id="npApe" class="sf-inp mt-1" type="text" autocomplete="family-name" maxlength="30" placeholder="Ej: Perez"></label>
       <p data-e class="text-xs text-rose-400 hidden mt-2"></p>
       <button type="button" data-ok class="w-full mt-4 py-2.5 rounded-xl text-sm font-semibold" style="background:rgb(var(--pos));color:#fff">Guardar</button>`, false);
     m.id = 'sfNomPed'; m.style.zIndex = 131;
-    const inp = m.querySelector('#npNom'), er = m.querySelector('[data-e]'), b = m.querySelector('[data-ok]');
+    const inp = m.querySelector('#npNom'), inp2 = m.querySelector('#npApe'), er = m.querySelector('[data-e]'), b = m.querySelector('[data-ok]');
     const guardar = () => {
-      const n = inp.value.replace(/\s+/g, ' ').trim();
-      if (!/^\S+(\s\S+)+$/.test(n)) { er.textContent = 'Escribí tu nombre y apellido'; er.classList.remove('hidden'); return; }
+      const n1 = inp.value.replace(/\s+/g, ' ').trim(), n2 = inp2.value.replace(/\s+/g, ' ').trim(), n = n1 + ' ' + n2;
+      if (n1.length < 2 || n2.length < 2) { er.textContent = 'Escribí tu nombre y tu apellido'; er.classList.remove('hidden'); return; }
       b.disabled = true; b.textContent = 'Guardando…';
       gsRun.withSuccessHandler(r => { SF.nombre = (r && r.nombre) || n; m.remove(); toast('Listo, ¡gracias!'); if (!SF.imagen) setTimeout(abrirImagenSeguridad, 400); })
         .withFailureHandler(err => { b.disabled = false; b.textContent = 'Guardar'; er.textContent = limpio(err); er.classList.remove('hidden'); })
         .miPerfilGuardar(n, '');
     };
-    b.addEventListener('click', guardar); inp.addEventListener('keydown', e => { if (e.key === 'Enter') guardar(); });
+    b.addEventListener('click', guardar); [inp, inp2].forEach(x => x.addEventListener('keydown', e => { if (e.key === 'Enter') guardar(); }));
     setTimeout(() => inp.focus(), 100);
   }
   function cambiarUsuario() {
@@ -8602,7 +8609,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     m.style.cssText = 'position:fixed;inset:0;z-index:110;display:flex;align-items:center;justify-content:center;padding:1.25rem;background:rgb(0 0 0 / .6)';
     m.innerHTML = `<form class="card p-5 w-full max-w-[360px] space-y-3" style="padding-inline:1.25rem" novalidate>
       <p class="font-semibold text-white text-center">${esc(titulo)}</p>
-      ${campos.map(c => c.avatar ? `<div class="block"><span class="text-xs text-slate-400">${esc(c.label)}</span><div class="mt-2">${window.sfAvGrid(c.valor || '', 'fmi_' + c.id)}</div><input type="hidden" name="${c.id}" id="fmi_${c.id}"></div>` : `<label class="block"><span class="text-xs text-slate-400">${esc(c.label)}</span>
+      ${campos.map(c => c.avatar ? `<div class="block"><div>${window.sfAvDd(c.valor || '', 'fmi_' + c.id)}</div><input type="hidden" name="${c.id}" id="fmi_${c.id}"></div>` : `<label class="block"><span class="text-xs text-slate-400">${esc(c.label)}</span>
         ${c.opciones ? `<select class="sf-inp mt-1" name="${c.id}">${c.opciones.map(o => `<option value="${esc(o[0])}" ${o[0] === c.valor ? 'selected' : ''}>${esc(o[1])}</option>`).join('')}</select><i hidden` : `<input class="sf-inp mt-1" name="${c.id}" type="${c.miles ? 'text' : (c.type || 'text')}" ${c.miles ? 'data-miles inputmode="decimal" autocomplete="off"' : c.type === 'number' ? 'inputmode="decimal" step="any"' : ''} ${/opcional/i.test(c.label) ? 'data-opcional' : ''} placeholder="${esc(c.ph || '')}" ${c.valor !== undefined ? 'value="' + esc(c.miles ? fmtMiles(String(c.valor).replace('.', ',')) : c.valor) + '"' : ''}`}></${c.opciones ? 'i' : 'input'}></label>`).join('')}
       <p data-e class="text-xs text-rose-400 hidden"></p>
       <div class="grid grid-cols-2 gap-2 pt-1">
@@ -10458,12 +10465,13 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
       p._ok = true;
       p.querySelector('[data-p="mas"]').addEventListener('click', () => formulario('Nuevo usuario', [
         { id: 'usuario', label: 'Usuario' },
-        { id: 'nombre', label: 'Nombre y apellido' },
+        { id: 'nombre', label: 'Nombre', ph: 'Ej: Franco' },
+        { id: 'apellido', label: 'Apellido', ph: 'Ej: Perez' },
         { id: 'clave', label: 'Contraseña (mínimo 8 caracteres)', type: 'password' },
         { id: 'email', label: 'Gmail para compartirle su planilla (opcional)', type: 'email' },
         { id: 'imagen', label: 'Imagen de seguridad', avatar: true },
         { id: 'rol', label: 'Rol', opciones: [['usuario', 'Usuario'], ['admin', 'Administrador']], valor: 'usuario' }
-      ], (v, ok, ko) => gsRun.withSuccessHandler(() => ok(cargarUsuariosPant)).withFailureHandler(ko).adminCrear(v)));
+      ], (v, ok, ko) => { v.nombre = String(v.nombre || '').trim() + ' ' + String(v.apellido || '').trim(); delete v.apellido; gsRun.withSuccessHandler(() => ok(cargarUsuariosPant)).withFailureHandler(ko).adminCrear(v); }));
       cuerpoDe(p).addEventListener('click', e => {
         if (e.target.closest('[data-comparar]')) return abrirCompararUsuarios();
         const b = e.target.closest('[data-u-a]');
@@ -10637,16 +10645,26 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   // cuadrícula de 12 imágenes para elegir (4 por fila)
   window.sfAvGrid = (sel, inputId) => '<div class="sfav-grid" data-sel="' + (sel || '') + '"' + (inputId ? ' data-inp="' + inputId + '"' : '') + '>' + IDS.map(id =>
     '<button type="button" class="sfav-b' + (id === sel ? ' on' : '') + '" data-avid="' + id + '" aria-label="' + A[id][0] + '">' + window.sfAvSvg(id, 64) + '<i><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></button>').join('') + '</div>';
+  window.sfAvDd = (sel, inputId) => '<div class="sfav-dd"><button type="button" class="sfav-tg" aria-expanded="false"><span class="sfav-pv">' + (sel ? window.sfAvSvg(sel, 32) : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>') + '</span><span class="sfav-tx">' + (sel ? 'Imagen elegida · tocá para cambiar' : 'Elegí tu imagen de seguridad') + '</span><i aria-hidden="true">▾</i></button><div class="sfav-pn" hidden>' + window.sfAvGrid(sel, inputId) + '</div></div>';
   document.addEventListener('click', e => {
+    const tg = e.target.closest('.sfav-tg');
+    if (tg) { const pn = tg.parentNode.querySelector('.sfav-pn'); pn.hidden = !pn.hidden; tg.setAttribute('aria-expanded', String(!pn.hidden)); tg.classList.toggle('open', !pn.hidden); return; }
     const b = e.target.closest('.sfav-b'); if (!b) return;
     const g = b.closest('.sfav-grid'); g.dataset.sel = b.dataset.avid;
     g.querySelectorAll('.sfav-b').forEach(x => x.classList.toggle('on', x === b));
     if (g.dataset.inp) { const i = document.getElementById(g.dataset.inp); if (i) i.value = b.dataset.avid; }
+    const dd = g.closest('.sfav-dd');
+    if (dd) {
+      dd.querySelector('.sfav-pv').innerHTML = window.sfAvSvg(b.dataset.avid, 32);
+      dd.querySelector('.sfav-tx').textContent = 'Imagen elegida · tocá para cambiar';
+      const pn = dd.querySelector('.sfav-pn'), t = dd.querySelector('.sfav-tg'); pn.hidden = true; t.setAttribute('aria-expanded', 'false'); t.classList.remove('open');
+    }
     g.dispatchEvent(new CustomEvent('sfav', { bubbles: true, detail: b.dataset.avid }));
   });
   const st = document.createElement('style');
   st.textContent = '.sfav-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;justify-items:center}.sfav-b{position:relative;border:0;background:none;padding:0;border-radius:50%;cursor:pointer;line-height:0;transition:transform .12s}.sfav-b:hover{transform:scale(1.06)}.sfav-b svg{max-width:100%;height:auto}.sfav-b i{position:absolute;right:-1px;bottom:-1px;width:22px;height:22px;border-radius:50%;background:rgb(var(--acc));display:none;place-items:center;border:2px solid rgb(var(--s-800))}.sfav-b.on i{display:grid}.sfav-b.on{box-shadow:0 0 0 2.5px rgb(var(--acc));}';
-  document.head.appendChild(st);
+  st.textContent += '.sfav-tg{color:rgb(var(--s-200));display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px;border-radius:12px;border:1px solid rgba(148,163,184,.4);background:rgba(148,163,184,.08);color:inherit;font-size:.9rem;text-align:left;cursor:pointer}.sfav-tg .sfav-pv{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;flex:none;overflow:hidden;background:rgba(148,163,184,.18)}.sfav-tg .sfav-tx{flex:1}.sfav-tg i{font-style:normal;transition:transform .2s}.sfav-tg.open i{transform:rotate(180deg)}.sfav-pn{padding-top:12px}.sfav-pn[hidden]{display:none}';
+document.head.appendChild(st);
 })();
 
 </script>
