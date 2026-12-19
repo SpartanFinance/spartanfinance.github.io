@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v161';
+  window.SF_VERSION = 'v162';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -6946,6 +6946,23 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   function cerrarSesion() { salirDeApp(''); }
 
   // ----- Entrar a la app -----
+  // ----- Toque en una notificación: abre la pantalla que corresponde (?ir=clave o mensaje del service worker) -----
+  const IR_TAB = { home: 1, stats: 1, cuotas: 1, invest: 1, nuevo: 1 };
+  let irPend = '';
+  function irA(d) {
+    d = String(d || '').replace(/[^a-z]/g, '').slice(0, 20); if (!d) return;
+    if (!SF.usuario) { irPend = d; return; }            // todavía no inició sesión: se abre apenas entre
+    const tab = !!IR_TAB[d];
+    try { if (window.sfDeskIr) return window.sfDeskIr(d, tab ? 'tab' : 'drawer'); } catch (_) { }
+    const b = document.querySelector(tab ? 'nav [data-tab="' + d + '"]' : '#drawer [data-drawer="' + d + '"]'); if (b) b.click();
+  }
+  window.sfIrA = irA;
+  try {
+    const q = new URLSearchParams(location.search).get('ir');
+    if (q) { irPend = q.replace(/[^a-z]/g, '').slice(0, 20); history.replaceState(null, '', location.pathname + location.hash); }
+  } catch (_) { }
+  try { navigator.serviceWorker && navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.sfIr) irA(e.data.sfIr); }); } catch (_) { }
+
   function entrarApp(info) {
     saldoOculto = true; try { pintarSaldo(); } catch (_) {}
     { const du = document.querySelector('[data-drawer=usuarios]'); if (du) du.style.display = info.rol === 'admin' ? '' : 'none'; }
@@ -6963,6 +6980,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     setTimeout(revisarCierres, 1500);
     setTimeout(() => { window.sfRevisarPago && window.sfRevisarPago(); }, 300);
     setTimeout(() => { window.sfNavRestaurar && window.sfNavRestaurar(); }, 500);
+    setTimeout(() => { if (irPend) { const d = irPend; irPend = ''; irA(d); } }, 1000);
     setTimeout(() => { window.sfCarruselMercado && window.sfCarruselMercado(); }, 700);
     setTimeout(() => { window.sfCargarUsd && window.sfCargarUsd(); }, 400);
     setTimeout(autoCargarFijos, 2600);
@@ -7595,7 +7613,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     // Con la app abierta, Firebase no muestra la notificación sola: se muestra acá (y se actualiza la campanita)
     fcmMsg.onMessage(p => {
       const d = (p && p.data) || {};
-      navigator.serviceWorker.ready.then(reg => reg.showNotification(d.titulo || 'Spartan Finance', { body: d.texto || '', icon: 'icons/icon-192.png', badge: 'icons/badge-96.png', vibrate: [200, 100, 200], silent: false, tag: d.tag || 'sf-aviso', renotify: true, data: { url: d.url || './' } })).catch(() => { });
+      navigator.serviceWorker.ready.then(reg => reg.showNotification(d.titulo || 'Spartan Finance', { body: d.texto || '', icon: 'icons/icon-192.png', badge: 'icons/badge-96.png', vibrate: [200, 100, 200], silent: false, tag: d.tag || 'sf-aviso', renotify: true, data: { url: d.url || './', ir: d.ir || '' } })).catch(() => { });
       try { window.sfSnd('alerta'); } catch (_) { }
       try { if (window.sfAvisosRefrescar) window.sfAvisosRefrescar(); } catch (_) { }
     });
