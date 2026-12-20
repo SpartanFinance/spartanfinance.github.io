@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v176';
+  window.SF_VERSION = 'v177';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -2042,6 +2042,60 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   body.sf-desk #dkTjL > #dkTjDisp > .dk-tj-pie > div { grid-row:1 / span 2; text-align:right; border:0; padding:0; }
   body.sf-desk #dkTjL > #dkTjDisp > .dk-tj-pie > div:nth-child(1) { grid-column:2; }
   body.sf-desk #dkTjL > #dkTjDisp > .dk-tj-pie > div:nth-child(2) { grid-column:3; }
+
+  /* ===== ajustes 5 ===== */
+  /* volver como el resto de la web */
+  body.sf-desk #dkTjTit .dk-tj-back { width:auto; height:auto; border:0; background:none; border-radius:0; box-shadow:none; padding:4px 2px; margin:0 14px 0 0; gap:.5rem; color:rgb(var(--s-300)); font-size:.95rem; font-weight:600; }
+  body.sf-desk #dkTjTit .dk-tj-back:hover { background:none; color:rgb(var(--txt)); }
+  body.sf-desk #dkTjTit .dk-tj-back svg { width:20px; height:20px; }
+  /* título: más aire arriba y a la izquierda */
+  body.sf-desk #dkTjTit, body.sf-desk #tab-cuotas:not(:has(> #pantTarj[style*="block"])) #dkTjTit, body.sf-desk #tab-cuotas:has(> #pantTarj[style*="block"]) #dkTjTit { margin:10px 0 0; padding:0 0 10px 18px; }
+  /* solapado: la primera tapa a la segunda, la segunda a la tercera… */
+  body.sf-desk #tarjCarrusel > [data-tarj] { box-shadow:12px 0 24px rgb(0 0 0 / .30); }
+  body.sf-desk #tarjCarrusel > [data-tarj]:nth-child(1) { z-index:20; } body.sf-desk #tarjCarrusel > [data-tarj]:nth-child(2) { z-index:19; }
+  body.sf-desk #tarjCarrusel > [data-tarj]:nth-child(3) { z-index:18; } body.sf-desk #tarjCarrusel > [data-tarj]:nth-child(4) { z-index:17; }
+  body.sf-desk #tarjCarrusel > [data-tarj]:nth-child(5) { z-index:16; } body.sf-desk #tarjCarrusel > [data-tarj]:nth-child(6) { z-index:15; }
+  body.sf-desk #tarjCarrusel > [data-tarj]:nth-child(n+7) { z-index:14; }
+  body.sf-desk #tarjCarrusel > #tarjNueva { position:relative; z-index:1; }
+  body.sf-desk #tarjCarrusel > [data-tarj].dk-sel { z-index:30 !important; }
+  body.sf-desk #tarjCarrusel > [data-tarj]:hover { z-index:40 !important; }
+  /* la primera tarjeta alineada con las de abajo */
+  body.sf-desk #tarjCarrusel { padding:14px 4px 18px; margin:0 -4px; scroll-padding-inline:4px; }
+  /* flechas del carrusel bien visibles */
+  body.sf-desk #dkTjL #dkTjPrev, body.sf-desk #dkTjL #dkTjNext { width:48px; height:48px; background:rgb(var(--acc)); color:#fff; border:3px solid rgb(var(--s-900)); box-shadow:0 8px 20px rgb(0 0 0 / .35); z-index:60; transition:transform .15s, filter .15s; }
+  body.sf-desk #dkTjL #dkTjPrev:hover, body.sf-desk #dkTjL #dkTjNext:hover { transform:scale(1.08); filter:brightness(1.1); }
+  body.sf-desk #dkTjL #dkTjPrev svg, body.sf-desk #dkTjL #dkTjNext svg { width:22px; height:22px; stroke-width:3; }
+  body.sf-desk #tab-cuotas:not(:has(> #pantTarj[style*="block"])) #dkTjL { overflow:visible; }
+  body.sf-desk #tab-cuotas:not(:has(> #pantTarj[style*="block"])) #dkTjL #dkTjPrev { left:-64px; }
+  body.sf-desk #tab-cuotas:not(:has(> #pantTarj[style*="block"])) #dkTjL #dkTjNext { right:-64px; }
+  /* disponible: etiqueta y valor en el mismo renglón */
+  body.sf-desk #dkTjL > #dkTjDisp > .dk-tj-pie > div { display:flex; align-items:baseline; gap:.5rem; white-space:nowrap; grid-row:1 / span 2; align-self:center; }
+  body.sf-desk #dkTjL > #dkTjDisp > .dk-tj-pie > div span { display:inline; margin:0; }
+  body.sf-desk #dkTjL > #dkTjDisp > .dk-tj-pie > div span::after { content:' :'; }
+  body.sf-desk #dkTjL > #dkTjDisp > .dk-tj-pie > div b { font-size:1.1rem; }
+  /* tarjeta elegida: sin línea horizontal; el detalle sube y la vertical llega al encabezado */
+  body.sf-desk #tab-cuotas:has(> #pantTarj[style*="block"]) #dkTjTit { grid-column:1; border-bottom:0; }
+  body.sf-desk #tab-cuotas:has(> #pantTarj[style*="block"]) > #pantTarj { grid-row:1 / span 2; padding-top:0; align-self:start; }
+  body.sf-desk #tab-cuotas:has(> #pantTarj[style*="block"])::before { grid-row:1 / -1; margin-top:-6px; }
+  body.sf-desk #tab-cuotas:has(> #pantTarj[style*="block"]) > #pantTarj > div { padding-top:12px; }
+  /* inicio: ver todos sin recuadro, vencimientos sin pagar */
+  body.sf-desk .dk-ult-h button { border:0 !important; background:none !important; padding:.2rem .1rem !important; color:rgb(var(--acc)) !important; font-size:.9rem !important; font-weight:700; display:inline-flex; align-items:center; gap:.4rem; }
+  body.sf-desk .dk-ult-h button:hover { filter:brightness(1.15); }
+  body.sf-desk #dkVenc .pagar { display:none !important; }
+  body.sf-desk #dkVenc .dk-cat-h, body.sf-desk #dkMetas .dk-cat-h { justify-content:space-between; }
+
+  body.sf-desk #tab-cuotas { grid-template-rows:max-content minmax(0,1fr); }
+  body.sf-desk #tab-cuotas:has(> #pantTarj[style*="block"]) #dkTjL > #dkTjDisp { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+  body.sf-desk #tab-cuotas:has(> #pantTarj[style*="block"]) #dkTjL > #dkTjDisp > p:nth-child(1), body.sf-desk #tab-cuotas:has(> #pantTarj[style*="block"]) #dkTjL > #dkTjDisp > p:nth-child(2) { grid-column:1 / -1; }
+  body.sf-desk #tab-cuotas:has(> #pantTarj[style*="block"]) #dkTjL > #dkTjDisp > .dk-tj-pie > div { grid-row:3; margin:.9rem 0 0; }
+  body.sf-desk #tab-cuotas:has(> #pantTarj[style*="block"]) #dkTjL > #dkTjDisp > .dk-tj-pie > div:nth-child(1) { grid-column:1; text-align:left; }
+  body.sf-desk #tab-cuotas:has(> #pantTarj[style*="block"]) #dkTjL > #dkTjDisp > .dk-tj-pie > div:nth-child(2) { grid-column:2; justify-content:flex-end; }
+  body.sf-desk #tab-cuotas:has(> #pantTarj[style*="block"]) #dkTjL > #dkTjDisp > p:nth-child(3) { grid-row:4; }
+  body.sf-desk #tab-cuotas:has(> #pantTarj[style*="block"]) #dkTjL > #dkTjDisp > .dk-tj-bar { grid-row:5; }
+  body.sf-desk #dkTjL { padding-top:0; }
+  body.sf-desk #dkTjHead { margin-bottom:-16px; }
+  body.sf-desk #dkTjTit { margin-bottom:6px !important; }
+  body.sf-desk #modalRes > div.dk-hv-bar:first-child { display:flex !important; }
 /*DESK-CSS-END*/
 </style>
 
@@ -11532,7 +11586,7 @@ document.head.appendChild(st);
     window.sfMovTodos(l => {
       delete c.dataset.cargando; c.dataset.cargado = '1'; setTimeout(() => { delete c.dataset.cargado; }, 60000);
       const list = l.filter(i => i.kind !== 'inv').slice(0, 6), esc = window.sfEsc || (z => String(z));
-      c.innerHTML = '<div class="dk-ult-h"><p class="text-xs uppercase tracking-wider text-slate-400">Últimos movimientos</p><button type="button" id="dkVerTodos2">Ver todos →</button></div>' +
+      c.innerHTML = '<div class="dk-ult-h"><p class="text-xs uppercase tracking-wider text-slate-400">Últimos movimientos</p><button type="button" id="dkVerTodos2">Ver todos <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button></div>' +
         (list.length ? '<div class="dk-ult-t"><div class="dk-ult-r dk-ult-th"><span>Fecha</span><span>Concepto</span><span>Categoría</span><span>Medio</span><span class="r">Monto</span></div>' + list.map(i => {
           const f = i.f instanceof Date ? i.f : new Date(i.f || i.fecha), d = isNaN(f) ? '' : String(f.getDate()).padStart(2, '0') + ' ' + MESES3[f.getMonth()];
           const pt = String(i.sub || '').split(' · '), medio = pt[0] === i.cat ? pt.slice(1).join(' · ') : (i.kind === 'gan' ? '' : String(i.sub || ''));
@@ -11547,6 +11601,7 @@ document.head.appendChild(st);
   document.addEventListener('click', e => { const c = e.target.closest && e.target.closest('#tarjCarrusel > [data-tarj]'); if (c) { window.__dkTjSel = c.dataset.tarj; const k = $('tarjCarrusel'); if (k) k.scrollTo({ left: c.offsetLeft - k.offsetLeft - 12, behavior: 'smooth' }); } });
   function resFuera() { const m = $('modalRes'), t = $('tab-cuotas'); if (m && !m.classList.contains('hidden') && t && t.classList.contains('hidden') && $('cerrarRes')) $('cerrarRes').click(); }
   // Resúmenes anteriores a pantalla completa: barra con "Volver", ícono y la tarjeta de la que se trata
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#btnResumen')) [60, 300, 900].forEach(ms => setTimeout(() => { try { decorarRes(); } catch (x) { } }, ms)); });
   function decorarRes() {
     const m = $('modalRes'); if (!m || m.classList.contains('hidden')) return;
     const nom = (window.sfTarjActual && window.sfTarjActual()) || 'Todas las tarjetas';
@@ -11562,13 +11617,14 @@ document.head.appendChild(st);
   }
   function tarjetasDesk() {
     resFuera();
+    try { decorarRes(); } catch (e) { }
     const t = $('tab-cuotas');
     if (t && t.classList.contains('hidden')) { const q = $('pantTarj'); if (q && q.style.display === 'block' && $('tBack')) $('tBack').click(); }
     if (!t || t.classList.contains('hidden')) return;
     // título de la pantalla (ícono animado)
     if (!$('dkTjTit')) {
       const h = document.createElement('div'); h.id = 'dkTjTit';
-      h.innerHTML = '<button type="button" class="dk-tj-back" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></button><span class="dk-tj-ico"><svg viewBox="0 0 64 48" fill="none"><defs><linearGradient id="tjg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="rgb(var(--acc))"/><stop offset="1" stop-color="#7c3aed"/></linearGradient><clipPath id="tjc"><rect x="4" y="6" width="50" height="34" rx="6"/></clipPath></defs><g class="dk-tj-c2"><rect x="12" y="2" width="50" height="34" rx="6" fill="#0f172a" opacity=".85"/></g><g class="dk-tj-c1"><rect x="4" y="6" width="50" height="34" rx="6" fill="url(#tjg)"/><rect x="4" y="14" width="50" height="7" fill="#0b1220" opacity=".5"/><rect x="10" y="29" width="14" height="4" rx="2" fill="#fff" opacity=".9"/><circle cx="43" cy="31" r="4.5" fill="#fbbf24"/><circle cx="48" cy="31" r="4.5" fill="#f97316" opacity=".85"/><g clip-path="url(#tjc)"><rect class="dk-tj-shine" x="-20" y="0" width="12" height="50" fill="#fff" opacity=".35" transform="skewX(-20)"/></g></g></svg></span><h2>Tarjetas de crédito</h2>';
+      h.innerHTML = '<button type="button" class="dk-volver dk-tj-back" aria-label="Volver"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg><span>Volver</span></button><span class="dk-tj-ico"><svg viewBox="0 0 64 48" fill="none"><defs><linearGradient id="tjg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="rgb(var(--acc))"/><stop offset="1" stop-color="#7c3aed"/></linearGradient><clipPath id="tjc"><rect x="4" y="6" width="50" height="34" rx="6"/></clipPath></defs><g class="dk-tj-c2"><rect x="12" y="2" width="50" height="34" rx="6" fill="#0f172a" opacity=".85"/></g><g class="dk-tj-c1"><rect x="4" y="6" width="50" height="34" rx="6" fill="url(#tjg)"/><rect x="4" y="14" width="50" height="7" fill="#0b1220" opacity=".5"/><rect x="10" y="29" width="14" height="4" rx="2" fill="#fff" opacity=".9"/><circle cx="43" cy="31" r="4.5" fill="#fbbf24"/><circle cx="48" cy="31" r="4.5" fill="#f97316" opacity=".85"/><g clip-path="url(#tjc)"><rect class="dk-tj-shine" x="-20" y="0" width="12" height="50" fill="#fff" opacity=".35" transform="skewX(-20)"/></g></g></svg></span><h2>Tarjetas de crédito</h2>';
       h.querySelector('.dk-tj-back').onclick = () => { const b = $('tBack'); if (b) b.click(); };
       t.insertBefore(h, t.firstChild);
     }
@@ -11810,11 +11866,11 @@ document.head.appendChild(st);
     let v = $('dkVenc');
     if (!v) { v = document.createElement('section'); v.id = 'dkVenc'; v.className = 'card'; lado.insertBefore(v, lado.firstChild); }
     const pl = $('pLista'); const filas = pl ? [...pl.children].slice(0, 3).map(x => x.outerHTML).join('') : '';
-    const h = '<p class="text-xs uppercase tracking-wider text-slate-400 mb-2">Próximos vencimientos</p>' + renombrar(filas);
-    if (v.dataset.h !== h) { v.dataset.h = h; v.innerHTML = h; }
+    const h = '<div class="dk-cat-h mb-2"><p class="text-xs uppercase tracking-wider text-slate-400">Próximos vencimientos</p>' + '<button type="button" id="dkVencIr" class="flecha-mov" aria-label="Ver detalle"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg></button>' + '</div>' + renombrar(filas);
+    if (v.dataset.h !== h) { v.dataset.h = h; v.innerHTML = h; const bi = $('dkVencIr'); if (bi) bi.onclick = () => { if (window.abrirCuotasTarj) window.abrirCuotasTarj(); }; }
     let mt = $('dkMetas'); if (!mt) { mt = document.createElement('section'); mt.id = 'dkMetas'; mt.className = 'card'; v.after(mt); }
-    const hm = '<p class="text-xs uppercase tracking-wider text-slate-400 mb-3">Metas</p>' + (metasHtml() || '<p class="text-sm text-slate-400 py-2">Todavía no tenés metas</p>');
-    if (mt.dataset.h !== hm) { mt.dataset.h = hm; mt.innerHTML = hm; }
+    const hm = '<div class="dk-cat-h mb-3"><p class="text-xs uppercase tracking-wider text-slate-400">Metas</p>' + '<button type="button" id="dkMetasIr" class="flecha-mov" aria-label="Ver detalle"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg></button>' + '</div>' + (metasHtml() || '<p class="text-sm text-slate-400 py-2">Todavía no tenés metas</p>');
+    if (mt.dataset.h !== hm) { mt.dataset.h = hm; mt.innerHTML = hm; const bm = $('dkMetasIr'); if (bm) bm.onclick = () => ir('metas', 'drawer'); }
   }
 
   // ---- Movimientos: barra superior y filas en formato tabla ----
@@ -12461,7 +12517,7 @@ document.head.appendChild(st);
       const ult5 = l.filter(i => i.kind !== 'inv').slice(0, 6), esc = window.sfEsc || (s => String(s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m])));
       const money = n => (n < 0 ? '-$ ' : '$ ') + Math.abs(Math.round(n)).toLocaleString('es-AR');
       const MS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-      c.innerHTML = '<div class="dk-ult-h"><p class="text-xs uppercase tracking-wider text-slate-400">Últimos movimientos</p><button type="button" id="dkVerTodos">Ver todos →</button></div>' +
+      c.innerHTML = '<div class="dk-ult-h"><p class="text-xs uppercase tracking-wider text-slate-400">Últimos movimientos</p><button type="button" id="dkVerTodos">Ver todos <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button></div>' +
         (ult5.length ? '<div class="dk-ult-t"><div class="dk-ult-r dk-ult-th"><span>Fecha</span><span>Concepto</span><span>Categoría</span><span>Medio</span><span class="r">Monto</span></div>' + ult5.map(i => {
           const f = i.f instanceof Date ? i.f : new Date(i.f || i.fecha), d = isNaN(f) ? '' : String(f.getDate()).padStart(2, '0') + ' ' + MS[f.getMonth()];
           const partes = String(i.sub || '').split(' · '), medio = partes[0] === i.cat ? partes.slice(1).join(' · ') : (i.kind === 'gan' ? '' : String(i.sub || ''));
