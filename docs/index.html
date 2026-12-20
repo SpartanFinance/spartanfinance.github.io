@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v179';
+  window.SF_VERSION = 'v180';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -658,6 +658,8 @@
   /* Próximos vencimientos de una tarjeta: botón que abre la pantalla completa (la lista queda oculta) */
   #pantTarj #pLista { display:none; }
   #btnVencTarj { display:flex; align-items:center; justify-content:center; gap:12px; width:100%; margin-top:12px; padding:15px 16px; border-radius:14px; background:rgb(var(--acc) / .14); color:rgb(var(--acc)); border:1px solid rgb(var(--acc) / .45); font-size:.95rem; font-weight:700; text-align:center; cursor:pointer; transition:background .15s, transform .1s; }
+  body:not(.sf-desk) [data-csv] > .dk-prox-f { text-align:center; }
+  body:has(#sfCsPag) :is(#sfConfirm,#toast,#morphCentro) { z-index:160 !important; }
   #btnVencTarj:active { transform:scale(.99); background:rgb(var(--acc) / .24); }
   /* Resúmenes anteriores en móvil: flecha < + ícono/título/detalle en el lugar del título viejo */
   body:not(.sf-desk) #dkResBar { display:none !important; }
@@ -2092,7 +2094,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   /* tarjeta elegida: sin línea horizontal; el detalle sube y la vertical llega al encabezado */
   body.sf-desk #tab-cuotas:has(> #pantTarj[style*="block"]) #dkTjTit { grid-column:1; border-bottom:0; }
   body.sf-desk #tab-cuotas:has(> #pantTarj[style*="block"]) > #pantTarj { grid-row:1 / span 2; padding-top:0; align-self:start; }
-  body.sf-desk #tab-cuotas:has(> #pantTarj[style*="block"])::before { grid-row:1 / -1; margin-top:-6px; }
+  body.sf-desk #tab-cuotas:has(> #pantTarj[style*="block"])::before { grid-row:1 / -1; margin-top:30px; }
   body.sf-desk #tab-cuotas:has(> #pantTarj[style*="block"]) > #pantTarj > div { padding-top:12px; }
   /* inicio: ver todos sin recuadro, vencimientos sin pagar */
   body.sf-desk .dk-ult-h button { border:0 !important; background:none !important; padding:.2rem .1rem !important; color:rgb(var(--acc)) !important; font-size:.9rem !important; font-weight:700; display:inline-flex; align-items:center; gap:.4rem; }
@@ -10243,7 +10245,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   // Modo de la pantalla de cuotas: "sin tarjeta" (menú) o "de una tarjeta" (Tarjetas de crédito > Próximos vencimientos)
   const CS_SIN = { pant: 'pantCuoSin', titulo: 'Cuotas por pagar', sub: 'Cuotas sin tarjeta de crédito: Mercado Pago, transferencia, efectivo…', lbl: 'sin tarjeta de crédito',
     vacio: 'Las cuotas que cargues con Mercado Pago, transferencia, efectivo u otro medio que no sea una tarjeta de crédito aparecen acá para que las marques como pagadas.',
-    pedir: (ok, ko) => gsRun.withSuccessHandler(ok).withFailureHandler(ko).getCuotasSinTarjeta() };
+    modo: 'sin', pedir: (ok, ko) => gsRun.withSuccessHandler(ok).withFailureHandler(ko).getCuotasSinTarjeta() };
   let csM = CS_SIN;
   const csFecha = s => { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(s || ''); return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null; };
   const CS_ICO = '<svg viewBox="0 0 70 54" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="csg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#60a5fa"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs><rect x="6" y="10" width="46" height="32" rx="6" fill="url(#csg)"/><rect x="6" y="18" width="46" height="7" fill="#0b1220" opacity=".55"/><rect x="12" y="31" width="14" height="4" rx="2" fill="#fff" opacity=".85"/><circle cx="52" cy="38" r="11" fill="#22c55e"/><path d="m46.5 38 4 4 7-8" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -10260,6 +10262,10 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   const csCuota = it => it.cuota ? `<span class="text-[11px] font-normal text-slate-400">(${esc(cuotaVisible(it.cuota))})</span>` : '';
   const csFila = (a, b, c) => `<div class="flex justify-between gap-2 text-[12px]"><span class="text-slate-400">${a}</span><span class="font-semibold ${c || 'text-slate-100'}">${b}</span></div>`;
   const csBtnPagar = it => `<button type="button" class="cs-pagar w-full mt-1 text-[12px] font-semibold px-3 py-2 rounded-xl" data-fila="${it.fila}" style="background:rgb(var(--pos) / .16);color:rgb(var(--pos))">Marcar pagada</button>`;
+  const csPagCard = d => `<div class="card cursor-pointer flex items-center justify-between gap-3" data-cspag="1" style="padding:.85rem 1.1rem">
+      <div class="flex items-center gap-3 min-w-0"><span class="flex items-center justify-center rounded-xl shrink-0" style="width:2.2rem;height:2.2rem;background:rgb(var(--pos) / .16);color:rgb(var(--pos))"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+        <div class="min-w-0"><p class="font-bold text-white text-sm">Cuotas pagadas</p><p class="text-[11px] text-slate-400">${d.pagadas ? d.pagadas + (d.pagadas === 1 ? ' cuota pagada' : ' cuotas pagadas') + ' · ver y restaurar' : 'Acá podés ver y restaurar las que pagaste'}</p></div></div>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" style="color:rgb(var(--acc))"><path d="m9 18 6-6-6-6"/></svg></div>`;
   function csPintar() {
     const p = g(csM.pant); if (!p) return;
     const c = cuerpoDe(p), d = csData;
@@ -10268,7 +10274,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     if (!d.items.length) {
       const vac = `<div class="card text-center" style="padding:2rem 1.2rem"><div style="font-size:2.4rem">🎉</div>
         <p class="text-base font-bold text-white mt-2">No tenés cuotas pendientes</p>
-        <p class="text-sm text-slate-400 mt-2" style="line-height:1.5">${esc(csM.vacio)}</p></div>`;
+        <p class="text-sm text-slate-400 mt-2" style="line-height:1.5">${esc(csM.vacio)}</p></div><div style="margin-top:14px">${csPagCard(d)}</div>`;
       c.innerHTML = dk ? `<div class="dk-hv-bar"><button type="button" class="dk-volver" data-csx><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg><span>Volver</span></button>
           <div class="dk-hv-t"><span class="dk-hv-ico">${CS_ICO}</span><div><b>${esc(csM.titulo)}</b><small>${esc(csM.sub)}</small></div></div></div><div style="padding:34px 32px 0">${vac}</div>` : vac;
       return;
@@ -10278,7 +10284,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     let izq = `<div class="card text-center" style="padding:1rem 1rem 1.1rem;background:linear-gradient(140deg,rgb(var(--s-800)),rgb(var(--s-900)))">
         <p class="text-[11px] text-slate-400">Total por pagar</p>
         <p class="text-2xl font-extrabold" style="color:rgb(var(--neg))">${money(d.total)}</p>
-        <p class="text-[11px] text-slate-400">${d.cantidad} cuota${d.cantidad === 1 ? '' : 's'} ${esc(csM.lbl)}${d.vencido > 0 ? ' · <span style="color:rgb(var(--neg))">' + money(d.vencido) + ' vencido</span>' : ''}</p></div>`;
+        <p class="text-[11px] text-slate-400">${d.cantidad} cuota${d.cantidad === 1 ? '' : 's'} ${esc(csM.lbl)}${d.vencido > 0 ? ' · <span style="color:rgb(var(--neg))">' + money(d.vencido) + ' vencido</span>' : ''}</p></div>` + csPagCard(d);
     if (venc.length) {
       const tot = venc.reduce((a, i) => a + i.monto, 0);
       izq += `<div class="card cursor-pointer" data-csv="venc" style="padding:1rem 1.1rem;border:2px solid rgb(244 63 94 / .75);box-shadow:0 0 0 3px rgb(244 63 94 / .10)">
@@ -10365,6 +10371,50 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
         .withFailureHandler(err => { desmorph(); toast((err && err.message) || 'No se pudo registrar', false); }).pagarPendiente(Number(it.fila));
     });
   }
+  // Cuotas ya pagadas: lista para revisar y revertir un pago hecho por error
+  function csPagadas() {
+    const m = csM, dk = document.body.classList.contains('sf-desk');
+    const ov = document.createElement('div');
+    ov.id = 'sfCsPag'; ov.style.cssText = 'position:fixed;inset:0;z-index:140;display:flex;flex-direction:column;background:rgb(var(--s-900))';
+    const flecha = dk
+      ? '<button type="button" data-x class="dk-volver" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg><span>Volver</span></button>'
+      : '<button type="button" data-x class="btn-atras" aria-label="Volver"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>';
+    ov.innerHTML = `<div style="display:flex;align-items:center;gap:.9rem;padding:max(.9rem,env(safe-area-inset-top)) ${dk ? '2rem' : '1rem'} .7rem;${dk ? 'border-bottom:1px solid rgb(var(--line));' : ''}">${flecha}<div class="min-w-0"><p class="font-bold text-white text-lg">Cuotas pagadas</p><p class="text-xs text-slate-400">${esc(m.sub || '')}</p></div></div>
+      <div style="flex:1;min-height:0;overflow-y:auto;padding:1rem ${dk ? '2rem' : '1rem'} 2rem"><div id="sfCsPagL" class="space-y-3" style="max-width:${dk ? '680px' : '100%'};margin:0 auto"></div></div>`;
+    document.body.appendChild(ov);
+    const L = ov.querySelector('#sfCsPagL');
+    const cerrar = () => { ov.remove(); document.removeEventListener('keydown', esc2); };
+    const esc2 = ev => { if (ev.key === 'Escape') cerrar(); };
+    document.addEventListener('keydown', esc2);
+    let lista = [];
+    const pintar = r => {
+      lista = r.items || [];
+      if (!lista.length) { L.innerHTML = '<div class="card text-center" style="padding:2rem 1.2rem"><div style="font-size:2.2rem">🧾</div><p class="text-base font-bold text-white mt-2">No hay cuotas pagadas</p><p class="text-sm text-slate-400 mt-2">Cuando marques una cuota como pagada la vas a ver acá, y podés restaurarla si te equivocaste.</p></div>'; return; }
+      L.innerHTML = `<div class="card text-center" style="padding:.8rem 1rem"><p class="text-[11px] text-slate-400">Total pagado</p><p class="text-xl font-extrabold" style="color:rgb(var(--pos))">${money(r.total)}</p><p class="text-[11px] text-slate-400">${r.cantidad} cuota${r.cantidad === 1 ? '' : 's'} pagada${r.cantidad === 1 ? '' : 's'}${r.cantidad > lista.length ? ' · se muestran las últimas ' + lista.length : ''}</p></div>` +
+        lista.map(it => `<div class="card card-inv p-4 space-y-2">
+          <div class="flex justify-between items-center gap-2">
+            <span class="flex items-center gap-2.5 min-w-0"><span class="flex items-center justify-center rounded-xl text-xl shrink-0" style="width:2.4rem;height:2.4rem;background:rgb(var(--s-700) / .6)">${csIco(it)}</span><span class="font-semibold text-slate-100 truncate">${esc(it.concepto)} ${csCuota(it)}</span></span>
+            <span class="font-bold whitespace-nowrap" style="color:rgb(var(--pos))">${money(it.monto)}</span></div>
+          <p class="text-xs text-slate-400 truncate">${esc(it.medio || 'Sin medio asignado')}${it.categoria ? ' · ' + esc(it.categoria) : ''}</p>
+          <div class="space-y-1 pt-1" style="border-top:1px solid rgb(var(--s-700) / .7)">${csFila('Vencimiento', esc(it.fecha))}${it.pagadoEn ? csFila('Pagada el', esc(it.pagadoEn), 'text-emerald-400') : ''}</div>
+          <button type="button" class="cs-rest w-full mt-1 text-[12px] font-semibold px-3 py-2 rounded-xl" data-fila="${it.fila}" style="background:rgb(var(--acc) / .14);color:rgb(var(--acc))">Restaurar (revertir el pago)</button></div>`).join('');
+    };
+    const cargar = () => gsRun.withSuccessHandler(r => { if (ov.isConnected) pintar(r); }).withFailureHandler(e => { if (ov.isConnected) msgError(L, e); }).getCuotasPagadas(m.modo || 'sin', m.nom || '');
+    msgCargando(L); cargar();
+    ov.addEventListener('click', ev => {
+      if (ev.target === ov || ev.target.closest('[data-x]')) return cerrar();
+      const b = ev.target.closest('.cs-rest'); if (!b) return;
+      const it = lista.find(x => String(x.fila) === b.dataset.fila); if (!it) return;
+      confirmar({ titulo: '¿Restaurar esta cuota?', texto: it.concepto + (it.cuota ? ' (' + cuotaVisible(it.cuota) + ')' : '') + ' · ' + money(it.monto) + '. Vuelve a quedar pendiente y se borra el egreso que se registró al pagarla.', si: 'Sí, restaurar' }, () => {
+        gsRun.withSuccessHandler(r => morphOk(() => {
+            toast(r === 'sinmov' ? 'Cuota restaurada (no encontré el egreso para borrar: revisalo en Movimientos)' : 'Cuota restaurada: vuelve a estar pendiente');
+            if (ov.isConnected) cargar(); csRefrescar(true);
+            try { if (window.loadTarjetas) window.loadTarjetas(); if (window.sfRefrescarDatos) window.sfRefrescarDatos(); } catch (_) {}
+          }))
+          .withFailureHandler(err => { desmorph(); toast((err && err.message) || 'No se pudo restaurar', false); }).restaurarCuota(Number(it.fila));
+      });
+    });
+  }
   function csRefrescar(silencio) {
     const m = csM;
     m.pedir(r => { if (csM !== m) return; csData = r; const p = g(m.pant); if (p && p.style.display === 'flex') csPintar(); },
@@ -10378,6 +10428,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
       p._ok = true;
       cuerpoDe(p).addEventListener('click', e => {
         if (e.target.closest('[data-csx]')) { p.style.display = 'none'; return; }
+        if (e.target.closest('[data-cspag]')) return csPagadas();
         const b = e.target.closest('.cs-pagar'); if (b) { e.stopPropagation(); return csPagar(b.dataset.fila); }
         if (!csData) return;
         const v = e.target.closest('[data-csv]');
@@ -10398,7 +10449,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   function abrirCuotasTarj() {
     const nom = tarjActual || '';
     csAbrir({ pant: 'pantTarjVenc', titulo: 'Próximos vencimientos', sub: (nom || 'Todas las tarjetas') + ' · cuotas por pagar', lbl: nom ? 'de ' + nom : 'de tus tarjetas',
-      vacio: 'No tenés cuotas pendientes' + (nom ? ' en ' + nom : ' en tus tarjetas') + '.', nom,
+      vacio: 'No tenés cuotas pendientes' + (nom ? ' en ' + nom : ' en tus tarjetas') + '.', nom, modo: 'tarj',
       pedir: (ok, ko) => gsRun.withSuccessHandler(ok).withFailureHandler(ko).getCuotasTarjeta(nom) });
   }
   window.abrirCuotasTarj = abrirCuotasTarj;
