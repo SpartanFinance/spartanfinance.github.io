@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v177';
+  window.SF_VERSION = 'v178';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -655,6 +655,10 @@
   body.sf-fuera main, body.sf-fuera nav.fixed, body.sf-fuera #pantMov, body.sf-fuera #pantTarj, body.sf-fuera #sfTicket, body.sf-fuera #pantConf, body.sf-fuera #pantUsuDet, body.sf-fuera #pantUsuCmp, body.sf-fuera #pantUsu, body.sf-fuera #pantSim, body.sf-fuera #pantComp, body.sf-fuera #pantMetas, body.sf-fuera #pantPrest, body.sf-fuera #sfConfirm,
   body.sf-fuera #drawer, body.sf-fuera #drawerFondo { display:none !important; }
 
+  /* Próximos vencimientos de una tarjeta: botón que abre la pantalla completa (la lista queda oculta) */
+  #pantTarj #pLista { display:none; }
+  #btnVencTarj { display:flex; align-items:center; justify-content:center; gap:12px; width:100%; margin-top:12px; padding:15px 16px; border-radius:14px; background:rgb(var(--acc) / .14); color:rgb(var(--acc)); border:1px solid rgb(var(--acc) / .45); font-size:.95rem; font-weight:700; text-align:center; cursor:pointer; transition:background .15s, transform .1s; }
+  #btnVencTarj:active { transform:scale(.99); background:rgb(var(--acc) / .24); }
 /*DESK-CSS-START*/
 /* ===== Versión de escritorio: solo con pantalla ancha (body.sf-desk) ===== */
 #dkSide, #dkTitulos, #dkTools, #dkNuevo { display:none; }
@@ -2914,7 +2918,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
 
     <section class="card p-4 space-y-2">
       <p class="text-xs uppercase tracking-wider text-slate-400">Próximos vencimientos</p>
-      <button id="btnVencTarj" type="button" class="dk-vt-cta" style="display:none"><span>Visualizar y Pagar próximos vencimientos</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button>
+      <button id="btnVencTarj" type="button" class="dk-vt-cta"><span>Visualizar y Pagar próximos vencimientos</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button>
       <div id="pLista"></div>
     </section>
   </div>
@@ -3292,7 +3296,9 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
 
   // ----- Cuotas pendientes (de la tarjeta abierta, o todas) -----
   function loadPendientes() {
-    gsRun.withSuccessHandler(renderPendientes).getPendientes(tarjActual);
+    // Las respuestas pueden llegar en otro orden (otra tarjeta, o "todas"): solo se muestra la de la tarjeta que está abierta ahora
+    const pedida = tarjActual;
+    gsRun.withSuccessHandler(d => { if (pedida !== tarjActual) return; renderPendientes(d); }).getPendientes(pedida);
   }
 
   function renderPendientes(d) {
@@ -6277,6 +6283,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   function renderTarjetas(d) {
     if (!d || !d.tarjetas) throw new Error('el servidor no devolvió datos (publicá una versión nueva del Code.gs)');
     tarjetas = d.tarjetas;
+    { const ab = tarjActual && $('pantTarj') && $('pantTarj').style.display === 'block' ? d.tarjetas.find(x => x.nombre === tarjActual) : null; if (ab) pintarDetalle(ab); }
     $('tarjCarrusel').innerHTML = d.tarjetas.map(t => tarjetaHTML(t, true)).join('') + `
       <button type="button" id="tarjNueva" class="shrink-0 w-[85%] snap-start rounded-3xl border-2 border-dashed border-slate-600 text-slate-400 flex flex-col items-center justify-center gap-2 min-h-[200px]">
         <span class="text-4xl leading-none">+</span>
@@ -6336,11 +6343,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   }
 
   // ----- Pantalla de una tarjeta (solo sus propias cuotas) -----
-  function abrirDetalle(nombre) {
-    const t = tarjetas.find(x => x.nombre === nombre);
-    if (!t) return;
-    tarjActual = t.nombre;
-    sigP = '';
+  function pintarDetalle(t) {
     $('tDetTarjeta').innerHTML = tarjetaHTML(t) + `
       <div class="card p-4 grid grid-cols-3 gap-2 text-center">
         <div>
@@ -6356,10 +6359,53 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
           <p class="mt-1 text-sm font-bold text-pos break-words">${money(t.disponible)}</p>
         </div>
       </div>`;
+  }
+  function abrirDetalle(nombre) {
+    const t = tarjetas.find(x => x.nombre === nombre);
+    if (!t) return;
+    tarjActual = t.nombre;
+    sigP = '';
+    pintarDetalle(t);
     $('pantTarj').style.display = 'block';
     $('pantTarj').scrollTop = 0;
     loadPendientes();
   }
+
+  // ----- Tocar la tarjeta del detalle: cambiar su límite -----
+  function editarLimite(nombre) {
+    const t = tarjetas.find(x => x.nombre === nombre); if (!t) return;
+    const m = document.createElement('div');
+    m.id = 'modalLimite';
+    m.style.cssText = 'position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:1.25rem;background:rgb(0 0 0 / .6);backdrop-filter:blur(4px)';
+    m.innerHTML = `<div class="card w-full max-w-[360px] p-5 space-y-4" style="padding-inline:1.25rem">
+      <div class="flex items-center justify-between"><p class="text-base font-semibold text-white">Límite de la tarjeta</p>
+        <button type="button" data-x class="text-slate-400 text-xl leading-none px-2" aria-label="Cerrar">✕</button></div>
+      <p class="text-sm text-slate-400">${esc(t.nombre)} · límite actual <b class="text-white">${money(t.limite)}</b></p>
+      <label><span>Nuevo límite ($)</span><input id="limNuevo" type="text" inputmode="numeric" autocomplete="off" placeholder="Ej: 2.500.000" value="${formatMonto(Math.round(t.limite))}"></label>
+      <div class="grid grid-cols-2 gap-3">
+        <button type="button" data-x class="py-3 rounded-xl bg-slate-700 text-slate-100 font-semibold">Cancelar</button>
+        <button type="button" id="limGuardar" class="py-3 rounded-xl bg-emerald-400 text-onacc font-bold">Guardar</button>
+      </div></div>`;
+    document.body.appendChild(m);
+    const inp = m.querySelector('#limNuevo');
+    inp.addEventListener('input', e => { e.target.value = formatMonto(e.target.value); });
+    setTimeout(() => { try { inp.focus(); inp.select(); } catch (_) {} }, 60);
+    const cerrar = () => m.remove();
+    m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-x]')) cerrar(); });
+    const guardar = () => {
+      const v = Number(String(inp.value).replace(/\./g, ''));
+      if (!(v > 0)) return toast('Ingresá un límite mayor a cero', false);
+      const b = m.querySelector('#limGuardar'); b.disabled = true;
+      gsRun.withSuccessHandler(() => { cerrar(); toast('Límite actualizado'); loadTarjetas(); })
+        .withFailureHandler(err => { b.disabled = false; toast(err.message, false); })
+        .actualizarLimiteTarjeta(t.nombre, v);
+    };
+    m.querySelector('#limGuardar').addEventListener('click', guardar);
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') guardar(); });
+  }
+  $('tDetTarjeta').addEventListener('click', e => {
+    const c = e.target.closest('[data-tarj]'); if (c) editarLimite(c.dataset.tarj);
+  });
 
   $('tBack').addEventListener('click', () => {
     $('pantTarj').style.display = 'none';
@@ -6458,7 +6504,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   // ----- Estado -----
   const st = { tipo: 'todos', periodo: 'todo', t: '', cats: new Set(), q: '', anio: new Date().getFullYear(), mes: null };
   const MESES_N = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
-  let todos = [], cargando = false, pant = null, pendCat = null;
+  let todos = [], cargando = false, pant = null, pendCat = null, tandaMov = 0;
 
   // Une movimientos e inversiones en una sola lista
   // ¿La inversión sigue invertida en la fecha E? (no finalizada ni vencida a esa fecha)
@@ -6677,8 +6723,9 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
       $('mLista').innerHTML = sfCarga();
       return;
     }
-    $('mLista').innerHTML = lista.length ? lista.map(i => `
-      <div class="card p-4 flex items-center gap-3 cursor-pointer" data-tk="${todos.indexOf(i)}">
+    const posDe = new Map(); todos.forEach((x, k) => posDe.set(x, k));
+    const filaMov = i => `
+      <div class="card p-4 flex items-center gap-3 cursor-pointer" data-tk="${posDe.get(i)}">
         <div class="shrink-0 flex items-center justify-center rounded-xl text-xl" style="width:2.6rem;height:2.6rem;background:rgb(var(--s-700) / .6)">${iconoDe(i)}</div>
         <div class="flex-1 min-w-0 space-y-1">
           <div class="flex justify-between items-center gap-2">
@@ -6690,9 +6737,20 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
             <span class="whitespace-nowrap">${i.usd ? '≈ ' + money(i.monto) + ' · ' : ''}${esc(i.extra)}</span>
           </div>
         </div>
-        ${i.kind === 'gan' ? '' : `        <button type="button" class="btn-trash" data-del="${todos.indexOf(i)}" aria-label="Eliminar movimiento"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>`}
-      </div>`).join('')
-      : '<p class="text-sm text-slate-400 text-center py-6">No hay movimientos para mostrar</p>';
+        ${i.kind === 'gan' ? '' : `        <button type="button" class="btn-trash" data-del="${posDe.get(i)}" aria-label="Eliminar movimiento"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>`}
+      </div>`;
+    // Se dibuja por tandas: con miles de movimientos la app ya no se queda trabada al abrir
+    const tanda = ++tandaMov, PRIM = 40, RESTO = 120;
+    if (!lista.length) { $('mLista').innerHTML = '<p class="text-sm text-slate-400 text-center py-6">No hay movimientos para mostrar</p>'; return; }
+    $('mLista').innerHTML = lista.slice(0, PRIM).map(filaMov).join('');
+    let pos = PRIM;
+    const seguir = () => {
+      if (tanda !== tandaMov || pos >= lista.length) return;
+      $('mLista').insertAdjacentHTML('beforeend', lista.slice(pos, pos + RESTO).map(filaMov).join(''));
+      pos += RESTO;
+      setTimeout(seguir, 16);
+    };
+    setTimeout(seguir, 30);
   }
 
   function mostrarError(err) {
@@ -6894,7 +6952,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   const iniciados = new Map();      // clave del número -> momento en que empezó a contar
   let activo = false, hasta = 0;
   const habilitadas = new Set();    // pantallas que ya se abrieron: recién ahí sus números cuentan desde 0
-  window.__sfContDbg = () => ({ h: [...habilitadas], a: [...apertura], now: performance.now(), activo });
+  window.__sfContDbg = () => ({ h: [...habilitadas], a: [...apertura], now: performance.now(), activo, ret: retenidos.size, libres: [...libres], timer: !!timerRet });
   const visible = el => !!el && getComputedStyle(el).display !== 'none' && !el.classList.contains('hidden');
   // Está realmente en pantalla (con tamaño): una pantalla puede existir con display:flex pero oculta por el diseño de escritorio
   const real = el => visible(el) && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
@@ -6907,6 +6965,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     el.querySelectorAll('*').forEach(x => {
       if (x.children.length) return;
       if (document.body.classList.contains('sf-desk') && !x.getClientRects().length) return;
+      if (x.closest && x.closest(SIN_ANIMAR)) return;
       if (!mantener(x, el.id)) animar(x);
     });
   }
@@ -6964,14 +7023,16 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   const libres = new Set();        // pantallas que ya soltaron sus números: lo que llegue después se acomoda sin volver a 0
   let ultCambio = 0, primerRet = 0, timerRet = null;
   const ceroDe = t => textoCon(partir(t), 0);
+  const SIN_ANIMAR = '#mLista,#mTotal';   // listas de movimientos y sus totales: siempre con su valor real (nunca en 0)
   function mantener(el, pid) {
     if (libres.has(pid)) return false;
+    if (el.closest && el.closest(SIN_ANIMAR)) return false;
     const t = el.textContent, nums = partir(t).filter(esNumero);
     const r = retenidos.get(el);
     if (!r && !nums.some(p => p.v > 0)) return false;
     const ahora = performance.now();
     if (!r) { retenidos.set(el, { t: t, p: pid }); if (!primerRet) primerRet = ahora; ultCambio = ahora; }
-    else if (r.t !== t) { r.t = t; ultCambio = ahora; }
+    else if (r.t !== t && t !== ceroDe(r.t)) { r.t = t; ultCambio = ahora; }   // si lo que se ve es el 0 que pusimos nosotros, NO es un valor nuevo (antes pisaba el valor real y quedaba en 0)
     const z = ceroDe(retenidos.get(el).t);
     if (el.textContent !== z) { el._sfIgn = z; el.textContent = z; }
     if (!timerRet) timerRet = setInterval(revisarRet, 100);
@@ -6980,15 +7041,17 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   function revisarRet() {
     const ahora = performance.now();
     const quieto = ahora - ultCambio > 600 && !window.__sfPend && ahora - (window.__sfPendUlt || 0) > 300;
-    if (!quieto && ahora - primerRet < 4500) return;
+    if (!quieto && ahora - primerRet < 3000) return;   // como mucho 3 s en 0, aunque alguna lectura tarde
     clearInterval(timerRet); timerRet = null; primerRet = 0;
     const lista = [...retenidos]; retenidos.clear();
     lista.forEach(([el, r]) => libres.add(r.p));
     lista.forEach(([el, r]) => {
       if (!el.isConnected) return;
-      el._sfPrev = null; el._sfIgn = undefined; el._sfNZ = null;
-      el.textContent = r.t;
-      animar(el);
+      try {
+        el._sfPrev = null; el._sfIgn = undefined; el._sfNZ = null;
+        el.textContent = r.t;
+        animar(el);
+      } catch (e) { try { el.textContent = r.t; } catch (_) { } }   // pase lo que pase, nunca queda en 0
     });
   }
 
@@ -6996,7 +7059,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   window.__sfFinal = el => { const r = retenidos.get(el); if (r) return r.t; const e = animando.get(el); return e && e.id ? e.fin : null; };
 
   function animar(el) {
-    if (el.closest && el.closest('#mLista')) return;   // la lista de movimientos no se anima (cientos de filas)
+    if (el.closest && el.closest(SIN_ANIMAR)) return;   // la lista de movimientos y sus totales no se animan
     const original = el.textContent;
     const partes = partir(original);
     if (!partes.some(p => esNumero(p) && p.v > 0)) return;
@@ -7043,6 +7106,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   function revisar(el) {
     if (!activo) return;
     if (!el || el.nodeType !== 1 || el.children.length) return;
+    if (el.closest && el.closest(SIN_ANIMAR)) return;
     const pant = el.closest(SELECTOR_PANTALLAS);
     if (!pant || !habilitadas.has(pant.id)) return;   // solo números de pantallas ya abiertas
     // cada pantalla cuenta durante unos segundos desde que se abre (los datos pueden tardar en llegar)
@@ -7082,6 +7146,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   }
 
   function revisarArbol(nodo) {
+    if (nodo.closest && nodo.closest(SIN_ANIMAR)) return;
     revisar(nodo);
     nodo.querySelectorAll('*').forEach(revisar);
   }
@@ -10286,7 +10351,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     const it = csData && csData.items.find(x => String(x.fila) === String(fila)); if (!it) return;
     confirmar({ titulo: '¿Marcar esta cuota como pagada?', texto: it.concepto + (it.cuota ? ' (' + cuotaVisible(it.cuota) + ')' : '') + ' · ' + money(it.monto) + '. Se registra como egreso.', si: 'Sí, pagada' }, () => {
       // el loader del centro lo abre "confirmar": hay que cerrarlo siempre (con tilde si salió bien, o quitándolo si falló)
-      gsRun.withSuccessHandler(() => morphOk(() => { toast('Pago registrado como egreso'); csRefrescar(false); try { loadPendientes(); loadDashboard(true); } catch (_) {} }))
+      gsRun.withSuccessHandler(() => morphOk(() => { toast('Pago registrado como egreso'); csRefrescar(false); try { if (window.loadTarjetas) window.loadTarjetas(); if (window.sfRefrescarDatos) window.sfRefrescarDatos(); } catch (_) {} }))
         .withFailureHandler(err => { desmorph(); toast((err && err.message) || 'No se pudo registrar', false); }).pagarPendiente(Number(it.fila));
     });
   }
