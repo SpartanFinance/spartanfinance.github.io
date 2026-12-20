@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v181';
+  window.SF_VERSION = 'v183';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -4107,6 +4107,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
           sigD = ''; sigP = ''; sigA = '';
           loadDashboard(true); loadPendientes(); loadAhorros(); cargarEvolucion(); loadGanancias();
           wizCargarOpciones();
+          if (d.sub === 'cuota') { try { window.sfAvisosHoy(true); } catch (_) {} }
         };
         if (d.sub === 'fijo' && d.repetir === 'si') {          // además de este mes, queda cargándose solo todos los meses
           gsRun.withSuccessHandler(terminar).withFailureHandler(() => { toast('Se guardó el gasto, pero no se pudo dejar repetido', false); terminar(); })
@@ -7353,8 +7354,9 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
       }
     } catch (_) {}
     clearInterval(timerAvisos);
-    timerAvisos = setInterval(() => { if (!document.hidden && SF.token) { actualizarCampana(); latir(); } }, 60000);
+    timerAvisos = setInterval(() => { if (!document.hidden && SF.token) { actualizarCampana(); latir(); window.sfAvisosHoy(); } }, 60000);
     latir();
+    setTimeout(() => window.sfAvisosHoy(true), 2500);
   }
 
   // ----- Panel de inicio de sesión -----
@@ -8342,6 +8344,15 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     gsRun.withSuccessHandler(r => pintarCampana(Math.max(r.noLeidos || 0, r.pendientes || 0))).withFailureHandler(() => {}).avisosResumen();
   }
   window.sfAvisosRefrescar = actualizarCampana;
+  // Vencimientos de HOY: al abrir la app (a cualquier hora), al volver a ella y al cargar uno nuevo, el servidor avisa si hay algo que vence hoy
+  let avHoyT = 0;
+  window.sfAvisosHoy = function (forzar) {
+    if (!SF.token) return;
+    const ahora = Date.now();
+    if (!forzar && ahora - avHoyT < 15 * 60 * 1000) return;
+    avHoyT = ahora;
+    gsRunReal.withSuccessHandler(() => setTimeout(actualizarCampana, 600)).withFailureHandler(() => { avHoyT = 0; }).api(SF.token, 'avisosHoy', []);
+  };
   let avLim = 4;   // en la campanita: hasta 4; en la pantalla Notificaciones del menú: todas
   function cerrarAvisos() { modalAv.classList.add('hidden'); AVC.modal.body.innerHTML = ''; }
   function abrirAvisos() { avUsar('modal'); modalAv.classList.remove('hidden'); avFiltro = 'noleidas'; vistaAvisos(); }
@@ -10276,7 +10287,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
         <p class="text-base font-bold text-white mt-2">No tenés cuotas pendientes</p>
         <p class="text-sm text-slate-400 mt-2" style="line-height:1.5">${esc(csM.vacio)}</p></div><div style="margin-top:14px">${csPagCard(d)}</div>`;
       c.innerHTML = dk ? `<div class="dk-hv-bar"><button type="button" class="dk-volver" data-csx><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg><span>Volver</span></button>
-          <div class="dk-hv-t"><span class="dk-hv-ico">${CS_ICO}</span><div><b>${esc(csM.titulo)}</b><small>${esc(csM.sub)}</small></div></div></div><div style="padding:34px 32px 0">${vac}</div>` : vac;
+          <div class="dk-hv-t"><span class="dk-hv-ico">${CS_ICO.replace(/csg/g, 'csg_' + csM.pant)}</span><div><b>${esc(csM.titulo)}</b><small>${esc(csM.sub)}</small></div></div></div><div style="padding:34px 32px 0">${vac}</div>` : vac;
       return;
     }
     const COL = [['34 197 94', 'Próximo vencimiento'], ['234 179 8', '2.º vencimiento'], ['59 130 246', '3.er vencimiento']];
@@ -10326,7 +10337,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     });
     if (dk) {
       c.innerHTML = `<div class="dk-hv-bar"><button type="button" class="dk-volver" data-csx><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg><span>Volver</span></button>
-          <div class="dk-hv-t"><span class="dk-hv-ico">${CS_ICO}</span><div><b>${esc(csM.titulo)}</b><small>${esc(csM.sub)}</small></div></div></div>
+          <div class="dk-hv-t"><span class="dk-hv-ico">${CS_ICO.replace(/csg/g, 'csg_' + csM.pant)}</span><div><b>${esc(csM.titulo)}</b><small>${esc(csM.sub)}</small></div></div></div>
         <div class="dk-hv"><div class="dk-hv-l">${izq}</div><div class="dk-hv-r">${der}</div></div>`;
     } else c.innerHTML = izq + der;
   }
@@ -10663,7 +10674,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     if (!S.persona.trim()) { toast('Escribí el nombre de la persona o entidad', false); const i = cuerpoDe(g('pantSim')).querySelector('[data-f=persona]'); if (i) i.focus(); return; }
     morph(btn, 'pos');
     const f0 = R.cr.filas[0];
-    gsRun.withSuccessHandler(() => morphOk(() => { g('pantSim').style.display = 'none'; prestLista = []; cargarPrestamos(); }))
+    gsRun.withSuccessHandler(() => morphOk(() => { g('pantSim').style.display = 'none'; prestLista = []; cargarPrestamos(); try { window.sfAvisosHoy(true); } catch (_) {} }))
       .withFailureHandler(er => { desmorph(); toast((er && er.message) || 'No se pudo guardar', false); })
       .guardarPrestamo({ persona: S.persona.trim(), tipo: S.tipo, monto: Math.round(R.cr.total * 100) / 100, capital: R.C, tna: R.tna, plazo: R.n,
         sistema: S.sistema, cuota: Math.round(f0.cuota * 100) / 100, inicio: S.inicio, vence: ymdDe(sumarMeses(S.inicio, R.n)), nota: S.nota,
@@ -10685,7 +10696,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     gsRunReal.withSuccessHandler(() => {}).withFailureHandler(() => {}).api(SF.token, 'latido', [etiquetaDispositivo()]);
     try { geoTick(); } catch (_) { }
   }
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) latir(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { latir(); try { window.sfAvisosHoy(); } catch (_) {} } });
 
   // ---------- Detalle y comparación de uso de usuarios ----------
   const COL_USU = ['#5B8DEF', '#34D399', '#FB7185', '#E5B94E', '#B08CFF', '#2DD4BF'];
