@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v178';
+  window.SF_VERSION = 'v179';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -659,6 +659,18 @@
   #pantTarj #pLista { display:none; }
   #btnVencTarj { display:flex; align-items:center; justify-content:center; gap:12px; width:100%; margin-top:12px; padding:15px 16px; border-radius:14px; background:rgb(var(--acc) / .14); color:rgb(var(--acc)); border:1px solid rgb(var(--acc) / .45); font-size:.95rem; font-weight:700; text-align:center; cursor:pointer; transition:background .15s, transform .1s; }
   #btnVencTarj:active { transform:scale(.99); background:rgb(var(--acc) / .24); }
+  /* Resúmenes anteriores en móvil: flecha < + ícono/título/detalle en el lugar del título viejo */
+  body:not(.sf-desk) #dkResBar { display:none !important; }
+  body.sf-desk #dkResM { display:none !important; }
+  body:not(.sf-desk) #modalRes h1.flex-1 { display:none; }
+  #dkResM { display:flex; align-items:center; flex:1; min-width:0; gap:10px; }
+  #dkResM .dk-hv-ico { display:block; line-height:0; flex:none; }
+  #dkResM .dk-hv-ico svg { width:52px; height:40px; }
+  #dkResM b { display:block; font-size:1.08rem; font-weight:800; color:rgb(var(--txt)); line-height:1.15; }
+  body:not(.sf-desk) #modalRes > div:first-child > span.w-10 { display:none; }
+  #dkResM b { white-space:nowrap; font-size:1rem; }
+  #dkResM small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #dkResM small { display:block; font-size:.74rem; color:rgb(var(--s-400)); margin-top:2px; }
 /*DESK-CSS-START*/
 /* ===== Versión de escritorio: solo con pantalla ancha (body.sf-desk) ===== */
 #dkSide, #dkTitulos, #dkTools, #dkNuevo { display:none; }
@@ -2885,8 +2897,6 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
 
     <div id="tDetTarjeta" class="space-y-3"></div>
 
-    <p class="text-xs uppercase tracking-wider text-slate-400 pt-2">Cuotas de esta tarjeta</p>
-
     <section class="card p-5 bg-gradient-to-br from-slate-800 to-slate-900">
       <p class="text-xs uppercase tracking-wider text-slate-400">Total en cuotas a vencer</p>
       <p id="pTotal" class="mt-2 text-4xl font-extrabold tracking-tight text-white break-words">$ 0</p>
@@ -2908,18 +2918,18 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
       </div>
     </section>
 
+    <section class="card p-4 space-y-2">
+      <p class="text-xs uppercase tracking-wider text-slate-400">Próximos vencimientos</p>
+      <button id="btnVencTarj" type="button" class="dk-vt-cta"><span>Visualizar y Pagar próximos vencimientos</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button>
+      <div id="pLista"></div>
+    </section>
+
     <section class="card p-4 flex items-center justify-between gap-3">
       <div class="min-w-0">
         <p class="text-xs uppercase tracking-wider text-slate-400">Resúmenes anteriores</p>
         <p class="text-xs text-slate-500 mt-1">Cuotas por mes del año</p>
       </div>
       <button id="btnResumen" class="shrink-0 text-xs font-semibold text-emerald-400">Ver detalle ›</button>
-    </section>
-
-    <section class="card p-4 space-y-2">
-      <p class="text-xs uppercase tracking-wider text-slate-400">Próximos vencimientos</p>
-      <button id="btnVencTarj" type="button" class="dk-vt-cta"><span>Visualizar y Pagar próximos vencimientos</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button>
-      <div id="pLista"></div>
     </section>
   </div>
 </div>
@@ -4687,7 +4697,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     if (!resData) return;
     const ov = document.createElement('div');
     ov.style.cssText = 'position:fixed;inset:0;z-index:130;display:flex;align-items:center;justify-content:center;padding:1.25rem;background:rgb(0 0 0 / .6)';
-    const anios = [...new Set([...resData.anios, new Date().getFullYear()])].sort((a, b) => b - a);
+    const anios = [...new Set([...resData.anios, new Date().getFullYear()])].sort((a, b) => a - b);
     ov.innerHTML = `<div class="card p-4 w-full max-w-[340px]" style="padding-inline:1rem"><p class="text-center font-semibold text-white mb-3">Elegí el año</p>
       <div class="grid grid-cols-3 gap-2">${anios.map(a => `<button type="button" data-a="${a}" class="py-2.5 rounded-xl text-sm font-semibold" style="${a === resData.anio ? 'background:rgb(var(--acc));color:rgb(var(--onacc))' : 'background:rgb(var(--s-700));color:rgb(var(--s-100))'}">${a}</button>`).join('')}</div></div>`;
     document.body.appendChild(ov);
@@ -4866,7 +4876,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
       if (k === 'anio') {
         const ov = document.createElement('div');
         ov.style.cssText = 'position:fixed;inset:0;z-index:130;display:flex;align-items:center;justify-content:center;padding:1.25rem;background:rgb(0 0 0 / .6)';
-        const as = [...new Set(histRows.map(r => (fechaH(r) || {}).y).filter(Boolean).concat(new Date().getFullYear()))].sort((a, b) => b - a);
+        const as = [...new Set(histRows.map(r => (fechaH(r) || {}).y).filter(Boolean).concat(new Date().getFullYear()))].sort((a, b) => a - b);
         ov.innerHTML = `<div class="card p-4 w-full max-w-[340px]" style="padding-inline:1rem"><p class="text-center font-semibold text-white mb-3">Elegí el año</p>
           <div class="grid grid-cols-3 gap-2">${as.map(a => `<button type="button" data-a="${a}" class="py-2.5 rounded-xl text-sm font-semibold" style="${a === histAnio ? 'background:rgb(var(--acc));color:rgb(var(--onacc))' : 'background:rgb(var(--s-700));color:rgb(var(--s-100))'}">${a}</button>`).join('')}</div></div>`;
         document.body.appendChild(ov);
@@ -11679,6 +11689,17 @@ document.head.appendChild(st);
       m.insertBefore(b, m.firstChild);
     }
     const s = $('dkResSub'); const tx = nom + ' · cuotas por mes del año'; if (s && s.textContent !== tx) s.textContent = tx;
+    // móvil: ícono + título + detalle en el lugar del título viejo (la flecha < ya está a su izquierda)
+    let mv = $('dkResM');
+    if (!mv) {
+      const h = m.querySelector('h1'); const ic = b.querySelector('.dk-hv-ico');
+      if (h && ic) {
+        mv = document.createElement('div'); mv.id = 'dkResM';
+        mv.innerHTML = '<span class="dk-hv-ico">' + ic.innerHTML.replace(/id="rsg"/g, 'id="rsg2"').replace(/#rsg\b/g, '#rsg2') + '</span><div><b>Resúmenes anteriores</b><small id="dkResSubM"></small></div>';
+        h.parentNode.insertBefore(mv, h.nextSibling);
+      }
+    }
+    const s2 = $('dkResSubM'); if (s2 && s2.textContent !== tx) s2.textContent = tx;
   }
   function tarjetasDesk() {
     resFuera();
