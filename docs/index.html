@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v180';
+  window.SF_VERSION = 'v181';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -8851,7 +8851,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
       const b = e.target.closest('[data-x]');
       if (!b) return;
       if (b.dataset.x === 'no') return m.remove();
-      morph(b, 'neg');
+      morph(b, o.verde ? 'pos' : 'neg');
       m.firstElementChild.style.visibility = 'hidden';
       setTimeout(() => m.remove(), 380);
       accion();
@@ -10365,7 +10365,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   }
   function csPagar(fila) {
     const it = csData && csData.items.find(x => String(x.fila) === String(fila)); if (!it) return;
-    confirmar({ titulo: '¿Marcar esta cuota como pagada?', texto: it.concepto + (it.cuota ? ' (' + cuotaVisible(it.cuota) + ')' : '') + ' · ' + money(it.monto) + '. Se registra como egreso.', si: 'Sí, pagada' }, () => {
+    confirmar({ titulo: '¿Marcar esta cuota como pagada?', texto: it.concepto + (it.cuota ? ' (' + cuotaVisible(it.cuota) + ')' : '') + ' · ' + money(it.monto) + '. Se registra como egreso.', si: 'Sí, pagada', verde: true }, () => {
       // el loader del centro lo abre "confirmar": hay que cerrarlo siempre (con tilde si salió bien, o quitándolo si falló)
       gsRun.withSuccessHandler(() => morphOk(() => { toast('Pago registrado como egreso'); csRefrescar(false); try { if (window.loadTarjetas) window.loadTarjetas(); if (window.sfRefrescarDatos) window.sfRefrescarDatos(); } catch (_) {} }))
         .withFailureHandler(err => { desmorph(); toast((err && err.message) || 'No se pudo registrar', false); }).pagarPendiente(Number(it.fila));
@@ -10379,7 +10379,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     const flecha = dk
       ? '<button type="button" data-x class="dk-volver" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg><span>Volver</span></button>'
       : '<button type="button" data-x class="btn-atras" aria-label="Volver"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>';
-    ov.innerHTML = `<div style="display:flex;align-items:center;gap:.9rem;padding:max(.9rem,env(safe-area-inset-top)) ${dk ? '2rem' : '1rem'} .7rem;${dk ? 'border-bottom:1px solid rgb(var(--line));' : ''}">${flecha}<div class="min-w-0"><p class="font-bold text-white text-lg">Cuotas pagadas</p><p class="text-xs text-slate-400">${esc(m.sub || '')}</p></div></div>
+    ov.innerHTML = `<div style="display:flex;align-items:center;gap:.9rem;padding:max(.9rem,env(safe-area-inset-top)) ${dk ? '2rem' : '1rem'} .7rem;${dk ? 'border-bottom:1px solid rgb(var(--line));' : ''}">${flecha}<span class="shrink-0" style="display:block;line-height:0"><svg width="${dk ? 46 : 40}" height="${dk ? 46 : 40}" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="22" fill="rgb(var(--pos) / .16)" stroke="rgb(var(--pos))" stroke-width="2"/><path d="m14 25 7 7 13-15" stroke="rgb(var(--pos))" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div class="min-w-0"><p class="font-bold text-white text-lg">Cuotas pagadas</p><p class="text-xs text-slate-400">${esc(m.sub || '')}</p></div></div>
       <div style="flex:1;min-height:0;overflow-y:auto;padding:1rem ${dk ? '2rem' : '1rem'} 2rem"><div id="sfCsPagL" class="space-y-3" style="max-width:${dk ? '680px' : '100%'};margin:0 auto"></div></div>`;
     document.body.appendChild(ov);
     const L = ov.querySelector('#sfCsPagL');
@@ -10405,7 +10405,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
       if (ev.target === ov || ev.target.closest('[data-x]')) return cerrar();
       const b = ev.target.closest('.cs-rest'); if (!b) return;
       const it = lista.find(x => String(x.fila) === b.dataset.fila); if (!it) return;
-      confirmar({ titulo: '¿Restaurar esta cuota?', texto: it.concepto + (it.cuota ? ' (' + cuotaVisible(it.cuota) + ')' : '') + ' · ' + money(it.monto) + '. Vuelve a quedar pendiente y se borra el egreso que se registró al pagarla.', si: 'Sí, restaurar' }, () => {
+      confirmar({ titulo: '¿Restaurar esta cuota?', texto: it.concepto + (it.cuota ? ' (' + cuotaVisible(it.cuota) + ')' : '') + ' · ' + money(it.monto) + '. Vuelve a quedar pendiente y se borra el egreso que se registró al pagarla.', si: 'Sí, restaurar', verde: true }, () => {
         gsRun.withSuccessHandler(r => morphOk(() => {
             toast(r === 'sinmov' ? 'Cuota restaurada (no encontré el egreso para borrar: revisalo en Movimientos)' : 'Cuota restaurada: vuelve a estar pendiente');
             if (ov.isConnected) cargar(); csRefrescar(true);
