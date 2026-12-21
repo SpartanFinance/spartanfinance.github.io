@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v186';
+  window.SF_VERSION = 'v187';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -2114,6 +2114,8 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   body.sf-desk #dkTjHead { margin-bottom:-16px; }
   body.sf-desk #dkTjTit { margin-bottom:6px !important; }
   body.sf-desk #modalRes > div.dk-hv-bar:first-child { display:flex !important; }
+  /* las flechas del carrusel (z-index alto) no pueden quedar por encima de otras pantallas */
+  body.sf-desk #dkTjL { isolation:isolate; z-index:0; }
 /*DESK-CSS-END*/
 </style>
 
@@ -7036,7 +7038,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   const libres = new Set();        // pantallas que ya soltaron sus números: lo que llegue después se acomoda sin volver a 0
   let ultCambio = 0, primerRet = 0, timerRet = null;
   const ceroDe = t => textoCon(partir(t), 0);
-  const SIN_ANIMAR = '#mLista,#mTotal';   // listas de movimientos y sus totales: siempre con su valor real (nunca en 0)
+  const SIN_ANIMAR = '#mLista,#mTotal,#pantMov .dk-kpi-v';   // listas de movimientos y sus totales: siempre con su valor real (nunca en 0)
   function mantener(el, pid) {
     if (libres.has(pid)) return false;
     if (el.closest && el.closest(SIN_ANIMAR)) return false;
