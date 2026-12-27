@@ -58,7 +58,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v188';
+  window.SF_VERSION = 'v189';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -2268,12 +2268,34 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
       <label class="flex items-center justify-center gap-2 text-xs text-slate-300">
         <input id="lgRec" type="checkbox" class="lg-check" checked> Recordar mi cuenta en este dispositivo
       </label>
+      <p id="lgOlvideW" class="text-center"><button id="lgOlvide" type="button" class="text-sm font-semibold underline underline-offset-4" style="color:#ff4d4d">¿Querés restaurar tu contraseña?</button></p>
       <p id="lgMsg" class="min-h-[1.25rem] text-center text-sm text-rose-400"></p>
       <button id="lgBtn" type="submit" class="w-full py-3 rounded-xl bg-[#39FF14] text-black font-bold">Ingresar</button>
       <p id="lgAlt" class="pt-1 text-center text-sm text-slate-400">
         <span id="lgAltTxt">¿No tenés cuenta?</span>
         <button id="lgModo" type="button" class="font-bold text-[#39FF14] underline underline-offset-4">Crear usuario</button>
       </p>
+    </form>
+    <form id="lgForzar" class="hidden mt-6 space-y-3" autocomplete="off">
+      <p class="text-center text-sm text-slate-300">Ingresaste con una contraseña provisoria. Elegí una nueva para seguir.</p>
+      <label id="lgProvWrap" class="block hidden"><span>Contraseña provisoria</span>
+        <input id="lgProv" type="password" autocomplete="off" placeholder="La que te llegó al mail">
+      </label>
+      <label class="block"><span>Contraseña nueva (mínimo 8 caracteres)</span>
+        <div class="relative">
+          <input id="lgNueva" type="password" autocomplete="new-password" placeholder="Tu contraseña nueva" style="padding-right:3rem">
+          <button id="lgOjoN" type="button" aria-label="Mostrar contraseña" data-ojo="lgNueva" class="ojo-btn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg></button>
+        </div>
+      </label>
+      <label class="block"><span>Repetir contraseña nueva</span>
+        <div class="relative">
+          <input id="lgNueva2" type="password" autocomplete="new-password" placeholder="Repetí la contraseña nueva" style="padding-right:3rem">
+          <button id="lgOjoN2" type="button" aria-label="Mostrar contraseña" data-ojo="lgNueva2" class="ojo-btn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg></button>
+        </div>
+      </label>
+      <p id="lgMsgF" class="min-h-[1.25rem] text-center text-sm text-rose-400"></p>
+      <button id="lgBtnF" type="submit" class="w-full py-3 rounded-xl bg-[#39FF14] text-black font-bold">Guardar y entrar</button>
+      <p class="text-center"><button id="lgCancelF" type="button" class="text-sm text-slate-400 underline underline-offset-4">Cancelar</button></p>
     </form>
   </div>
 </div>
@@ -7460,6 +7482,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   function setModoRegistro(on) {
     modoRegistro = on;
     g('lgExtra').classList.toggle('hidden', !on);
+    g('lgOlvideW').classList.toggle('hidden', on);
     g('lgSub').textContent = on ? 'Pedí tu cuenta' : 'Iniciá sesión para continuar';
     g('lgBtn').textContent = on ? 'Solicitar cuenta' : 'Ingresar';
     g('lgAltTxt').textContent = on ? '¿Ya tenés cuenta?' : '¿No tenés cuenta?';
@@ -7481,7 +7504,89 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     } catch (_) {}
   }
 
+  // ----- Restaurar contraseña (cartel a los 3 intentos fallidos y enlace rojo) -----
+  const fallosLogin = {};
+  function restaurar(u) {
+    u = String(u || g('lgUser').value || '').trim();
+    if (!u) { errorLogin('Escribí tu usuario y tocá de nuevo “restaurar tu contraseña”'); g('lgUser').focus(); return; }
+    setCargando(true, 'Enviando…');
+    gsRunReal
+      .withSuccessHandler(() => {
+        setCargando(false); g('lgPass').value = '';
+        okLogin('Si tu cuenta tiene un Gmail cargado, te enviamos una contraseña provisoria. Revisá tu correo (también spam) e ingresá con ella.');
+        g('lgPass').focus();
+      })
+      .withFailureHandler(err => { setCargando(false); errorLogin(limpio(err)); })
+      .restaurarClave(u);
+  }
+  function cartelRestaurar(u) {
+    if (g('sfRest')) return;
+    const m = document.createElement('div');
+    m.id = 'sfRest';
+    m.style.cssText = 'position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:1.25rem;background:rgb(0 0 0 / .72)';
+    m.innerHTML = `<div class="lg-in" style="width:100%;max-width:340px;text-align:center;background:#0d1410;border:1px solid rgb(57 255 20 / .28);border-radius:1.25rem;padding:1.4rem 1.25rem">
+      <div style="font-size:2rem;line-height:1">🔑</div>
+      <p style="margin-top:.6rem;font-weight:700;color:#fff;font-size:1.05rem">¿Olvidaste tu contraseña?</p>
+      <p style="margin-top:.4rem;font-size:.85rem;color:#9fb3a7">Fallaste 3 veces. Podés restaurarla: te mandamos una contraseña provisoria al Gmail que cargaste en tu cuenta.</p>
+      <button type="button" data-r="si" style="margin-top:1rem;width:100%;padding:.75rem;border-radius:.75rem;background:#39FF14;color:#000;font-weight:700">Restaurar contraseña</button>
+      <button type="button" data-r="no" style="margin-top:.5rem;width:100%;padding:.7rem;border-radius:.75rem;border:1px solid #3b4a42;color:#cbd5d0;font-weight:600">Cancelar</button>
+    </div>`;
+    m.addEventListener('click', e => {
+      const b = e.target.closest('[data-r]');
+      if (!b && e.target !== m) return;
+      m.remove();
+      if (b && b.dataset.r === 'si') restaurar(u);
+      else g('lgPass').focus();
+    });
+    document.body.appendChild(m);
+  }
+  g('lgOlvide').addEventListener('click', () => restaurar());
+
+  // ----- Cambio obligatorio después de entrar con la contraseña provisoria -----
+  let provConocida = '';
+  function modoForzar(prov) {
+    provConocida = prov || '';
+    ocultarSplash();
+    g('login').classList.remove('hidden');
+    g('lgForm').classList.add('hidden'); g('lgCuentas').classList.add('hidden');
+    g('lgForzar').classList.remove('hidden');
+    g('lgProvWrap').classList.toggle('hidden', !!provConocida);
+    g('lgSub').textContent = 'Elegí tu contraseña nueva';
+    g('lgMsgF').textContent = ''; g('lgNueva').value = ''; g('lgNueva2').value = ''; g('lgProv').value = '';
+    ocultarClaves();
+    setTimeout(() => { try { g(provConocida ? 'lgNueva' : 'lgProv').focus(); } catch (_) { } }, 150);
+  }
+  function salirForzar() {
+    if (g('lgForzar').classList.contains('hidden')) return;
+    g('lgForzar').classList.add('hidden'); g('lgForm').classList.remove('hidden');
+    g('lgNueva').value = ''; g('lgNueva2').value = ''; g('lgProv').value = ''; provConocida = '';
+    g('lgSub').textContent = 'Iniciá sesión para continuar';
+    pintarCuentas();
+  }
+  g('lgCancelF').addEventListener('click', () => { borrarToken(); SF.token = ''; salirForzar(); g('lgPass').value = ''; });
+  g('lgForzar').addEventListener('submit', e => {
+    e.preventDefault();
+    const err = t => { const m = g('lgMsgF'); m.textContent = t; const f = g('lgForzar'); f.classList.remove('lg-shake'); void f.offsetWidth; f.classList.add('lg-shake'); };
+    const prov = provConocida || g('lgProv').value, n = g('lgNueva').value, r = g('lgNueva2').value;
+    g('lgMsgF').textContent = '';
+    if (!prov) return err('Escribí la contraseña provisoria');
+    if (n.length < 8) return err('La contraseña nueva debe tener al menos 8 caracteres');
+    if (n !== r) return err('Las contraseñas nuevas no coinciden');
+    const b = g('lgBtnF'); b.disabled = true; b.innerHTML = '<span class="lg-spin"></span>Guardando…';
+    const rec = g('lgRec').checked;
+    gsRun
+      .withSuccessHandler(t => { b.disabled = false; b.textContent = 'Guardar y entrar'; exitoLogin(t, 'Hola, ', rec, n); })
+      .withFailureHandler(er => {
+        b.disabled = false; b.textContent = 'Guardar y entrar';
+        if (/SESION/.test(String(er && er.message))) { borrarToken(); salirForzar(); return errorLogin('Tu sesión venció. Volvé a ingresar.'); }
+        err(limpio(er));
+      })
+      .cambiarMiClave(prov, n, rec);
+  });
+
   function exitoLogin(r, saludo, recordar, clave) {
+    if (r.cambiarClave) { guardarToken(r.token, false); setCargando(false); modoForzar(clave || ''); return; }
+    salirForzar();
     guardarToken(r.token, recordar);
     try { localStorage.setItem(KU, r.usuario); } catch (_) {}
     if (recordar && r.dispositivo) guardarCuenta(r.usuario, r.dispositivo); else if (!recordar) olvidarCuenta(r.usuario);
@@ -7532,8 +7637,14 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
 
     setCargando(true);
     gsRunReal
-      .withSuccessHandler(r => exitoLogin(r, 'Hola, ', rec, p))
-      .withFailureHandler(err => { setCargando(false); errorLogin(limpio(err)); g('lgPass').value = ''; })
+      .withSuccessHandler(r => { delete fallosLogin[u.toLowerCase()]; exitoLogin(r, 'Hola, ', rec, p); })
+      .withFailureHandler(err => {
+        setCargando(false); const m = limpio(err); errorLogin(m); g('lgPass').value = '';
+        if (/incorrectos/i.test(m)) {
+          const k = u.toLowerCase(); fallosLogin[k] = (fallosLogin[k] || 0) + 1;
+          if (fallosLogin[k] >= 3) { fallosLogin[k] = 0; cartelRestaurar(u); }
+        }
+      })
       .login(u, p, rec);
   });
 
@@ -8831,7 +8942,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   } else {
     SF.token = guardado;
     gsRunReal
-      .withSuccessHandler(info => entrarApp(info))
+      .withSuccessHandler(info => { if (info && info.cambiarClave) { mostrarLogin(''); modoForzar(''); } else entrarApp(info); })
       .withFailureHandler(err => {
         const venc = /SESION/.test(String(err && err.message));
         if (venc) borrarToken();
