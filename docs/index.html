@@ -32,6 +32,13 @@
       }, function () { throw new Error('No se pudo conectar. Revisá tu conexión a internet.'); })
       .then(function (r) { if (t) clearTimeout(t); return r; }, function (e) { if (t) clearTimeout(t); throw e; });
   }
+  function conReintento(fn, args, n) {
+    return llamar(fn, args).catch(function (e) {
+      // el servidor estaba ocupado con otro guardado: no se escribió nada, se reintenta solo
+      if (/candado/i.test(String(e && e.message)) && (n || 0) < 3) return new Promise(function (r) { setTimeout(r, 1200 * ((n || 0) + 1)); }).then(function () { return conReintento(fn, args, (n || 0) + 1); });
+      throw e;
+    });
+  }
   function crear(ok, fail) {
     return new Proxy({}, {
       get: function (_, n) {
@@ -41,7 +48,7 @@
         if (typeof n !== 'string' || n === 'then') return undefined;
         return function () {
           var a = Array.prototype.slice.call(arguments);
-          llamar(n, a).then(function (r) { if (ok) ok(r); }, function (e) { if (fail) fail(e); });
+          conReintento(n, a, 0).then(function (r) { if (ok) ok(r); }, function (e) { if (fail) fail(e); });
         };
       }
     });
@@ -58,7 +65,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v189';
+  window.SF_VERSION = 'v190';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -628,6 +635,8 @@
   .cap-vacio { padding:2rem 1rem; text-align:center; } .cap-vacio small { color:rgb(var(--s-400)); }
   #capProbTxt { margin-top:.5rem; }
   body.sf-desk .cap-wrap { max-width:1100px; margin:0 auto; } body.sf-desk .cap-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .drawer-sec { padding:.9rem 1rem .3rem; font-size:.68rem; font-weight:700; letter-spacing:.08em; color:rgb(var(--s-400)); text-transform:uppercase; }
+  .drawer-sec:first-child { padding-top:.4rem; }
   .drawer-item { display:flex; align-items:center; gap:.85rem; width:100%; padding:.8rem 1rem; border-radius:.9rem; font-weight:600; font-size:.95rem; text-align:left; color:rgb(var(--s-100)); }
   .drawer-icon { width:2.6rem; height:2.6rem; flex-shrink:0; display:flex; align-items:center; justify-content:center; border-radius:9999px; background:rgb(var(--s-700) / .6); color:rgb(var(--s-100)); }
   .drawer-icon:active { background:rgb(var(--acc) / .2); color:rgb(var(--acc)); }
@@ -2116,6 +2125,13 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   body.sf-desk #modalRes > div.dk-hv-bar:first-child { display:flex !important; }
   /* las flechas del carrusel (z-index alto) no pueden quedar por encima de otras pantallas */
   body.sf-desk #dkTjL { isolation:isolate; z-index:0; }
+
+  /* Cerrar sesión: rosa, más grande, como pidió el usuario */
+  body.sf-desk #dkSide .dk-salir { gap:.75rem; padding:.7rem 1rem; font-size:.97rem; font-weight:700; color:rgb(255 90 106); border-radius:.8rem; }
+  body.sf-desk #dkSide .dk-salir .dk-i { width:21px; height:21px; }
+  body.sf-desk #dkSide .dk-salir:hover { background:rgb(255 90 106 / .12); }
+
+  body.sf-desk #dkSide a.dk-it, body.sf-desk #dkSide a.dk-cog { text-decoration:none; }
 /*DESK-CSS-END*/
 </style>
 
@@ -2336,6 +2352,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     </div>
   </div>
   <div class="flex-1 overflow-y-auto p-3 space-y-1">
+    <p class="drawer-sec">GESTIÓN</p>
     <button type="button" data-drawer="movimientos" class="drawer-item">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>
       Movimientos
@@ -2348,10 +2365,23 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>
       Resúmenes
     </button>
+    <button type="button" data-drawer="notificaciones" class="drawer-item">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>
+      Notificaciones
+    </button>
     <button type="button" data-drawer="comparativas" class="drawer-item">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M8 17V9"/><path d="M13 17V5"/><path d="M18 17v-6"/></svg>
       Comparativas
     </button>
+    <button type="button" data-drawer="historial" class="drawer-item">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></svg>
+      Historial de inversiones
+    </button>
+    <button type="button" data-drawer="capturas" class="drawer-item">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 002 2h16a2 2 0 002-2v-6l-3.45-6.89A2 2 0 0016.76 4H7.24a2 2 0 00-1.79 1.11z"/></svg>
+      Gastos pendientes <span class="cap-n" style="display:none;margin-left:auto;min-width:1.4rem;height:1.4rem;padding:0 .4rem;border-radius:9999px;background:rgb(var(--acc));color:rgb(var(--onacc));font-size:.72rem;font-weight:700;align-items:center;justify-content:center"></span>
+    </button>
+    <p class="drawer-sec">PLANIFICACIÓN</p>
     <button type="button" data-drawer="prestamos" class="drawer-item">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
       Préstamos
@@ -2359,10 +2389,6 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     <button type="button" data-drawer="cuotassin" class="drawer-item">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/><path d="M7 15h4"/></svg>
       Cuotas por pagar
-    </button>
-    <button type="button" data-drawer="capturas" class="drawer-item">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 002 2h16a2 2 0 002-2v-6l-3.45-6.89A2 2 0 0016.76 4H7.24a2 2 0 00-1.79 1.11z"/></svg>
-      Gastos pendientes <span class="cap-n" style="display:none;margin-left:auto;min-width:1.4rem;height:1.4rem;padding:0 .4rem;border-radius:9999px;background:rgb(var(--acc));color:rgb(var(--onacc));font-size:.72rem;font-weight:700;align-items:center;justify-content:center"></span>
     </button>
     <button type="button" data-drawer="metas" class="drawer-item">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>
@@ -2375,14 +2401,6 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     <button type="button" data-drawer="fijos" class="drawer-item">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
       Gastos fijos
-    </button>
-    <button type="button" data-drawer="notificaciones" class="drawer-item">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>
-      Notificaciones
-    </button>
-    <button type="button" data-drawer="historial" class="drawer-item">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></svg>
-      Historial de inversiones
     </button>
   </div>
   <div class="p-3 border-t border-slate-600/40 flex items-center gap-2">
@@ -7309,7 +7327,8 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   function salirDeApp(msg) {
     clearInterval(timerAvisos); timerAvisos = null;
     if (!msg && SF.token) gsRunReal.withSuccessHandler(() => {}).withFailureHandler(() => {}).api(SF.token, 'latidoFin', []);
-    borrarToken(); try { window.sfCacheBorrar && window.sfCacheBorrar(); } catch (_) {}
+    borrarToken(); try { window.sfCacheBorrar && window.sfCacheBorrar(); localStorage.removeItem('sf_info'); } catch (_) {}
+    window.__sfRutaOk = false; try { if (location.hash) history.replaceState(null, '', location.pathname); document.title = 'Spartan Finance'; } catch (_) { }
     SF.usuario = ''; SF.rol = '';
     { const du = document.querySelector('[data-drawer=usuarios]'); if (du) du.style.display = 'none'; }
     cerrarDrawer(); cerrarCuenta(); cerrarAvisos();
@@ -7343,6 +7362,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
       setTimeout(() => { try { if (window.abrirCuotasTarj) window.abrirCuotasTarj(); } catch (_) { } }, 700);
       return;
     }
+    if (d === 'usuarios' && SF.rol !== 'admin') return;
     const tab = !!IR_TAB[d];
     try { if (window.sfDeskIr) return window.sfDeskIr(d, tab ? 'tab' : 'drawer'); } catch (_) { }
     const b = document.querySelector(tab ? 'nav [data-tab="' + d + '"]' : '#drawer [data-drawer="' + d + '"]'); if (b) b.click();
@@ -7351,6 +7371,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   try {
     const q = new URLSearchParams(location.search).get('ir');
     if (q) { irPend = q.replace(/[^a-z]/g, '').slice(0, 20); history.replaceState(null, '', location.pathname + location.hash); }
+    else if (/^#[a-z]{3,20}$/.test(location.hash) && location.hash !== '#home') irPend = location.hash.slice(1);      // pestaña nueva o recarga con # : abre esa pantalla
   } catch (_) { }
   try { navigator.serviceWorker && navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.sfIr) irA(e.data.sfIr); }); } catch (_) { }
 
@@ -7371,7 +7392,8 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     setTimeout(revisarCierres, 1500);
     setTimeout(() => { window.sfRevisarPago && window.sfRevisarPago(); }, 300);
     setTimeout(() => { window.sfNavRestaurar && window.sfNavRestaurar(); }, 500);
-    setTimeout(() => { if (irPend) { const d = irPend; irPend = ''; irA(d); } }, 1000);
+    try { localStorage.setItem('sf_info', JSON.stringify({ t: String(SF.token).slice(-16), i: { usuario: info.usuario, rol: info.rol, planilla: info.planilla || '', esMaestra: !!info.esMaestra, email: info.email || '', nombre: info.nombre || '', imagen: info.imagen || '' } })); } catch (_) { }
+    setTimeout(() => { window.__sfRutaOk = true; if (irPend) { const d = irPend; irPend = ''; irA(d); } }, 1000);
     setTimeout(() => { window.sfCarruselMercado && window.sfCarruselMercado(); }, 700);
     setTimeout(() => { window.sfCargarUsd && window.sfCargarUsd(); }, 400);
     setTimeout(autoCargarFijos, 2600);
@@ -8941,6 +8963,23 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     mostrarLogin(aviso);
   } else {
     SF.token = guardado;
+    // Arranque instantáneo (como Spartan Salary): si ya se entró en este dispositivo se abre la app enseguida con los últimos datos
+    // de la cuenta y la sesión se verifica de fondo; si venció, se vuelve a la pantalla de ingreso.
+    let rap = null;
+    try { const x = JSON.parse(localStorage.getItem('sf_info') || 'null'); if (x && x.t === String(guardado).slice(-16) && x.i && x.i.usuario) rap = x.i; } catch (_) { }
+    if (rap) {
+      entrarApp(rap);
+      gsRunReal
+        .withSuccessHandler(info => {
+          if (info && info.cambiarClave) { try { localStorage.removeItem('sf_info'); } catch (_) { } location.reload(); return; }
+          SF.rol = info.rol; SF.nombre = info.nombre || ''; SF.imagen = info.imagen || ''; SF.email = info.email || ''; SF.planilla = info.planilla || '';
+          { const du = document.querySelector('[data-drawer=usuarios]'); if (du) du.style.display = info.rol === 'admin' ? '' : 'none'; }
+          g('drawerRol').textContent = info.rol === 'admin' ? '🛡️ Administrador' : 'Usuario';
+          try { localStorage.setItem('sf_info', JSON.stringify({ t: String(guardado).slice(-16), i: { usuario: info.usuario, rol: info.rol, planilla: info.planilla || '', esMaestra: !!info.esMaestra, email: info.email || '', nombre: info.nombre || '', imagen: info.imagen || '' } })); pintarAvatares(); } catch (_) { }
+        })
+        .withFailureHandler(err => { if (/SESION/.test(String(err && err.message))) { salirDeApp('Tu sesión venció. Volvé a ingresar.'); } })
+        .validarSesion(guardado);
+    } else
     gsRunReal
       .withSuccessHandler(info => { if (info && info.cambiarClave) { mostrarLogin(''); modoForzar(''); } else entrarApp(info); })
       .withFailureHandler(err => {
@@ -11655,6 +11694,24 @@ document.head.appendChild(st);
   const TITULOS = { configuracion: ['Configuración', 'Personalizá tu app'], nuevo: ['Nuevo movimiento', 'Registrá un ingreso o un gasto'] };
   GRUPOS.forEach(g => g[1].forEach(i => { TITULOS[i[0]] = [i[1], i[4]]; }));
 
+
+  // ---- Rutas con # : cada pantalla tiene su dirección (atrás/adelante del navegador, clic derecho > abrir en pestaña nueva) ----
+  const TIPO_RUTA = { configuracion: 'drawer', nuevo: 'tab' };
+  GRUPOS.forEach(g => g[1].forEach(i => { TIPO_RUTA[i[0]] = i[3]; }));
+  const hashK = () => { try { return decodeURIComponent(location.hash.slice(1)).replace(/[^a-z]/g, ''); } catch (_) { return ''; } };
+  function rutaPara(k) {
+    if (!window.__sfRutaOk || document.body.classList.contains('sf-fuera') || !document.body.classList.contains('sf-desk')) return;
+    const t = TITULOS[k]; try { document.title = (t ? t[0] : 'Inicio') + ' · Spartan Finance'; } catch (_) { }
+    if ((hashK() || 'home') === k) return;
+    try { history.pushState(null, '', '#' + k); } catch (_) { }
+  }
+  window.addEventListener('hashchange', () => {
+    if (!window.__sfRutaOk || document.body.classList.contains('sf-fuera') || !document.body.classList.contains('sf-desk')) return;
+    const k = hashK() || 'home';
+    if (!TIPO_RUTA[k] || k === claveActual()) return;
+    ir(k, TIPO_RUTA[k]);
+  });
+
   // Pantallas que se abren encima (de la más específica a la más general)
   const PANTALLAS = [
     ['pantUsuCmp', 'usuarios'], ['pantUbi', 'usuarios'], ['pantUsuSes', 'usuarios'], ['pantUsuDet', 'usuarios'], ['pantUsu', 'usuarios'], ['pantSim', 'prestamos'], ['pantPrest', 'prestamos'], ['pantMetas', 'metas'], ['pantCap', 'capturas'], ['pantCuoSin', 'cuotassin'], ['pantTarjVenc', 'cuotas'],
@@ -11675,6 +11732,7 @@ document.head.appendChild(st);
     ['modalAvisos'].forEach(id => { const el = $(id); if (el) el.classList.add('hidden'); });
   }
   function ir(clave, tipo) {
+    if (clave === 'usuarios' && !esAdmin()) return;
     cerrarPantallas();
     if (tipo === 'tab') { const b = document.querySelector('nav [data-tab="' + clave + '"]'); if (b) b.click(); return; }
     // los ítems del menú del celular hacen el trabajo
@@ -11691,15 +11749,19 @@ document.head.appendChild(st);
     a.id = 'dkSide'; a.setAttribute('aria-label', 'Menú principal');
     a.innerHTML = '<div class="dk-logo"><div class="dk-casco neon-casco" role="img" aria-label="Spartan Finance"></div><div><b>Spartan Finance</b><span>Finanzas personales</span></div></div>' +
       '<nav class="dk-nav">' + GRUPOS.map(([g, items]) => '<div class="dk-g" data-g="' + g + '"><h6>' + g + '</h6>' + items.map(([k, t, i, tp]) =>
-        '<button type="button" class="dk-it" data-k="' + k + '" data-tp="' + tp + '">' + svg(i) + '<span>' + t + '</span></button>').join('') + '</div>').join('') + '</nav>' +
+        '<a href="#' + k + '" class="dk-it" data-k="' + k + '" data-tp="' + tp + '">' + svg(i) + '<span>' + t + '</span></a>').join('') + '</div>').join('') + '</nav>' +
       '<button type="button" class="dk-salir" id="dkSalir">' + svg('out') + '<span>Cerrar sesión</span></button>' +
       '<div class="dk-user"><div class="dk-av" id="dkAv">?</div><div class="dk-un"><b id="dkUser">Usuario</b><span id="dkRol"></span></div>' +
-      '<button type="button" class="dk-cog" id="dkCog" aria-label="Configuración" title="Configuración">' + svg('cog') + '</button></div>';
+      '<a href="#configuracion" class="dk-cog" id="dkCog" aria-label="Configuración" title="Configuración">' + svg('cog') + '</a></div>';
     document.body.appendChild(a);
     a.addEventListener('click', e => {
-      const b = e.target.closest('.dk-it'); if (b) return ir(b.dataset.k, b.dataset.tp);
+      const b = e.target.closest('.dk-it'), cg = e.target.closest('#dkCog');
+      if (b || cg) {
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button) return;      // Ctrl/Shift + clic: el navegador lo abre en una pestaña nueva
+        e.preventDefault();
+        return b ? ir(b.dataset.k, b.dataset.tp) : ir('configuracion', 'drawer');
+      }
       if (e.target.closest('#dkSalir')) { const s = document.querySelector('#drawer [data-drawer="salir"]'); if (s) s.click(); return; }
-      if (e.target.closest('#dkCog')) ir('configuracion', 'drawer');
     });
   }
   // ---- Barra superior (reusa el encabezado y la campanita existentes) ----
@@ -11761,6 +11823,7 @@ document.head.appendChild(st);
     document.documentElement.classList.toggle('dk-noscroll', PANTALLAS.some(([id]) => id !== 'pantTarj' && visible($(id))));
     if (k !== ult) {
       ult = k; if (k === 'home') ultCarga = 0;
+      rutaPara(k);
       document.querySelectorAll('#dkSide .dk-it').forEach(b => b.classList.toggle('on', b.dataset.k === k));
       const tt = TITULOS[k] || ['', ''];
       const T = $('dkT'), S = $('dkS'); if (T) T.textContent = tt[0]; if (S) S.textContent = k === 'invest' ? 'Seguimiento de tu cartera' : k === 'stats' ? 'Ingresos y gastos · año ' + new Date().getFullYear() : k === 'home' ? (() => { const d = new Date().toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' }); return d.charAt(0).toUpperCase() + d.slice(1) + ' · tus finanzas de un vistazo'; })() : tt[1];
@@ -12873,6 +12936,14 @@ document.head.appendChild(st);
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  // Cuando entra una versión nueva, la app se recarga sola la próxima vez que la dejás de mirar (así nunca se corta lo que estás haciendo).
+  var habiaSW = !!navigator.serviceWorker.controller, hayNueva = false;
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (!habiaSW) return;
+    hayNueva = true;
+    if (document.hidden) location.reload();
+  });
+  document.addEventListener('visibilitychange', function () { if (document.hidden && hayNueva) location.reload(); });
 }
 </script>
 </body>
