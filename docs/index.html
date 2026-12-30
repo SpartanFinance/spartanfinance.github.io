@@ -65,7 +65,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v194';
+  window.SF_VERSION = 'v195';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -710,6 +710,10 @@
                background:rgb(var(--neg)); color:#fff; font-size:.65rem; font-weight:800; line-height:1.1rem; text-align:center; }
   .tema-op { border:1px solid rgb(var(--line)); border-radius:1rem; padding:.9rem .5rem; text-align:center; font-size:.8rem; font-weight:600; color:rgb(var(--s-300)); background:rgb(var(--s-900)); }
   .tema-op.sel { border-color:rgb(var(--acc)); color:rgb(var(--acc)); background:rgb(var(--acc) / .12); }
+  #login .cuenta-chip { transition:border-color .15s, background-color .15s, box-shadow .15s; cursor:pointer; }
+  #login .cuenta-chip:hover, #login .cuenta-chip:focus-visible { border-color:#39FF14; background:rgb(57 255 20 / .07); box-shadow:0 0 0 3px rgb(57 255 20 / .10); outline:0; }
+  #login [data-olvidar] { cursor:pointer; transition:color .15s, border-color .15s; }
+  #login [data-olvidar]:hover { color:#fff; border-color:#64748b; }
   .cuenta-chip { display:flex; align-items:center; gap:.6rem; width:100%; padding:.6rem .75rem; border-radius:.9rem; border:1px solid rgb(var(--line)); background:rgb(var(--s-800)); text-align:left; }
   @media (prefers-reduced-motion: reduce) { #drawer, #drawerFondo { transition:none; } }
   /* Mientras no hay sesión no se ve nada de la app */
@@ -2184,6 +2188,14 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   body.sf-desk #dkSide .dk-salir:hover { background:rgb(255 90 106 / .12); }
 
   body.sf-desk #dkSide a.dk-it, body.sf-desk #dkSide a.dk-cog { text-decoration:none; }
+
+  /* Usuario del menú: se ilumina al acercar el puntero (toda la tarjeta abre la imagen; el engranaje abre configuración) */
+  body.sf-desk #dkSide .dk-user { cursor:pointer; transition:border-color .15s, background-color .15s; }
+  body.sf-desk #dkSide .dk-user:hover { border-color:rgb(var(--acc) / .7); background:rgb(var(--acc) / .08); }
+  body.sf-desk #dkSide .dk-user:hover .dk-un b { color:rgb(var(--acc)); }
+  body.sf-desk #dkSide .dk-user:has(.dk-cog:hover) { border-color:rgb(var(--line)); background:rgb(var(--s-800)); }
+  body.sf-desk #dkSide .dk-user:has(.dk-cog:hover) .dk-un b { color:inherit; }
+  body.sf-desk #dkSide .dk-cog { cursor:pointer; }
 /*DESK-CSS-END*/
 </style>
 
@@ -7427,7 +7439,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     g('btnCampana').classList.add('hidden');
     setModoRegistro(false);
     setCargando(false);
-    g('lgPass').value = ''; g('lgPass2').value = '';
+    g('lgPass2').value = '';
     ocultarClaves();
     mostrarLogin(msg || '');
   }
@@ -7562,6 +7574,16 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     g('lgMsg').classList.remove('text-emerald-400'); g('lgMsg').classList.add('text-rose-400');
     g('lgMsg').textContent = msg || '';
     pintarCuentas();
+    // Si el navegador guardó la contraseña de esta cuenta, queda puesta (sin escribirla de nuevo)
+    try {
+      if (!modoRegistro && !g('lgPass').value && window.PasswordCredential && navigator.credentials && navigator.credentials.get) {
+        navigator.credentials.get({ password: true, mediation: 'silent' }).then(c => {
+          if (!c || !c.password || g('lgPass').value || modoRegistro) return;
+          const u = g('lgUser').value.trim().toLowerCase();
+          if (!u || u === String(c.id).toLowerCase()) { g('lgUser').value = c.id; g('lgPass').value = c.password; }
+        }).catch(() => {});
+      }
+    } catch (_) {}
     gsRunReal.withSuccessHandler(e => {
       g('lgSetup').classList.toggle('hidden', !!e.hayUsuarios);
       registroAbierto = e.registroAbierto !== false;
@@ -7748,7 +7770,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     gsRunReal
       .withSuccessHandler(r => { delete fallosLogin[u.toLowerCase()]; exitoLogin(r, 'Hola, ', rec, p); })
       .withFailureHandler(err => {
-        setCargando(false); const m = limpio(err); errorLogin(m); g('lgPass').value = '';
+        setCargando(false); const m = limpio(err); errorLogin(m);
         if (/incorrectos/i.test(m)) {
           const k = u.toLowerCase(); fallosLogin[k] = (fallosLogin[k] || 0) + 1;
           if (fallosLogin[k] >= 3) { fallosLogin[k] = 0; cartelRestaurar(u); }
@@ -9240,7 +9262,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
   // tocar tu usuario en el menú abre la imagen de seguridad
   document.addEventListener('click', e => {
     if (!SF.usuario) return;
-    const t = e.target.closest('#drawerAvatar, #drawerUsuario, #drawerRol, .dk-user'); if (!t || e.target.closest('button')) return;
+    const t = e.target.closest('#drawerAvatar, #drawerUsuario, #drawerRol, .dk-user'); if (!t || e.target.closest('button, a, #dkCog')) return;      // el engranaje (y cualquier botón o enlace) hace lo suyo; el resto del usuario abre la imagen
     abrirImagenSeguridad();
   });
 
