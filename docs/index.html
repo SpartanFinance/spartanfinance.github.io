@@ -65,7 +65,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v192';
+  window.SF_VERSION = 'v193';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -675,6 +675,15 @@
   .imp-fila .m { font-weight:800; font-size:.92rem; white-space:nowrap; } .imp-fila .m.g { color:rgb(255 90 106); } .imp-fila .m.i { color:rgb(var(--pos)); }
   .imp-dup { display:inline-block; margin-left:.4rem; padding:.05rem .45rem; border-radius:9999px; font-size:.64rem; font-weight:700; color:rgb(234 179 8); background:rgb(234 179 8 / .14); }
   .imp-pie { padding:.8rem 1rem max(.9rem,env(safe-area-inset-bottom)); border-top:1px solid rgb(var(--s-700)); }
+  .imp-giro { width:2.6rem; height:2.6rem; margin:0 auto; border-radius:9999px; border:3px solid rgb(var(--acc) / .25); border-top-color:rgb(var(--acc)); animation:impGiro .8s linear infinite; }
+  @keyframes impGiro { to { transform:rotate(360deg); } }
+  .imp-seg { display:flex; align-items:center; flex-wrap:wrap; gap:.35rem; margin:0 0 .6rem; font-size:.78rem; color:rgb(var(--s-300)); }
+  .imp-seg > span { margin-right:.2rem; font-weight:600; }
+  .imp-seg button { padding:.3rem .7rem; border-radius:9999px; border:1px solid rgb(var(--s-600)); background:rgb(var(--s-800)); color:rgb(var(--s-200)); font-size:.76rem; font-weight:600; cursor:pointer; }
+  .imp-seg button.on { background:rgb(var(--acc)); border-color:rgb(var(--acc)); color:#fff; }
+  .imp-seg select { flex:1; min-width:0; padding:.3rem .5rem; border-radius:.6rem; border:1px solid rgb(var(--s-600)); background:rgb(var(--s-900)); color:rgb(var(--s-100)); font-size:.8rem; }
+  .imp-tipo { padding:0; border:0; background:none; color:rgb(var(--acc)); font-weight:700; font-size:inherit; cursor:pointer; }
+  .imp-pie button:disabled { cursor:default; }
   .imp-pie button { display:block; width:100%; max-width:720px; margin:0 auto; padding:.9rem; border-radius:1rem; border:0; font-weight:800; font-size:1rem; color:#fff; background:rgb(var(--acc)); cursor:pointer; }
   body.sf-desk #sfImp { background:rgb(8 10 16 / .94); align-items:center; justify-content:center; }
   body.sf-desk #sfImp > .imp-caja { width:min(760px,92vw); max-height:88vh; display:flex; flex-direction:column; border-radius:1.4rem; background:rgb(var(--s-900)); border:1px solid rgb(var(--s-700)); overflow:hidden; }
@@ -3773,6 +3782,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     return lista.slice(0, 24).map(c => ({ t: c, v: c, e: emojiPara(c) || '🏷️' }));
   }
 
+  window.sfCuentasImp = () => { try { return cuentasSinTarjeta().concat(W.tarjetas.map(t => t.nombre)).filter(Boolean); } catch (_) { return []; } };
   window.sfCatsImp = () => { try { return chipsCat().map(c => c.t); } catch (_) { return CATS_BASE.slice(); } };
   function cuentasSinTarjeta() {
     const nombresT = W.tarjetas.map(t => normTxt(t.nombre));
@@ -11740,10 +11750,254 @@ document.head.appendChild(st);
 <script id="sfImpJs">
 (function () {
   'use strict';
+  /* ===== Subir planilla: lee CSV, Excel y PDF digital en el propio dispositivo, sugiere categorías y manda solo lo que se confirma ===== */
   const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const $ = (s, r) => (r || document).querySelector(s);
   const peso = n => (n < 0 ? '-$ ' : '$ ') + Math.abs(Math.round(n)).toLocaleString('es-AR');
+  const pad = n => String(n).padStart(2, '0');
+  const norm = t => String(t == null ? '' : t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
   const fch = y => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(y || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : y; };
+  const MAX_FILAS = 3000, MAX_MB = 12;
+
+  /* ---------- fechas y montos ---------- */
+  const MES = { ene: 1, jan: 1, feb: 2, mar: 3, abr: 4, apr: 4, may: 5, jun: 6, jul: 7, ago: 8, aug: 8, sep: 9, set: 9, oct: 10, nov: 11, dic: 12, dec: 12 };
+  function okFecha(y, m, d) {
+    if (y < 1990 || y > 2100 || m < 1 || m > 12 || d < 1 || d > 31) return null;
+    const dt = new Date(y, m - 1, d); if (dt.getMonth() !== m - 1) return null;
+    return y + '-' + pad(m) + '-' + pad(d);
+  }
+  const anio2 = y => (y < 100 ? 2000 + y : y);
+  function parseFecha(v, anioDef, serial) {
+    if (v instanceof Date) { if (isNaN(v)) return null; const d = new Date(v.getTime() + 12 * 3600e3); return okFecha(d.getFullYear(), d.getMonth() + 1, d.getDate()); }
+    if (typeof v === 'number') {
+      if (!serial || !(v > 20000 && v < 80000)) return null;
+      const d = new Date(Math.round((v - 25569) * 86400) * 1000); return okFecha(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate());
+    }
+    const s = String(v == null ? '' : v).trim(); if (!s) return null;
+    let m = /^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})(?!\d)/.exec(s); if (m) return okFecha(+m[1], +m[2], +m[3]);
+    m = /^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})(?!\d)/.exec(s); if (m) return okFecha(anio2(+m[3]), +m[2], +m[1]);
+    m = /^(\d{1,2})[ \-\/.]+([a-z\u00e1\u00e9\u00ed\u00f3\u00fa]{3,10})\.?(?:[ \-\/.,]+(\d{2,4}))?(?![\d])/i.exec(s);
+    if (m) { const mes = MES[norm(m[2]).slice(0, 3)]; if (mes) { const y = m[3] ? anio2(+m[3]) : anioDef; return y ? okFecha(y, mes, +m[1]) : null; } }
+    m = /^(\d{1,2})[-\/.](\d{1,2})(?![\d\/.\-])/.exec(s); if (m && anioDef) return okFecha(anioDef, +m[2], +m[1]);
+    return null;
+  }
+  function parseMonto(v) {
+    if (typeof v === 'number') return isFinite(v) ? v : NaN;
+    const s = String(v == null ? '' : v).trim(); if (!s || !/\d/.test(s)) return NaN;
+    const compact = s.replace(/\s/g, '');
+    const neg = /(^|[^\d])-\$?\d/.test(compact) || /^\(.*\d.*\)$/.test(compact) || /\d-$/.test(compact);
+    const d = s.replace(/[^\d,.]/g, ''); if (!/\d/.test(d)) return NaN;
+    const lc = d.lastIndexOf(','), lp = d.lastIndexOf('.');
+    let t;
+    if (lc >= 0 && lp >= 0) t = lc > lp ? d.replace(/\./g, '').replace(',', '.') : d.replace(/,/g, '');
+    else if (lc >= 0) t = (d.match(/,/g) || []).length > 1 ? d.replace(/,/g, '') : d.replace(',', '.');
+    else if (lp >= 0) t = (/^\d{1,3}(\.\d{3})+$/.test(d) && !/^0\./.test(d)) ? d.replace(/\./g, '') : d;
+    else t = d;
+    const n = parseFloat(t); return isNaN(n) ? NaN : (neg ? -Math.abs(n) : n);
+  }
+
+  /* ---------- CSV ---------- */
+  function decodificar(buf) {
+    try { return new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (_) { return new TextDecoder('windows-1252').decode(buf); }
+  }
+  function parseCSV(txt) {
+    txt = String(txt).replace(/^\uFEFF/, '');
+    const muestra = txt.split(/\r?\n/).slice(0, 12).join('\n');
+    const cuenta = d => { let n = 0, q = false; for (const ch of muestra) { if (ch === '"') q = !q; else if (!q && ch === d) n++; } return n; };
+    let delim = ';', mejor = -1;
+    for (const d of [';', '\t', ',', '|']) { const c = cuenta(d); if (c > mejor) { mejor = c; delim = d; } }
+    const filas = []; let fila = [], cel = '', q = false;
+    for (let i = 0; i < txt.length; i++) {
+      const ch = txt[i];
+      if (q) { if (ch === '"') { if (txt[i + 1] === '"') { cel += '"'; i++; } else q = false; } else cel += ch; }
+      else if (ch === '"') q = true;
+      else if (ch === delim) { fila.push(cel); cel = ''; }
+      else if (ch === '\n' || ch === '\r') { if (ch === '\r' && txt[i + 1] === '\n') i++; fila.push(cel); cel = ''; if (fila.some(x => String(x).trim() !== '')) filas.push(fila); fila = []; }
+      else cel += ch;
+    }
+    fila.push(cel); if (fila.some(x => String(x).trim() !== '')) filas.push(fila);
+    return filas;
+  }
+
+  /* ---------- detección de columnas ---------- */
+  const T = {
+    tipo: c => /^tipo\b|^clase\b/.test(c),
+    cat: c => /categor|rubro/.test(c),
+    cuenta: c => /^cuenta|medio de pago|forma de pago|^tarjeta|^banco/.test(c),
+    fecha: c => /\bfecha\b|^date$|^dia$/.test(c),
+    deb: c => /^(debito|debitos|debe|egreso|egresos|gasto|gastos|retiro|retiros|salida|salidas|cargo|cargos)$/.test(c),
+    cre: c => /^(credito|creditos|haber|ingreso|ingresos|deposito|depositos|entrada|entradas|abono|abonos|acreditacion|acreditaciones)$/.test(c),
+    desc: c => /descrip|concepto|detalle|comercio|establecimiento|lugar|referencia|motivo|merchant|nombre|^movimiento$|observ|item/.test(c),
+    monto: c => /monto|importe|valor|total|amount|precio|pesos|^\$$|^imp\b/.test(c) && !/saldo|usd|dolar/.test(c)
+  };
+  const ORDEN = ['tipo', 'cat', 'cuenta', 'fecha', 'deb', 'cre', 'desc', 'monto'];
+  const clasif = c => { c = norm(c); if (!c || /saldo|balance|usd|dolar/.test(c)) return null; for (const k of ORDEN) if (T[k](c)) return k; return null; };
+  function esFechaCel(c) { return c instanceof Date || (typeof c === 'string' && !!parseFecha(c, 2000, false)); }
+  function detectar(m) {
+    const lim = Math.min(m.length, 25);
+    for (let r = 0; r < lim; r++) {
+      const map = {}; let n = 0;
+      (m[r] || []).forEach((c, i) => { const k = clasif(c); if (k && map[k] === undefined) { map[k] = i; n++; } });
+      if (map.fecha !== undefined && (map.monto !== undefined || map.deb !== undefined || map.cre !== undefined) && n >= 2) return { map, hdr: true, ini: r + 1 };
+    }
+    // Sin títulos reconocibles: se adivina por el contenido de las primeras filas
+    const muestra = m.slice(0, 200), ncol = Math.max(0, ...muestra.map(f => f.length));
+    let cf = -1, mf = 0;
+    for (let c = 0; c < ncol; c++) { const k = muestra.filter(f => esFechaCel(f[c])).length; if (k > mf) { mf = k; cf = c; } }
+    if (cf < 0 || mf < Math.max(2, muestra.length * 0.4)) return null;
+    let cm = -1, mm = 0;
+    for (let c = 0; c < ncol; c++) { if (c === cf) continue; const k = muestra.filter(f => !esFechaCel(f[c]) && !isNaN(parseMonto(f[c])) && String(f[c]).trim() !== '').length; if (k > mm) { mm = k; cm = c; } }
+    if (cm < 0 || mm < Math.max(2, muestra.length * 0.4)) return null;
+    let cd = -1, ml = 0;
+    for (let c = 0; c < ncol; c++) { if (c === cf || c === cm) continue; const k = muestra.reduce((t, f) => t + (typeof f[c] === 'string' && isNaN(parseMonto(f[c])) ? String(f[c]).length : 0), 0); if (k > ml) { ml = k; cd = c; } }
+    const map = { fecha: cf, monto: cm }; if (cd >= 0) map.desc = cd;
+    return { map, hdr: false, ini: 0 };
+  }
+  const RE_TI = /ingres|haber|credit|entrad|deposit|cobr|sueldo|abono|acredit/, RE_TG = /gast|egres|debit|salid|compra|pago|retir|cargo|debe/;
+  function filasDeMatriz(m, det, anio) {
+    const mp = det.map, out = [];
+    for (let r = det.ini; r < m.length; r++) {
+      const f = m[r]; if (!f) continue;
+      const fecha = parseFecha(f[mp.fecha], anio, det.hdr); if (!fecha) continue;
+      let monto = NaN;
+      if (mp.monto !== undefined) monto = parseMonto(f[mp.monto]);
+      if ((isNaN(monto) || monto === 0) && (mp.deb !== undefined || mp.cre !== undefined)) {
+        const d = mp.deb !== undefined ? parseMonto(f[mp.deb]) : NaN, c = mp.cre !== undefined ? parseMonto(f[mp.cre]) : NaN;
+        const v = (isNaN(c) ? 0 : Math.abs(c)) - (isNaN(d) ? 0 : Math.abs(d)); monto = v === 0 ? NaN : v;
+      }
+      if (isNaN(monto) || monto === 0) continue;
+      const g = k => (mp[k] === undefined || f[mp[k]] == null ? '' : String(f[mp[k]]).trim());
+      let t = null;
+      if (mp.tipo !== undefined) { const tt = norm(g('tipo')); t = RE_TI.test(tt) ? 'I' : RE_TG.test(tt) ? 'G' : null; }
+      out.push({ fecha, desc: g('desc') || g('cat') || 'Sin descripción', abs: Math.abs(monto), neg: monto < 0, t, catArch: g('cat'), cuenta: g('cuenta'), usaCols: mp.monto === undefined });
+    }
+    return out;
+  }
+  function desdeMatrices(matrices) {
+    let filas = [], hojas = 0;
+    matrices.forEach(m => { const det = detectar(m); if (!det) return; const r = filasDeMatriz(m, det, new Date().getFullYear()); if (r.length) { filas = filas.concat(r); hojas++; } });
+    return { filas, hojas };
+  }
+
+  /* ---------- PDF digital ---------- */
+  const RE_AMT = /-?\(?\$?\s?-?\d{1,3}(?:\.\d{3})*,\d{2}\)?-?|-?\(?\$?\s?-?\d{1,3}(?:,\d{3})*\.\d{2}\)?-?/g;
+  const RE_FEC = /^\s*(\d{1,2}[\/\-.]\d{1,2}(?:[\/\-.]\d{2,4})?|\d{1,2}[ \-](?:ene|feb|mar|abr|may|jun|jul|ago|sep|set|oct|nov|dic)[a-z]*\.?(?:[ \-]\d{2,4})?)(?=\s|$)/i;
+  const RE_IGN = /saldo|total|subtotal|pago minimo|vencimiento|cierre|limite|intereses a|resumen|pagina|hoja \d|cuota minima|tasa/;
+  function lineasPDF(lineas) {
+    const txt = lineas.join('\n'), cnt = {};
+    (txt.slice(0, 4000).match(/\b20\d{2}\b/g) || []).forEach(y => { cnt[y] = (cnt[y] || 0) + 1; });
+    const anio = +(Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0] || new Date().getFullYear());
+    const out = [];
+    lineas.forEach(l => {
+      const mf = RE_FEC.exec(l); if (!mf) return;
+      const fecha = parseFecha(mf[1].trim(), anio, false); if (!fecha) return;
+      const resto = l.slice(mf[0].length);
+      const montos = resto.match(RE_AMT); if (!montos) return;
+      const pos = resto.indexOf(montos[0]);
+      const desc = resto.slice(0, pos).replace(/\s{2,}/g, ' ').replace(/[\s\-.*]+$/, '').trim();
+      if (desc.length < 2 || RE_IGN.test(norm(desc))) return;
+      const v = parseMonto(montos[0].trim()); if (isNaN(v) || v === 0) return;
+      out.push({ fecha, desc, abs: Math.abs(v), neg: v < 0, t: null, catArch: '', cuenta: '', usaCols: false });
+    });
+    return out;
+  }
+
+  /* ---------- sugerencia de categorías ---------- */
+  const REGLAS = [
+    { c: 'Sueldo', alt: 'Varios', ing: true, re: /sueldo|haberes|salario|liquidacion de sueldo|remuneracion/ },
+    { c: 'Alimentación', alt: 'Alimentación', re: /supermerc|coto\b|carrefour|jumbo|disco\b|\bvea\b|walmart|chango|dia\s?%|verduler|carnicer|panader|almacen|kiosco|rotiser|restaur|resto\b|cafe\b|cafeter|\bbar\b|pizz|burger|mcdonald|starbucks|rappi|pedidosya|pedidos ya|delivery|helader|parrilla|sushi|empanad|mostaza|havanna|grido|la anonima|cooperativa obrera|makro|vital|changomas|masonline/ },
+    { c: 'Salud', alt: 'Salud', re: /farmac|medic|clinica|hospital|osde|swiss medical|galeno|medicus|dentist|odontolog|laborator|kinesi|psicolog|obra social|prepaga|optica|sanatorio|oftalmo/ },
+    { c: 'Transporte', alt: 'Auto', re: /\buber\b|cabify|\bsube\b|subte|colectivo|\btren\b|taxi|didi\b|bondi/ },
+    { c: 'Auto', alt: 'Auto', re: /\bypf\b|shell|axion|\bpuma\b|nafta|combustible|estacionam|peaje|autopista|patente|seguro auto|mecanic|taller|neumatic|lubricent|cochera/ },
+    { c: 'Servicios', alt: 'Servicios', re: /edenor|edesur|metrogas|aysa|\bluz\b|\bgas\b|\bagua\b|telecom|personal flow|claro\b|movistar|internet|fibertel|telefon|cablevision|\babl\b|municipal|\brentas\b|expensas|directv|telecentro|iplan|tuenti|gasnor|epec|\bapr\b/ },
+    { c: 'Entretenimiento', alt: 'Entretenimiento', re: /netflix|spotify|disney|hbo|\bmax\b|prime video|amazon prime|youtube|\bcine\b|cinemark|hoyts|teatro|steam|playstation|xbox|twitch|apple\.com|google play|itunes|paramount|star\+|crunchyroll|\bbet\b|casino|boliche|recital|ticketek|allaccess/ },
+    { c: 'Ropa', alt: 'Ropa', re: /zara|h&m|adidas|nike|\bropa\b|indumentaria|calzado|zapat|falabella|cuesta blanca|levis|lacoste|puma store|topper|kevingston|mimo|ropa/ },
+    { c: 'Casa', alt: 'Casa', re: /easy\b|sodimac|ferreter|mueble|alquiler|limpieza|colchon|hogar|bazar|pintureria|corralon|ikea|tienda de hogar|mercadolibre|mercado libre/ },
+    { c: 'Educación', alt: 'Varios', re: /colegio|universidad|escuela|\bcurso|udemy|libreria|coursera|instituto|academia|cuota colegio/ },
+    { c: 'Impuestos', alt: 'Servicios', re: /afip|arba|agip|impuesto|monotributo|ingresos brutos|iva\b|percepcion|sellos/ }
+  ];
+  const RE_ING = /acredit|sueldo|haberes|deposito|transferencia recib|cobro|reintegro|devoluci|interes(es)? ganado|rendimiento|dividendo|venta de|pago recibido|credito en cuenta/;
+  let HIST = null;
+  const claveD = d => norm(d).replace(/[0-9*#\/.,:;()\-_]+/g, ' ').replace(/\s+/g, ' ').trim();
+  function armarHist(lista) {
+    const h = { full: new Map(), k2: new Map(), tok: new Map() };
+    const suma = (mp, k, c) => { if (!k) return; let o = mp.get(k); if (!o) { o = {}; mp.set(k, o); } o[c] = (o[c] || 0) + 1; };
+    (lista || []).forEach(r => {
+      const c = String(r.categoria || '').trim(); if (!c || /sin categor|retiro/i.test(c)) return;
+      const k = claveD(r.descripcion); if (!k) return;
+      const t = k.split(' ').filter(x => x.length >= 3);
+      suma(h.full, k, c); if (t.length >= 2) suma(h.k2, t[0] + ' ' + t[1], c); if (t.length) suma(h.tok, t[0], c);
+    });
+    return h;
+  }
+  const mejorDe = o => { let b = null, n = 0; Object.keys(o).forEach(c => { if (o[c] > n) { n = o[c]; b = c; } }); return b; };
+  function resolverCat(c, alt, cats) {
+    const k = norm(c), f = cats.find(x => norm(x) === k); if (f) return f;
+    const ka = norm(alt), fa = cats.find(x => norm(x) === ka); if (fa) return fa;
+    return alt || c;
+  }
+  function sugerir(desc, tipo, cats) {
+    const k = claveD(desc), t = k.split(' ').filter(x => x.length >= 3);
+    if (HIST) {
+      let o = HIST.full.get(k); if (o) return mejorDe(o);
+      if (t.length >= 2 && (o = HIST.k2.get(t[0] + ' ' + t[1]))) return mejorDe(o);
+      if (t.length && (o = HIST.tok.get(t[0]))) { const c = mejorDe(o); if (c) return c; }
+    }
+    const n = norm(desc);
+    for (const r of REGLAS) { if (r.ing && tipo !== 'I') continue; if (r.re.test(n)) return resolverCat(r.c, r.alt, cats); }
+    return resolverCat('Varios', 'Varios', cats);
+  }
+
+  /* ---------- carga de lectores (solo cuando se necesitan) ---------- */
+  const LIB = {};
+  function cargar(url) {
+    if (LIB[url]) return LIB[url];
+    return (LIB[url] = new Promise((ok, ko) => { const s = document.createElement('script'); s.src = url; s.onload = ok; s.onerror = () => { delete LIB[url]; ko(new Error('carga')); }; document.head.appendChild(s); }));
+  }
+  const URL_XLSX = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+  const URL_PDF = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';
+  const URL_PDFW = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+
+  async function leerArchivo(file, onEstado) {
+    if (file.size > MAX_MB * 1048576) throw new Error('El archivo pesa más de ' + MAX_MB + ' MB. Probá con uno más chico.');
+    const nom = (file.name || '').toLowerCase(), buf = await file.arrayBuffer();
+    if (/\.pdf$/.test(nom) || file.type === 'application/pdf') {
+      onEstado('Leyendo el PDF…');
+      try { await cargar(URL_PDF); } catch (_) { throw new Error('No pude cargar el lector de PDF. Revisá tu conexión e intentá de nuevo.'); }
+      const lib = window.pdfjsLib; lib.GlobalWorkerOptions.workerSrc = URL_PDFW;
+      let pdf; try { pdf = await lib.getDocument({ data: new Uint8Array(buf) }).promise; } catch (_) { throw new Error('No pude abrir ese PDF. Puede estar dañado o tener contraseña.'); }
+      const lineas = [];
+      for (let p = 1; p <= Math.min(pdf.numPages, 80); p++) {
+        const tc = await (await pdf.getPage(p)).getTextContent();
+        const items = tc.items.filter(i => String(i.str).trim() !== '').map(i => ({ s: i.str, x: i.transform[4], y: i.transform[5], w: i.width || 0 }));
+        const rows = []; items.forEach(i => { let r = rows.find(z => Math.abs(z.y - i.y) <= 2.5); if (!r) { r = { y: i.y, it: [] }; rows.push(r); } r.it.push(i); });
+        rows.sort((a, b) => b.y - a.y).forEach(r => {
+          r.it.sort((a, b) => a.x - b.x); let l = '', fin = null;
+          r.it.forEach(i => { if (fin !== null) { const gap = i.x - fin; l += gap > 6 ? '  ' : gap > 1 ? ' ' : ''; } l += i.s; fin = i.x + i.w; });
+          lineas.push(l);
+        });
+      }
+      if (lineas.join('').replace(/\s/g, '').length < 40) throw new Error('Este PDF parece una foto escaneada y no tiene texto para leer. Probá con el PDF original que baja el banco, o con un CSV o Excel.');
+      const filas = lineasPDF(lineas);
+      if (!filas.length) throw new Error('No encontré movimientos en ese PDF (busco líneas con fecha y monto). Si tiene otro formato, probá con un CSV o Excel.');
+      return { filas, info: 'PDF · ' + filas.length + ' líneas con fecha y monto' };
+    }
+    if (/\.(xlsx|xls|xlsm|ods)$/.test(nom)) {
+      onEstado('Leyendo la planilla…');
+      try { await cargar(URL_XLSX); } catch (_) { throw new Error('No pude cargar el lector de Excel. Revisá tu conexión o guardá la planilla como CSV.'); }
+      let wb; try { wb = window.XLSX.read(buf, { type: 'array', cellDates: true }); } catch (_) { throw new Error('No pude abrir ese archivo de Excel.'); }
+      const mats = wb.SheetNames.map(n => window.XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: '' }));
+      const r = desdeMatrices(mats);
+      if (!r.filas.length) throw new Error('No encontré columnas de fecha y monto. Revisá que la primera fila tenga títulos como Fecha, Descripción y Monto.');
+      return { filas: r.filas, info: 'Excel · ' + r.hojas + ' hoja' + (r.hojas === 1 ? '' : 's') + ' leída' + (r.hojas === 1 ? '' : 's') };
+    }
+    onEstado('Leyendo el archivo…');
+    const r = desdeMatrices([parseCSV(decodificar(buf))]);
+    if (!r.filas.length) throw new Error('No encontré columnas de fecha y monto. Revisá que la primera fila tenga títulos como Fecha, Descripción y Monto.');
+    return { filas: r.filas, info: 'CSV · ' + r.filas.length + ' filas' };
+  }
+
+  /* ---------- pantallas ---------- */
   const ATRAS = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>';
   let ov = null;
   function marco(titulo, sub, cuerpo, pie) {
@@ -11763,41 +12017,163 @@ document.head.appendChild(st);
       '<button type="button" class="imp-op" data-f="sheets"><span class="e">📊</span><span><b>Google Sheets</b><small>En tu planilla: Archivo → Descargar → CSV o Excel, y lo subís acá</small></span></button>' +
       '<button type="button" class="imp-op" data-f="pdf"><span class="e">📕</span><span><b>PDF</b><small>Resumen del banco o de la tarjeta en PDF digital (no sirven las fotos escaneadas)</small></span></button>' +
       '<p class="imp-nota">🔒 Antes de guardar vas a poder revisar todo. El archivo no se guarda: solo fecha, comercio y monto.</p>');
-    o.addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b && window.sfImp.elegir) window.sfImp.elegir(b.dataset.f); });
+    o.addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) elegir(b.dataset.f); });
   }
-  const CAT_DEMO = ['Alimentación', 'Salud', 'Casa', 'Auto', 'Servicios', 'Entretenimiento', 'Ropa', 'Varios', 'Sueldo'];
-  function revisar(filas, nombre) {
-    const cats = (window.sfCatsImp ? window.sfCatsImp() : CAT_DEMO).slice();
-    filas.forEach(f => { if (f.cat && cats.indexOf(f.cat) < 0) cats.push(f.cat); });
-    const sel = f => '<select data-c>' + cats.map(c => '<option' + (c === f.cat ? ' selected' : '') + '>' + esc(c) + '</option>').join('') + '</select>';
-    const fila = (f, i) => '<div class="imp-fila' + (f.dup ? ' off' : '') + '" data-i="' + i + '"><input type="checkbox" data-k' + (f.dup ? '' : ' checked') + '>' +
-      '<div class="d"><div class="n">' + esc(f.desc) + (f.dup ? '<span class="imp-dup">Ya existe</span>' : '') + '</div><div class="f">' + fch(f.fecha) + ' · ' + (f.monto < 0 ? 'Gasto' : 'Ingreso') + '</div>' + sel(f) + '</div>' +
-      '<span class="m ' + (f.monto < 0 ? 'g' : 'i') + '">' + (f.monto < 0 ? '-' : '+') + peso(Math.abs(f.monto)) + '</span></div>';
-    const nuevas = filas.filter(f => !f.dup).length, dups = filas.length - nuevas;
-    const g = filas.filter(f => !f.dup && f.monto < 0).reduce((t, f) => t - f.monto, 0), ing = filas.filter(f => !f.dup && f.monto > 0).reduce((t, f) => t + f.monto, 0);
-    const cuerpo = '<div class="imp-res"><div><small>Para importar</small><b class="text-white">' + nuevas + '</b></div><div><small>Gastos</small><b style="color:rgb(255 90 106)">' + peso(g) + '</b></div><div><small>Ingresos</small><b style="color:rgb(var(--pos))">' + peso(ing) + '</b></div></div>' +
-      (dups ? '<p class="imp-nota" style="text-align:left;margin:0 0 .6rem">' + dups + ' movimiento' + (dups === 1 ? '' : 's') + ' parece' + (dups === 1 ? '' : 'n') + ' ya cargado' + (dups === 1 ? '' : 's') + ' y quedó' + (dups === 1 ? '' : 'ron') + ' sin tildar.</p>' : '') +
-      filas.map(fila).join('');
-    const o = marco('Revisá tus movimientos', nombre || '', cuerpo, '<div class="imp-pie"><button type="button" data-ok>Importar ' + nuevas + ' movimientos</button></div>');
-    o.addEventListener('click', e => { if (e.target.closest('[data-ok]') && window.sfImp.importar) window.sfImp.importar(filas, o); });
+  function elegir(f) {
+    if (f === 'sheets') {
+      const o = marco('Desde Google Sheets', 'Dos pasos y listo',
+        '<div class="imp-op" style="cursor:default"><span class="e">1</span><span><b>Descargá tu planilla</b><small>En Google Sheets: Archivo → Descargar → Valores separados por comas (.csv) o Microsoft Excel (.xlsx). En el celular: menú ⋮ → Compartir y exportar → Guardar como.</small></span></div>' +
+        '<div class="imp-op" style="cursor:default"><span class="e">2</span><span><b>Subila acá</b><small>Tiene que tener títulos como Fecha, Descripción y Monto. Si tu planilla tiene varias hojas, se leen todas.</small></span></div>' +
+        '<button type="button" class="imp-pie-b" data-pick style="display:block;width:100%;padding:.9rem;border-radius:1rem;border:0;font-weight:800;font-size:1rem;color:#fff;background:rgb(var(--acc));cursor:pointer;margin-top:.4rem">Elegir archivo</button>');
+      o.addEventListener('click', e => { if (e.target.closest('[data-pick]')) elegirArchivo('.csv,.tsv,.txt,.xlsx,.xls,.ods,text/csv'); });
+      return;
+    }
+    elegirArchivo(f === 'pdf' ? '.pdf,application/pdf' : '.csv,.tsv,.txt,.xlsx,.xls,.ods,text/csv');
+  }
+  function elegirArchivo(accept) {
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = accept; inp.style.display = 'none';
+    document.body.appendChild(inp);
+    inp.addEventListener('change', () => { const f = inp.files && inp.files[0]; inp.remove(); if (f) procesar(f); });
+    inp.click();
+  }
+  function cargando(txt) {
+    marco('Subir planilla', '', '<div style="text-align:center;padding:3.5rem 1rem"><div class="imp-giro"></div><p class="text-sm text-slate-300" id="impEst" style="margin-top:1rem">' + esc(txt) + '</p></div>');
+  }
+  function errorPant(msg) {
+    const o = marco('No pude leer el archivo', '', '<div class="card" style="padding:1.2rem;text-align:center"><p style="font-size:2rem">😕</p><p class="text-sm text-slate-200" style="margin-top:.5rem">' + esc(msg) + '</p></div>' +
+      '<button type="button" data-otra style="display:block;width:100%;margin-top:.9rem;padding:.9rem;border-radius:1rem;border:0;font-weight:800;color:#fff;background:rgb(var(--acc));cursor:pointer">Probar con otro archivo</button>');
+    o.addEventListener('click', e => { if (e.target.closest('[data-otra]')) abrir(); });
+  }
+  async function procesar(file) {
+    cargando('Leyendo el archivo…');
+    const est = t => { const e = $('#impEst'); if (e) e.textContent = t; };
+    try {
+      const X = window.SFX;
+      const pLista = new Promise(res => { try { X.gsRun.withSuccessHandler(r => res(r || [])).withFailureHandler(() => res(null)).getMovimientosLista(); } catch (_) { res(null); } });
+      const r = await leerArchivo(file, est);
+      if (r.filas.length > MAX_FILAS) throw new Error('El archivo tiene más de ' + MAX_FILAS + ' movimientos. Dividilo en partes (por ejemplo por mes o por año) y subilas de a una.');
+      est('Buscando categorías y duplicados…');
+      const lista = await pLista;
+      HIST = lista ? armarHist(lista) : null;
+      revisar(r.filas, file.name, { info: r.info, existentes: lista });
+    } catch (e) { errorPant(e && e.message ? e.message : 'Ocurrió un error al leer el archivo.'); }
+  }
+
+  /* ---------- revisión ---------- */
+  function revisar(filas, nombre, meta) {
+    meta = meta || {};
+    const cats = (window.sfCatsImp ? window.sfCatsImp() : ['Alimentación', 'Salud', 'Casa', 'Auto', 'Servicios', 'Entretenimiento', 'Ropa', 'Varios']).slice();
+    const cuentas = window.sfCuentasImp ? window.sfCuentasImp() : [];
+    const tieneNeg = filas.some(f => f.neg);
+    const hayTipoArch = filas.some(f => f.t) || filas.some(f => f.usaCols);
+    const modoVisible = !tieneNeg && !hayTipoArch;
+    const st = { modo: 'auto', cuenta: '' };
+    const R = filas.map(f => {
+      const o = Object.assign({}, f);
+      if (!o.t && tieneNeg) o.t = o.neg ? 'G' : 'I';
+      o.auto = !o.catArch; o.sel = true; o.hecho = false;
+      return o;
+    });
+    const tipoDe = f => f.t || (st.modo === 'ingreso' ? 'I' : st.modo === 'gasto' ? 'G' : (RE_ING.test(norm(f.desc)) ? 'I' : 'G'));
+    const catDe = f => {
+      if (f.catArch) { const k = norm(f.catArch), e = cats.find(c => norm(c) === k); return e || f.catArch.charAt(0).toUpperCase() + f.catArch.slice(1); }
+      return sugerir(f.desc, tipoDe(f), cats);
+    };
+    const ex = new Map();
+    (meta.existentes || []).forEach(r => { const k = r.fecha + '|' + (r.tipo === 'ingreso' ? 'I' : 'G') + '|' + Math.round(r.monto * 100); ex.set(k, (ex.get(k) || 0) + 1); });
+    function marcar() {
+      const c = new Map(ex);
+      R.forEach(f => {
+        f.tipoF = tipoDe(f); if (f.auto) f.cat = catDe(f); else if (!f.cat) f.cat = catDe(f);
+        const k = f.fecha + '|' + f.tipoF + '|' + Math.round(f.abs * 100), n = c.get(k) || 0, dup = n > 0;
+        if (dup) c.set(k, n - 1);
+        if (f.dup !== dup) { f.dup = dup; f.sel = !dup; }
+      });
+    }
+    marcar();
+    const catsTodas = () => { const l = cats.slice(); R.forEach(f => { if (f.cat && !l.includes(f.cat)) l.push(f.cat); }); return l; };
+    const selOpts = f => catsTodas().map(c => '<option' + (c === f.cat ? ' selected' : '') + '>' + esc(c) + '</option>').join('');
+    const pend = () => R.filter(f => !f.hecho);
+    const fila = f => { const i = R.indexOf(f), g = f.tipoF === 'G'; return '<div class="imp-fila' + (f.sel ? '' : ' off') + '" data-i="' + i + '"><input type="checkbox" data-k' + (f.sel ? ' checked' : '') + ' aria-label="Importar">' +
+      '<div class="d"><div class="n">' + esc(f.desc) + (f.dup ? '<span class="imp-dup">Ya existe</span>' : '') + '</div><div class="f">' + fch(f.fecha) + ' · <button type="button" class="imp-tipo" data-t>' + (g ? 'Gasto' : 'Ingreso') + ' ⇄</button></div>' +
+      '<select data-c>' + selOpts(f) + '</select></div><span class="m ' + (g ? 'g' : 'i') + '">' + (g ? '-' : '+') + peso(f.abs) + '</span></div>'; };
+    const o = marco('Revisá tus movimientos', (nombre || '') + (meta.info ? ' · ' + meta.info : ''), '<div id="impCtl"></div><div id="impLista"></div>', '<div class="imp-pie"><button type="button" data-ok></button></div>');
+    const cuerpo = $('.imp-cuerpo', o);
+    function totales() {
+      const s = pend().filter(f => f.sel), g = s.filter(f => f.tipoF === 'G').reduce((t, f) => t + f.abs, 0), i = s.filter(f => f.tipoF === 'I').reduce((t, f) => t + f.abs, 0);
+      const dups = pend().filter(f => f.dup).length;
+      $('#impRes', o).innerHTML = '<div><small>Para importar</small><b class="text-white">' + s.length + '</b></div><div><small>Gastos</small><b style="color:rgb(255 90 106)">' + peso(g) + '</b></div><div><small>Ingresos</small><b style="color:rgb(var(--pos))">' + peso(i) + '</b></div>';
+      $('#impDup', o).innerHTML = dups ? dups + ' movimiento' + (dups === 1 ? '' : 's') + ' parece' + (dups === 1 ? '' : 'n') + ' ya cargado' + (dups === 1 ? '' : 's') + ' y quedó' + (dups === 1 ? '' : 'ron') + ' sin tildar.' : '';
+      const b = $('[data-ok]', o); b.textContent = s.length ? 'Importar ' + s.length + ' movimiento' + (s.length === 1 ? '' : 's') : 'No hay nada tildado'; b.disabled = !s.length; b.style.opacity = s.length ? '1' : '.5';
+    }
+    function pintarCtl() {
+      let h = '<div class="imp-res" id="impRes"></div><p class="imp-nota" id="impDup" style="text-align:left;margin:0 0 .6rem"></p>';
+      if (modoVisible) h += '<div class="imp-seg" data-modo><span>Los montos son</span><button type="button" data-m="auto">Automático</button><button type="button" data-m="gasto">Gastos</button><button type="button" data-m="ingreso">Ingresos</button></div>';
+      if (cuentas.length) h += '<div class="imp-seg" style="gap:.4rem"><span>Medio de pago</span><select data-cta><option value="">Sin asignar</option>' + cuentas.map(c => '<option>' + esc(c) + '</option>').join('') + '</select></div>';
+      h += '<div class="imp-seg" style="justify-content:flex-end"><button type="button" data-todos="1">Tildar todos</button><button type="button" data-todos="0">Destildar todos</button></div>';
+      $('#impCtl', o).innerHTML = h;
+      o.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === st.modo));
+    }
+    function pintarLista() { const top = cuerpo.scrollTop; $('#impLista', o).innerHTML = pend().map(fila).join(''); totales(); cuerpo.scrollTop = top; }
+    pintarCtl(); pintarLista();
+    o.addEventListener('click', e => {
+      const bm = e.target.closest('[data-m]'); if (bm) { st.modo = bm.dataset.m; marcar(); pintarCtl(); pintarLista(); return; }
+      const bt = e.target.closest('[data-todos]'); if (bt) { pend().forEach(f => { f.sel = bt.dataset.todos === '1'; }); pintarLista(); return; }
+      const tp = e.target.closest('[data-t]'); if (tp) { const f = R[+tp.closest('.imp-fila').dataset.i]; f.t = f.tipoF === 'G' ? 'I' : 'G'; f.man = true; marcar(); pintarLista(); return; }
+      if (e.target.closest('[data-ok]')) importar(R, st, o, nombre);
+    });
+    o.addEventListener('change', e => {
+      const fl = e.target.closest('.imp-fila'), k = e.target.closest('[data-k]'), c = e.target.closest('[data-c]');
+      if (k && fl) { const f = R[+fl.dataset.i]; f.sel = k.checked; fl.classList.toggle('off', !f.sel); totales(); }
+      else if (c && fl) { const f = R[+fl.dataset.i]; f.cat = c.value; f.auto = false; f.catArch = ''; }
+      else if (e.target.closest('[data-cta]')) st.cuenta = e.target.value;
+    });
     return o;
   }
-  function demo() {
-    return revisar([
-      { fecha: '2026-03-05', desc: 'COTO SUPERMERCADO', monto: -15230, cat: 'Alimentación' },
-      { fecha: '2026-03-07', desc: 'Farmacity', monto: -8400, cat: 'Salud' },
-      { fecha: '2026-03-10', desc: 'Sueldo marzo', monto: 1250000, cat: 'Sueldo' },
-      { fecha: '2026-03-12', desc: 'Netflix', monto: -9800, cat: 'Entretenimiento' },
-      { fecha: '2026-03-14', desc: 'YPF Estación', monto: -22000, cat: 'Auto' },
-      { fecha: '2026-03-15', desc: 'Edenor', monto: -31500, cat: 'Servicios', dup: true }
-    ], 'gastos-2026.csv');
+
+  /* ---------- importar ---------- */
+  async function importar(R, st, o, nombre) {
+    const X = window.SFX, sel = R.filter(f => !f.hecho && f.sel);
+    if (!sel.length) return;
+    const lote = Date.now().toString(36) + Math.random().toString(36).slice(2, 8), total = sel.length;
+    let hechos = 0;
+    cargando('Importando… 0 de ' + total);
+    const envia = chunk => new Promise((ok, ko) => X.gsRun.withSuccessHandler(ok).withFailureHandler(e => ko(e)).importarMovimientos(chunk.map(f => ({
+      fecha: f.fecha, tipo: f.tipoF === 'I' ? 'Ingreso' : 'Egreso', categoria: f.cat || 'Varios', descripcion: f.desc, monto: f.abs, cuenta: st.cuenta || f.cuenta || ''
+    })), lote + '-' + hechos));
+    try {
+      for (let i = 0; i < sel.length; i += 200) {
+        const parte = sel.slice(i, i + 200); await envia(parte); parte.forEach(f => { f.hecho = true; }); hechos += parte.length;
+        const e = $('#impEst'); if (e) e.textContent = 'Importando… ' + hechos + ' de ' + total;
+      }
+    } catch (err) {
+      const msg = (err && err.message) || 'No se pudo guardar';
+      if (hechos) { try { X.refrescar(); X.wizCargarOpciones(); } catch (_) { } }
+      const p = marco('No se pudo terminar', '', '<div class="card" style="padding:1.2rem;text-align:center"><p style="font-size:2rem">⚠️</p><p class="text-sm text-slate-200" style="margin-top:.5rem">' + esc(msg) + '</p>' +
+        (hechos ? '<p class="text-xs text-slate-400" style="margin-top:.6rem">Ya se importaron ' + hechos + ' de ' + total + '. Esos no se vuelven a mandar.</p>' : '') + '</div>' +
+        '<button type="button" data-volver style="display:block;width:100%;margin-top:.9rem;padding:.9rem;border-radius:1rem;border:0;font-weight:800;color:#fff;background:rgb(var(--acc));cursor:pointer">Volver a la revisión</button>');
+      p.addEventListener('click', e => { if (e.target.closest('[data-volver]')) revisar(R.filter(f => !f.hecho).map(f => Object.assign({}, f)), nombre, { info: 'Quedan ' + R.filter(f => !f.hecho).length, existentes: null }); });
+      return;
+    }
+    try { X.refrescar(); X.wizCargarOpciones(); X.gsRun.withSuccessHandler(() => { }).withFailureHandler(() => { }).usdCompletar(); } catch (_) { }
+    const p = marco('¡Listo!', '', '<div class="card" style="padding:1.6rem 1rem;text-align:center"><p style="font-size:2.6rem">✅</p><p class="font-bold text-white" style="margin-top:.4rem;font-size:1.1rem">Importaste ' + total + ' movimiento' + (total === 1 ? '' : 's') + '</p><p class="text-xs text-slate-400" style="margin-top:.4rem">Ya los ves en Movimientos y en tus estadísticas.</p></div>' +
+      '<button type="button" data-fin style="display:block;width:100%;margin-top:.9rem;padding:.9rem;border-radius:1rem;border:0;font-weight:800;color:#fff;background:rgb(var(--acc));cursor:pointer">Listo</button>');
+    p.addEventListener('click', e => { if (e.target.closest('[data-fin]')) cerrar(); });
   }
-  // Mientras se termina la lectura de archivos, las opciones avisan en vez de quedar mudas
-  function elegirProv() {
-    const n = $('#sfImp .imp-nota'); if (n) { n.style.color = 'rgb(var(--acc))'; n.style.fontWeight = '700'; n.textContent = 'Estamos terminando esta parte: en la próxima versión ya vas a poder subir el archivo.'; }
+
+  function demo() {
+    HIST = null;
+    return revisar([
+      { fecha: '2026-03-05', desc: 'COTO SUPERMERCADO', abs: 15230, neg: true, t: 'G', catArch: '', cuenta: '' },
+      { fecha: '2026-03-07', desc: 'Farmacity', abs: 8400, neg: true, t: 'G', catArch: '', cuenta: '' },
+      { fecha: '2026-03-10', desc: 'Sueldo marzo', abs: 1250000, neg: false, t: 'I', catArch: '', cuenta: '' },
+      { fecha: '2026-03-12', desc: 'Netflix', abs: 9800, neg: true, t: 'G', catArch: '', cuenta: '' },
+      { fecha: '2026-03-14', desc: 'YPF Estación', abs: 22000, neg: true, t: 'G', catArch: '', cuenta: '' }
+    ], 'gastos-2026.csv', { info: 'CSV · 5 filas', existentes: [{ fecha: '2026-03-12', tipo: 'gasto', monto: 9800 }] });
   }
   document.addEventListener('click', e => { if (e.target.closest('#atPlanilla')) abrir(); });
-  window.sfImp = { abrir, revisar, cerrar, demo, marco, elegir: elegirProv };
+  window.sfImp = { abrir, revisar, cerrar, demo, marco, elegir,
+    _t: { parseFecha, parseMonto, parseCSV, detectar, filasDeMatriz, desdeMatrices, lineasPDF, sugerir, armarHist, norm, setHist: h => { HIST = h; } } };
 })();
 </script>
 <script id="sfDeskJs">
