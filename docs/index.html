@@ -65,7 +65,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v191';
+  window.SF_VERSION = 'v192';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -638,6 +638,46 @@
   body:not(.sf-desk) [data-venc] .dk-prox-f { text-align:center; }
   .dk-dias-m { display:none; }
   body:not(.sf-desk) .card-inv .dk-dias-m { display:block; text-align:center; font-size:.8rem; font-weight:700; color:rgb(var(--acc)); }
+  #impWrap { display:none; padding:1.6rem 0 6rem; }
+  #tab-nuevo.en-tipo:not(.hidden) > #impWrap { display:block; }
+  body.sf-desk #tab-nuevo { position:relative; }
+  body.sf-desk #impWrap { position:absolute; left:0; width:50%; bottom:22px; padding:0; z-index:2; }
+  .imp-btn { display:flex; flex-direction:column; align-items:center; gap:.15rem; width:100%; margin:0; padding:.4rem 0; background:none; border:0; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .imp-ico { position:relative; width:5.2rem; height:5.2rem; display:flex; align-items:center; justify-content:center; border-radius:9999px; color:rgb(var(--acc)); background:rgb(var(--acc) / .12); animation:impFlota 3.2s ease-in-out infinite; }
+  .imp-aro { position:absolute; inset:0; border-radius:9999px; border:2px solid rgb(var(--acc) / .55); animation:impAro 2.6s ease-out infinite; }
+  .imp-aro2 { animation-delay:1.3s; }
+  .imp-flecha { animation:impSube 1.8s ease-in-out infinite; }
+  .imp-t { margin-top:.55rem; font-weight:800; font-size:1.05rem; color:rgb(var(--acc)); }
+  .imp-s { font-size:.74rem; color:rgb(var(--s-400)); }
+  .imp-btn:active .imp-ico { transform:scale(.94); }
+  @keyframes impFlota { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-6px); } }
+  @keyframes impAro { 0% { transform:scale(1); opacity:.7; } 100% { transform:scale(1.55); opacity:0; } }
+  @keyframes impSube { 0%,100% { transform:translateY(2px); opacity:.65; } 50% { transform:translateY(-3px); opacity:1; } }
+  @media (prefers-reduced-motion:reduce) { .imp-ico,.imp-aro,.imp-flecha { animation:none; } }
+  #sfImp { position:fixed; inset:0; z-index:150; display:flex; flex-direction:column; background:rgb(var(--s-900)); }
+  #sfImp > .imp-caja { display:flex; flex-direction:column; flex:1; min-height:0; width:100%; }
+  #sfImp .imp-top { position:relative; display:flex; align-items:center; justify-content:center; text-align:center; padding:max(.9rem,env(safe-area-inset-top)) 4rem .7rem; }
+  #sfImp .imp-top .btn-atras { position:absolute; left:1rem; top:max(.9rem,env(safe-area-inset-top)); }
+  #sfImp .imp-cuerpo { flex:1; min-height:0; overflow-y:auto; padding:.4rem 1rem 1.2rem; width:100%; max-width:720px; margin:0 auto; }
+  .imp-op { display:flex; align-items:center; gap:.9rem; width:100%; text-align:left; padding:1rem; margin-bottom:.75rem; border-radius:1.1rem; border:1px solid rgb(var(--s-600)); background:rgb(var(--s-800)); cursor:pointer; }
+  .imp-op:active { transform:scale(.985); }
+  .imp-op .e { flex:0 0 3rem; height:3rem; display:flex; align-items:center; justify-content:center; font-size:1.6rem; border-radius:.9rem; background:rgb(var(--s-700) / .7); }
+  .imp-op b { display:block; color:#fff; font-size:.98rem; } .imp-op small { display:block; margin-top:.15rem; color:rgb(var(--s-400)); font-size:.76rem; line-height:1.3; }
+  .imp-nota { margin:.4rem .2rem 0; font-size:.74rem; line-height:1.4; color:rgb(var(--s-400)); text-align:center; }
+  .imp-res { display:flex; gap:.5rem; margin-bottom:.8rem; } .imp-res > div { flex:1; text-align:center; padding:.6rem .3rem; border-radius:.9rem; background:rgb(var(--s-800)); border:1px solid rgb(var(--s-700)); }
+  .imp-res small { display:block; font-size:.66rem; color:rgb(var(--s-400)); } .imp-res b { font-size:.95rem; }
+  .imp-fila { display:flex; gap:.7rem; align-items:flex-start; padding:.75rem .8rem; margin-bottom:.55rem; border-radius:1rem; background:rgb(var(--s-800)); border:1px solid rgb(var(--s-700)); }
+  .imp-fila.off { opacity:.5; }
+  .imp-fila input[type=checkbox] { width:1.25rem; height:1.25rem; margin-top:.15rem; accent-color:rgb(var(--acc)); flex:0 0 auto; }
+  .imp-fila .d { flex:1; min-width:0; } .imp-fila .n { color:#fff; font-weight:600; font-size:.9rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .imp-fila .f { font-size:.72rem; color:rgb(var(--s-400)); margin-top:.1rem; }
+  .imp-fila select { margin-top:.35rem; width:100%; max-width:100%; font-size:.8rem; padding:.3rem .5rem; border-radius:.6rem; border:1px solid rgb(var(--s-600)); background:rgb(var(--s-900)); color:rgb(var(--s-100)); }
+  .imp-fila .m { font-weight:800; font-size:.92rem; white-space:nowrap; } .imp-fila .m.g { color:rgb(255 90 106); } .imp-fila .m.i { color:rgb(var(--pos)); }
+  .imp-dup { display:inline-block; margin-left:.4rem; padding:.05rem .45rem; border-radius:9999px; font-size:.64rem; font-weight:700; color:rgb(234 179 8); background:rgb(234 179 8 / .14); }
+  .imp-pie { padding:.8rem 1rem max(.9rem,env(safe-area-inset-bottom)); border-top:1px solid rgb(var(--s-700)); }
+  .imp-pie button { display:block; width:100%; max-width:720px; margin:0 auto; padding:.9rem; border-radius:1rem; border:0; font-weight:800; font-size:1rem; color:#fff; background:rgb(var(--acc)); cursor:pointer; }
+  body.sf-desk #sfImp { background:rgb(8 10 16 / .94); align-items:center; justify-content:center; }
+  body.sf-desk #sfImp > .imp-caja { width:min(760px,92vw); max-height:88vh; display:flex; flex-direction:column; border-radius:1.4rem; background:rgb(var(--s-900)); border:1px solid rgb(var(--s-700)); overflow:hidden; }
   .drawer-sec { padding:.9rem 1rem .3rem; font-size:.68rem; font-weight:700; letter-spacing:.08em; color:rgb(var(--s-400)); text-transform:uppercase; }
   .drawer-sec:first-child { padding-top:.4rem; }
   .drawer-item { display:flex; align-items:center; gap:.85rem; width:100%; padding:.8rem 1rem; border-radius:.9rem; font-weight:600; font-size:.95rem; text-align:left; color:rgb(var(--s-100)); }
@@ -1317,7 +1357,7 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
   .dk-hv-r .card-inv .space-y-1 > div > span:first-child { color:rgb(var(--s-300)); }
   .dk-hv-r .card-inv .space-y-1 > div > span:last-child { font-weight:700; }
   .dk-hv-r .dk-dias { display:block !important; position:absolute; left:50%; transform:translateX(-50%); font-size:.82rem; font-weight:700; color:rgb(var(--acc)); background:rgb(var(--acc) / .12); padding:3px 12px; border-radius:9999px; white-space:nowrap; }
-  .dk-hv-r .card-inv > .flex:first-child { position:relative; }
+  .dk-hv-r .card-inv > .flex:first-of-type { position:relative; }
   .dk-hv-l .dk-prox-f { text-align:center; }
   .dk-hv-vacio { min-height:300px; display:flex; align-items:center; justify-content:center; border:1px dashed rgb(var(--line)); border-radius:18px; color:rgb(var(--s-400)); font-size:.95rem; text-align:center; padding:24px; }
   #dkHistSeg { display:inline-flex; box-sizing:border-box; height:40px; gap:2px; padding:3px; align-items:stretch; border-radius:.8rem; background:rgb(var(--s-800)); border:1px solid rgb(var(--line)); }
@@ -2754,6 +2794,12 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     <div id="wizChips" class="flex flex-wrap gap-1.5 mb-3"></div>
     <div id="wizCuerpo" class="min-h-[300px]"></div>
   </section>
+<div id="impWrap"><button type="button" id="atPlanilla" class="imp-btn" aria-label="Subir planilla">
+          <span class="imp-ico"><span class="imp-aro"></span><span class="imp-aro imp-aro2"></span>
+            <svg width="46" height="46" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M13 6h15l9 9v25a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z"/><path d="M28 6v9h9"/>
+              <g class="imp-flecha"><path d="M24 36V23"/><path d="m18.5 28.5 5.5-5.5 5.5 5.5"/></g></svg></span>
+          <span class="imp-t">Subir planilla</span><span class="imp-s">Importá tus movimientos viejos</span></button></div>
 </div>
 
   <!-- ============ TAB CUOTAS (TARJETAS) ============ -->
@@ -3727,6 +3773,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     return lista.slice(0, 24).map(c => ({ t: c, v: c, e: emojiPara(c) || '🏷️' }));
   }
 
+  window.sfCatsImp = () => { try { return chipsCat().map(c => c.t); } catch (_) { return CATS_BASE.slice(); } };
   function cuentasSinTarjeta() {
     const nombresT = W.tarjetas.map(t => normTxt(t.nombre));
     return W.cuentas.filter(c => !nombresT.includes(normTxt(c)));
@@ -4064,6 +4111,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     $('wizChips').innerHTML = f.slice(0, W.i).map((pid, idx) =>
       `<button type="button" data-go="${idx}" class="max-w-[46%] truncate px-2.5 py-1 rounded-full bg-slate-700/60 text-[11px] text-slate-200">${esc(valorTxt(pid, d))}</button>`).join('');
 
+    $('tab-nuevo').classList.toggle('en-tipo', id === 'tipo');
     const body = $('wizCuerpo');
     body.classList.remove('wiz-in'); void body.offsetWidth; body.classList.add('wiz-in');
     STEPS[id](body);
@@ -4442,6 +4490,9 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     const dia = ts > 1e6 ? ts : todas[0].fin.getTime(), lista = todas.filter(o => o.fin.getTime() === dia);
     if (!lista.length) return;     // solo las que vencen ese mismo día
     const nom = r => (window.sfPartirInst ? window.sfPartirInst(r.instrumento).nombre : r.instrumento) || r.instrumento;
+    const bancoCard = txt => `<div class="card text-center" style="padding:1.1rem 1rem;border:1px solid rgb(var(--acc) / .55);background:linear-gradient(140deg,rgb(var(--s-800)),rgb(var(--s-900)))">
+        <p class="text-[13px] text-slate-300">En tu banco hoy vas a ver</p>
+        <p class="text-2xl font-extrabold mt-1" style="color:rgb(var(--pos))">${txt}</p></div>`;
     if (!document.body.classList.contains('sf-desk')) {
       // Móvil: lista vertical con lo mínimo de cada inversión que vence ese día
       const fm = (k, v, c) => `<div class="flex justify-between gap-2 text-[13px]"><span class="text-slate-400">${k}</span><span class="font-semibold ${c || 'text-slate-100'}">${v}</span></div>`;
@@ -4457,16 +4508,14 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
       ovm.id = 'sfVencs'; ovm.style.cssText = 'position:fixed;inset:0;z-index:140;display:flex;flex-direction:column;background:rgb(var(--s-900))';
       ovm.innerHTML = `<div style="position:relative;display:flex;align-items:center;justify-content:center;text-align:center;padding:max(.9rem,env(safe-area-inset-top)) 4rem .6rem"><button type="button" data-x class="btn-atras" aria-label="Volver" style="position:absolute;left:1rem;top:max(.9rem,env(safe-area-inset-top))"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
           <div class="min-w-0"><p class="font-bold text-white" style="color:#fff">Vencen el ${esc(lista[0].r.fechaFin)}</p><p class="text-xs text-slate-400">${lista.length} ${lista.length === 1 ? 'inversión' : 'inversiones'} · ${d0 <= 0 ? 'vence hoy' : d0 === 1 ? 'mañana' : 'faltan ' + d0 + ' días'}</p></div></div>
-        <div data-cuerpo style="flex:1;min-height:0;overflow-y:auto;padding:.4rem 1rem 1.5rem" class="space-y-3"></div>`;
+        <div style="flex:1;min-height:0;overflow-y:auto;padding:.4rem 1rem 1.5rem" class="space-y-3"><div data-banco></div><div data-cuerpo class="space-y-3"></div></div>`;
       // Se pinta de nuevo mientras llegan los valores de cada inversión; al final, el total que vas a ver en el banco (capital + ganancias)
       const pintar = () => {
         const L = lista.map(o => Object.assign({}, o, { x: histGV[o.r.fila] || o.x }));
         const listo = L.every(o => o.x && o.x.g !== null && o.x.g !== undefined);
         const tot = L.reduce((t, o) => t + Math.abs(Number(o.r.monto) || 0) + (o.x && o.x.g ? Number(o.x.g) : 0), 0);
-        ovm.querySelector('[data-cuerpo]').innerHTML = L.map(it).join('') +
-          `<div class="card text-center" style="padding:1.1rem 1rem;border:1px solid rgb(var(--acc) / .55);background:linear-gradient(140deg,rgb(var(--s-800)),rgb(var(--s-900)))">
-            <p class="text-[13px] text-slate-300">En tu banco hoy vas a ver</p>
-            <p class="text-2xl font-extrabold mt-1" style="color:rgb(var(--pos))">${listo ? money(tot) : 'Calculando…'}</p></div>`;
+        ovm.querySelector('[data-cuerpo]').innerHTML = L.map(it).join('');
+        ovm.querySelector('[data-banco]').innerHTML = bancoCard(listo ? money(tot) : 'Calculando…');
         return listo;
       };
       pintar();
@@ -4501,7 +4550,8 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     ov.id = 'sfVencs'; ov.style.cssText = 'position:fixed;inset:0;z-index:140;display:flex;flex-direction:column;justify-content:center;background:rgb(8 10 16 / .985)';
     ov.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;padding:0 2rem .5rem"><button type="button" data-x class="dk-volver" style="margin:0;position:fixed;left:2rem;top:1.4rem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg><span>Cerrar</span></button>
       <p class="text-lg font-bold text-white" style="color:#fff">Vencen el ${lista[0].r.fechaFin} · ${lista.length} ${lista.length === 1 ? 'inversión' : 'inversiones'}</p></div>
-      <div data-sc style="flex:0 1 auto;min-height:0;max-height:calc(100vh - 110px);display:flex;gap:22px;align-items:flex-start;justify-content:safe center;overflow-x:auto;overflow-y:auto;padding:.5rem 2rem 1rem;scroll-snap-type:x proximity">${lista.map(tk).join('')}</div>`;
+      <div data-banco style="width:min(380px,calc(100% - 4rem));margin:.2rem auto .6rem"></div>
+      <div data-sc style="flex:0 1 auto;min-height:0;max-height:calc(100vh - 170px);display:flex;gap:22px;align-items:flex-start;justify-content:safe center;overflow-x:auto;overflow-y:auto;padding:.5rem 2rem 1rem;scroll-snap-type:x proximity">${lista.map(tk).join('')}</div>`;
     document.body.appendChild(ov);
     const cerrar = () => { ov.remove(); document.removeEventListener('keydown', esc2); };
     const esc2 = ev => { if (ev.key === 'Escape') cerrar(); };
@@ -4509,6 +4559,15 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
     ov.addEventListener('click', ev => { if (ev.target === ov || ev.target.closest('[data-x]')) cerrar(); });
     const sc = ov.querySelector('[data-sc]');
     ov.addEventListener('click', ev => { if (ev.target === sc) cerrar(); });
+    const pintarBanco = () => {
+      const L = lista.map(o => Object.assign({}, o, { x: histGV[o.r.fila] || o.x }));
+      const listo = L.every(o => o.x && o.x.g !== null && o.x.g !== undefined);
+      const tot = L.reduce((t, o) => t + Math.abs(Number(o.r.monto) || 0) + (o.x && o.x.g ? Number(o.x.g) : 0), 0);
+      const b = ov.querySelector('[data-banco]'); if (b) b.innerHTML = bancoCard(listo ? money(tot) : 'Calculando…');
+      return listo;
+    };
+    pintarBanco(); let nB = 0;
+    const eB = setInterval(() => { if (!document.body.contains(ov) || pintarBanco() || ++nB > 40) clearInterval(eB); }, 700);
     sc.addEventListener('wheel', ev => { if (!ev.shiftKey && Math.abs(ev.deltaY) > Math.abs(ev.deltaX) && sc.scrollWidth > sc.clientWidth && sc.scrollHeight <= sc.clientHeight + 2) { sc.scrollLeft += ev.deltaY; ev.preventDefault(); } }, { passive: false });
   }
   function vistaGanAct() {
@@ -11676,6 +11735,69 @@ document.head.appendChild(st);
   // Chrome ignora las entradas agregadas sin tocar la pantalla: se renueva el tope con cada toque
   document.addEventListener('pointerdown', () => { try { if (window.sfSalir) return; if (!history.state || history.state.sfb !== 2) history.pushState({ sfb: 2 }, ''); } catch (_) { } }, true);
   window.sfAtras = atras; window.sfCapaSuperior = capaSuperior;
+})();
+</script>
+<script id="sfImpJs">
+(function () {
+  'use strict';
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const $ = (s, r) => (r || document).querySelector(s);
+  const peso = n => (n < 0 ? '-$ ' : '$ ') + Math.abs(Math.round(n)).toLocaleString('es-AR');
+  const fch = y => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(y || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : y; };
+  const ATRAS = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>';
+  let ov = null;
+  function marco(titulo, sub, cuerpo, pie) {
+    if (ov) ov.remove();
+    ov = document.createElement('div'); ov.id = 'sfImp';
+    ov.innerHTML = '<div class="imp-caja"><div class="imp-top"><button type="button" class="btn-atras" data-x aria-label="Volver">' + ATRAS + '</button>' +
+      '<div><p class="font-bold text-white" style="color:#fff">' + esc(titulo) + '</p>' + (sub ? '<p class="text-xs text-slate-400">' + esc(sub) + '</p>' : '') + '</div></div>' +
+      '<div class="imp-cuerpo">' + cuerpo + '</div>' + (pie || '') + '</div>';
+    document.body.appendChild(ov);
+    ov.addEventListener('click', e => { if (e.target.closest('[data-x]') || e.target === ov) cerrar(); });
+    return ov;
+  }
+  function cerrar() { if (ov) { ov.remove(); ov = null; } }
+  function abrir() {
+    const o = marco('Subir planilla', 'Traé tus movimientos viejos sin cargarlos a mano',
+      '<button type="button" class="imp-op" data-f="csv"><span class="e">📄</span><span><b>CSV o Excel</b><small>Un archivo .csv, .xlsx o .xls con fecha, descripción y monto</small></span></button>' +
+      '<button type="button" class="imp-op" data-f="sheets"><span class="e">📊</span><span><b>Google Sheets</b><small>En tu planilla: Archivo → Descargar → CSV o Excel, y lo subís acá</small></span></button>' +
+      '<button type="button" class="imp-op" data-f="pdf"><span class="e">📕</span><span><b>PDF</b><small>Resumen del banco o de la tarjeta en PDF digital (no sirven las fotos escaneadas)</small></span></button>' +
+      '<p class="imp-nota">🔒 Antes de guardar vas a poder revisar todo. El archivo no se guarda: solo fecha, comercio y monto.</p>');
+    o.addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b && window.sfImp.elegir) window.sfImp.elegir(b.dataset.f); });
+  }
+  const CAT_DEMO = ['Alimentación', 'Salud', 'Casa', 'Auto', 'Servicios', 'Entretenimiento', 'Ropa', 'Varios', 'Sueldo'];
+  function revisar(filas, nombre) {
+    const cats = (window.sfCatsImp ? window.sfCatsImp() : CAT_DEMO).slice();
+    filas.forEach(f => { if (f.cat && cats.indexOf(f.cat) < 0) cats.push(f.cat); });
+    const sel = f => '<select data-c>' + cats.map(c => '<option' + (c === f.cat ? ' selected' : '') + '>' + esc(c) + '</option>').join('') + '</select>';
+    const fila = (f, i) => '<div class="imp-fila' + (f.dup ? ' off' : '') + '" data-i="' + i + '"><input type="checkbox" data-k' + (f.dup ? '' : ' checked') + '>' +
+      '<div class="d"><div class="n">' + esc(f.desc) + (f.dup ? '<span class="imp-dup">Ya existe</span>' : '') + '</div><div class="f">' + fch(f.fecha) + ' · ' + (f.monto < 0 ? 'Gasto' : 'Ingreso') + '</div>' + sel(f) + '</div>' +
+      '<span class="m ' + (f.monto < 0 ? 'g' : 'i') + '">' + (f.monto < 0 ? '-' : '+') + peso(Math.abs(f.monto)) + '</span></div>';
+    const nuevas = filas.filter(f => !f.dup).length, dups = filas.length - nuevas;
+    const g = filas.filter(f => !f.dup && f.monto < 0).reduce((t, f) => t - f.monto, 0), ing = filas.filter(f => !f.dup && f.monto > 0).reduce((t, f) => t + f.monto, 0);
+    const cuerpo = '<div class="imp-res"><div><small>Para importar</small><b class="text-white">' + nuevas + '</b></div><div><small>Gastos</small><b style="color:rgb(255 90 106)">' + peso(g) + '</b></div><div><small>Ingresos</small><b style="color:rgb(var(--pos))">' + peso(ing) + '</b></div></div>' +
+      (dups ? '<p class="imp-nota" style="text-align:left;margin:0 0 .6rem">' + dups + ' movimiento' + (dups === 1 ? '' : 's') + ' parece' + (dups === 1 ? '' : 'n') + ' ya cargado' + (dups === 1 ? '' : 's') + ' y quedó' + (dups === 1 ? '' : 'ron') + ' sin tildar.</p>' : '') +
+      filas.map(fila).join('');
+    const o = marco('Revisá tus movimientos', nombre || '', cuerpo, '<div class="imp-pie"><button type="button" data-ok>Importar ' + nuevas + ' movimientos</button></div>');
+    o.addEventListener('click', e => { if (e.target.closest('[data-ok]') && window.sfImp.importar) window.sfImp.importar(filas, o); });
+    return o;
+  }
+  function demo() {
+    return revisar([
+      { fecha: '2026-03-05', desc: 'COTO SUPERMERCADO', monto: -15230, cat: 'Alimentación' },
+      { fecha: '2026-03-07', desc: 'Farmacity', monto: -8400, cat: 'Salud' },
+      { fecha: '2026-03-10', desc: 'Sueldo marzo', monto: 1250000, cat: 'Sueldo' },
+      { fecha: '2026-03-12', desc: 'Netflix', monto: -9800, cat: 'Entretenimiento' },
+      { fecha: '2026-03-14', desc: 'YPF Estación', monto: -22000, cat: 'Auto' },
+      { fecha: '2026-03-15', desc: 'Edenor', monto: -31500, cat: 'Servicios', dup: true }
+    ], 'gastos-2026.csv');
+  }
+  // Mientras se termina la lectura de archivos, las opciones avisan en vez de quedar mudas
+  function elegirProv() {
+    const n = $('#sfImp .imp-nota'); if (n) { n.style.color = 'rgb(var(--acc))'; n.style.fontWeight = '700'; n.textContent = 'Estamos terminando esta parte: en la próxima versión ya vas a poder subir el archivo.'; }
+  }
+  document.addEventListener('click', e => { if (e.target.closest('#atPlanilla')) abrir(); });
+  window.sfImp = { abrir, revisar, cerrar, demo, marco, elegir: elegirProv };
 })();
 </script>
 <script id="sfDeskJs">
