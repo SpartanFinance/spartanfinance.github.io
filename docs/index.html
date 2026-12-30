@@ -82,7 +82,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v200';
+  window.SF_VERSION = 'v201';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -705,6 +705,8 @@
   body.sf-desk #sfImp { background:rgb(8 10 16 / .94); align-items:center; justify-content:center; }
   body.sf-desk #sfImp > .imp-caja { width:min(760px,92vw); max-height:88vh; display:flex; flex-direction:column; border-radius:1.4rem; background:rgb(var(--s-900)); border:1px solid rgb(var(--s-700)); overflow:hidden; }
   /* Flechas de la app: al acercar el puntero se tiñen del color de acento, igual que las del inicio */
+  .flecha-mov { width:32px; height:32px; padding:0; border-radius:10px; flex:none; display:grid; place-items:center; background:transparent; border:0; cursor:pointer; }
+  #btnDetalle, [data-ses] { border-radius:10px; }
   .flecha-mov, #btnDetalle, [data-ses], .btn-atras, .dk-hk-go { transition:background .15s,color .15s,transform .15s; }
   @media (hover:hover) {
     .flecha-mov:hover, #btnDetalle:hover, [data-ses]:hover { background:rgb(var(--s-700)) !important; color:rgb(var(--acc)) !important; border-radius:10px; }
