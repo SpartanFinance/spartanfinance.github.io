@@ -2,13 +2,14 @@
 <html lang="es">
 <head>
 <script>
-  // Al recargar la página con la sesión iniciada no se vuelve a mostrar la pantalla de carga: se refresca lo que estás viendo
+  // Al recargar la página, o abrir una sección en otra pestaña, con la sesión iniciada no se muestra la pantalla de carga: se abre directo en lo que corresponde
   (function () {
     try {
       const nav = (performance.getEntriesByType('navigation') || [])[0];
       const tipo = nav ? nav.type : (performance.navigation && performance.navigation.type === 1 ? 'reload' : '');
       const tok = localStorage.getItem('sf_token') || sessionStorage.getItem('sf_token');
-      if ((tipo === 'reload' || tipo === 'back_forward') && tok && localStorage.getItem('sf_info')) {
+      const abreSeccion = /^#[a-z]{3,20}$/.test(location.hash) && location.hash !== '#home';      // pestaña nueva abierta con clic derecho en una sección del menú
+      if ((tipo === 'reload' || tipo === 'back_forward' || abreSeccion) && tok && localStorage.getItem('sf_info')) {
         window.__sfRecarga = Date.now();
         document.documentElement.classList.add('sf-recarga');
         const st = document.createElement('style'); st.textContent = 'html.sf-recarga #splash{display:none !important}';
@@ -81,7 +82,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v197';
+  window.SF_VERSION = 'v198';
   (function () {
     const lista = [];
     function mostrar(txt) {
