@@ -81,7 +81,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v196';
+  window.SF_VERSION = 'v197';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -1702,6 +1702,8 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
   #dkLgHead { display:block; }
   #dkLgHead h2 { font-size:2rem; font-weight:800; color:#fff; letter-spacing:-.01em; }
   #dkLgHead p { margin-top:.45rem; font-size:.98rem; color:#7f9a8a; }
+  #login #lgMsg:empty { display:none; }
+  #login #lgOlvideW { padding-bottom:2px; }
   #login #lgForm { margin-top:1.8rem; }
   #login #lgForm label > span { display:block; margin-bottom:.4rem; font-size:.78rem; font-weight:600; color:#8aa296; }
   #login #lgForm input[type=text], #login #lgForm input[type=password], #login #lgForm input[type=email] { text-align:left !important; height:50px; border-radius:.8rem; background:#0b1512 !important; border:1px solid rgb(255 255 255 / .09); padding-left:1rem; font-size:.95rem; }
@@ -2361,11 +2363,11 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
         </label>
         <p class="text-[11px] leading-snug text-slate-400 text-center">El administrador tiene que aprobar tu solicitud. Cuando lo haga, se crea tu planilla personal de Google Sheets; con tu Gmail te la compartimos para abrirla desde el celular.</p>
       </div>
+      <p id="lgMsg" class="text-center text-sm text-rose-400"></p>
       <label class="flex items-center justify-center gap-2 text-xs text-slate-300">
         <input id="lgRec" type="checkbox" class="lg-check" checked> Recordar mi cuenta en este dispositivo
       </label>
       <p id="lgOlvideW" class="text-center"><button id="lgOlvide" type="button" class="text-sm font-semibold underline underline-offset-4" style="color:#ff4d4d">¿Querés restaurar tu contraseña?</button></p>
-      <p id="lgMsg" class="min-h-[1.25rem] text-center text-sm text-rose-400"></p>
       <button id="lgBtn" type="submit" class="w-full py-3 rounded-xl bg-[#39FF14] text-black font-bold">Ingresar</button>
       <p id="lgAlt" class="pt-1 text-center text-sm text-slate-400">
         <span id="lgAltTxt">¿No tenés cuenta?</span>
