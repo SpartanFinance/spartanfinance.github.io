@@ -82,7 +82,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v199';
+  window.SF_VERSION = 'v200';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -704,6 +704,12 @@
   .imp-pie button { display:block; width:100%; max-width:720px; margin:0 auto; padding:.9rem; border-radius:1rem; border:0; font-weight:800; font-size:1rem; color:#fff; background:rgb(var(--acc)); cursor:pointer; }
   body.sf-desk #sfImp { background:rgb(8 10 16 / .94); align-items:center; justify-content:center; }
   body.sf-desk #sfImp > .imp-caja { width:min(760px,92vw); max-height:88vh; display:flex; flex-direction:column; border-radius:1.4rem; background:rgb(var(--s-900)); border:1px solid rgb(var(--s-700)); overflow:hidden; }
+  /* Flechas de la app: al acercar el puntero se tiñen del color de acento, igual que las del inicio */
+  .flecha-mov, #btnDetalle, [data-ses], .btn-atras, .dk-hk-go { transition:background .15s,color .15s,transform .15s; }
+  @media (hover:hover) {
+    .flecha-mov:hover, #btnDetalle:hover, [data-ses]:hover { background:rgb(var(--s-700)) !important; color:rgb(var(--acc)) !important; border-radius:10px; }
+    .btn-atras:not(:disabled):hover { color:rgb(var(--acc)) !important; background:rgb(var(--s-700)) !important; }
+  }
   .drawer-sec { padding:.9rem 1rem .3rem; font-size:.68rem; font-weight:700; letter-spacing:.08em; color:rgb(var(--s-400)); text-transform:uppercase; }
   .drawer-sec:first-child { padding-top:.4rem; }
   .drawer-item { display:flex; align-items:center; gap:.85rem; width:100%; padding:.8rem 1rem; border-radius:.9rem; font-weight:600; font-size:.95rem; text-align:left; color:rgb(var(--s-100)); }
