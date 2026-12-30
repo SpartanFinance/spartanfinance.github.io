@@ -1,6 +1,22 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<script>
+  // Al recargar la página con la sesión iniciada no se vuelve a mostrar la pantalla de carga: se refresca lo que estás viendo
+  (function () {
+    try {
+      const nav = (performance.getEntriesByType('navigation') || [])[0];
+      const tipo = nav ? nav.type : (performance.navigation && performance.navigation.type === 1 ? 'reload' : '');
+      const tok = localStorage.getItem('sf_token') || sessionStorage.getItem('sf_token');
+      if ((tipo === 'reload' || tipo === 'back_forward') && tok && localStorage.getItem('sf_info')) {
+        window.__sfRecarga = Date.now();
+        document.documentElement.classList.add('sf-recarga');
+        const st = document.createElement('style'); st.textContent = 'html.sf-recarga #splash{display:none !important}';
+        document.head.appendChild(st);
+      }
+    } catch (_) {}
+  })();
+</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Spartan Finance</title>
@@ -65,7 +81,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v195';
+  window.SF_VERSION = 'v196';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -2270,7 +2286,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
           };
           if (SWR_LEE.has(nombre)) {
             const k = swrKey(nombre, args); let e = swrLeer(k);
-            if (e && Date.now() - e.t > SWR_VIEJO) e = null;
+            if (e && Date.now() - e.t > (window.__sfRecarga && Date.now() - window.__sfRecarga < 30000 ? SWR_MAX : SWR_VIEJO)) e = null;      // al recargar se muestra lo último que se vio, aunque sea de hace rato, y se actualiza en segundo plano
             if (e) {
               const edad = Date.now() - e.t, viejo = JSON.stringify(e.d);
               if (ok) Promise.resolve().then(() => ok(swrClon(e.d)));
@@ -3221,6 +3237,7 @@ body.sf-desk .dk-prox-d { position:absolute; left:50%; transform:translateX(-50%
 
   armarFailsafe();
   requestAnimationFrame(pasoSplash);
+  if (window.__sfRecarga) { terminado = true; datosListos = true; clearTimeout(failsafe); }   // recarga con sesión: sin pantalla de carga ni números contando desde 0
 
   // ----- Navegación por pestañas -----
   function showTab(t) {
