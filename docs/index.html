@@ -82,7 +82,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Visor de errores: si algo falla, se ve en pantalla (tocá el aviso para cerrarlo)
-  window.SF_VERSION = 'v198';
+  window.SF_VERSION = 'v199';
   (function () {
     const lista = [];
     function mostrar(txt) {
@@ -727,6 +727,8 @@
                background:rgb(var(--neg)); color:#fff; font-size:.65rem; font-weight:800; line-height:1.1rem; text-align:center; }
   .tema-op { border:1px solid rgb(var(--line)); border-radius:1rem; padding:.9rem .5rem; text-align:center; font-size:.8rem; font-weight:600; color:rgb(var(--s-300)); background:rgb(var(--s-900)); }
   .tema-op.sel { border-color:rgb(var(--acc)); color:rgb(var(--acc)); background:rgb(var(--acc) / .12); }
+  #login #lgMsg:empty { display:none; }
+  #login #lgOlvideW { padding-top:15px; padding-bottom:17px; }
   #login .cuenta-chip { transition:border-color .15s, background-color .15s, box-shadow .15s; cursor:pointer; }
   #login .cuenta-chip:hover, #login .cuenta-chip:focus-visible { border-color:#39FF14; background:rgb(57 255 20 / .07); box-shadow:0 0 0 3px rgb(57 255 20 / .10); outline:0; }
   #login [data-olvidar] { cursor:pointer; transition:color .15s, border-color .15s; }
@@ -1704,7 +1706,7 @@ html.dk-noscroll, html.dk-noscroll body { overflow:hidden !important; }
   #dkLgHead h2 { font-size:2rem; font-weight:800; color:#fff; letter-spacing:-.01em; }
   #dkLgHead p { margin-top:.45rem; font-size:.98rem; color:#7f9a8a; }
   #login #lgMsg:empty { display:none; }
-  #login #lgOlvideW { padding-bottom:2px; }
+  #login #lgOlvideW { padding-top:15px; padding-bottom:17px; }
   #login #lgForm { margin-top:1.8rem; }
   #login #lgForm label > span { display:block; margin-bottom:.4rem; font-size:.78rem; font-weight:600; color:#8aa296; }
   #login #lgForm input[type=text], #login #lgForm input[type=password], #login #lgForm input[type=email] { text-align:left !important; height:50px; border-radius:.8rem; background:#0b1512 !important; border:1px solid rgb(255 255 255 / .09); padding-left:1rem; font-size:.95rem; }
